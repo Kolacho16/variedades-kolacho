@@ -1,9 +1,11 @@
 {
-  "name": "Variedades Kolacho",
-  "short_name": "Kolacho",
-  "description": "Mi aplicación web",
-  "start_url": "./index.html",
+  "name": "Variedades KOLACHO",
+  "short_name": "KOLACHO",
+  "description": "Tu tienda de confianza, buenos precios y pedidos fáciles por WhatsApp",
+  "start_url": "/variedades-kolacho/",
+  "scope": "/variedades-kolacho/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#000000"
+  "theme_color": "#123b70",
+  "icons": []
 }
