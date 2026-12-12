@@ -22,10 +22,20 @@ function escapeHtml(value) {
   }[c]));
 }
 function safeImage(value) {
-  try {
-    const url = new URL(value);
-    return ["https:", "http:"].includes(url.protocol) ? escapeHtml(url.href) : "";
-  } catch (_) { return ""; }
+  if (!value) return "";
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const url = new URL(value);
+      return escapeHtml(url.href);
+    } catch (_) {
+      return "";
+    }
+  }
+  if (/^[a-zA-Z0-9._/-]+\.(jpg|jpeg|png|webp)$/i.test(value)) {
+    return escapeHtml(value);
+  }
+  return "";
+}
 }
 function render() {
   const q = byId("search").value.trim().toLocaleLowerCase("es");
