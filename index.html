@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -10,51 +11,100 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="./" aria-label="Variedades Kolacho, inicio">
-    <span class="logo">K</span><span><strong>VARIEDADES KOLACHO</strong><small>Puente Cucuana · Tolima</small></span>
+  <a class="brand" href="./">
+    <span class="logo">K</span>
+    <span>
+      <strong>VARIEDADES KOLACHO</strong>
+      <small>Puente Cucuana · Tolima</small>
+    </span>
   </a>
-  <button class="cart-button" id="cartButton" type="button">🛒 Carrito <span id="cartCount">0</span></button>
+  <button class="cart-button" id="cartButton" type="button">
+    🛒 Carrito <span id="cartCount">0</span>
+  </button>
 </header>
+
 <main>
   <section class="hero">
     <p class="eyebrow">TU TIENDA DE CONFIANZA</p>
     <h1>Encuentra eso que estás buscando.</h1>
     <p>Variedad, buenos precios y pedidos fáciles por WhatsApp.</p>
-    <a class="whatsapp" href="https://wa.me/573154781376" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+    <a class="whatsapp" href="https://wa.me/573154781376" target="_blank" rel="noopener">
+      Pedir por WhatsApp
+    </a>
   </section>
-  <section class="tools" aria-label="Buscar productos">
-    <input id="search" type="search" placeholder="Buscar productos…" aria-label="Buscar productos">
-    <select id="category" aria-label="Filtrar por categoría">
-      <option value="">Todas las categorías</option><option>Accesorios</option><option>Hogar</option><option>Tecnología</option><option>Otros</option>
+
+  <section class="tools">
+    <input id="search" type="search" placeholder="Buscar productos...">
+    <select id="category">
+      <option value="">Todas las categorías</option>
+      <option>Accesorios</option>
+      <option>Hogar</option>
+      <option>Tecnología</option>
+      <option>Netflix</option>
+      <option>Disney+</option>
+      <option>Prime Video</option>
+      <option>Spotify</option>
+      <option>HBO Max</option>
+      <option>Recargas a todo operador</option>
+      <option>Otros</option>
     </select>
   </section>
+
   <section class="catalog">
-    <div class="section-title"><h2>Catálogo</h2><span id="productTotal"></span></div>
-    <div id="products" class="products" aria-live="polite"></div>
+    <div class="section-title">
+      <h2>Catálogo</h2>
+      <span id="productTotal"></span>
+    </div>
+    <div id="products" class="products"></div>
   </section>
+
   <section class="admin">
     <details>
       <summary>Administrar productos</summary>
-      <p class="hint">Los cambios se guardan en este navegador. Para que todos los clientes vean los mismos productos, se necesita conectar una base de datos compartida.</p>
+      <p class="hint">Agrega productos y precios. Los cambios se guardan en este navegador.</p>
+
       <form id="productForm">
         <input id="productName" required maxlength="80" placeholder="Nombre del producto">
         <input id="productPrice" required type="number" min="0" step="1" placeholder="Precio en pesos">
-        <select id="productCategory"><option>Accesorios</option><option>Hogar</option><option>Tecnología</option><option>Otros</option></select>
+
+        <select id="productCategory">
+          <option>Accesorios</option>
+          <option>Hogar</option>
+          <option>Tecnología</option>
+          <option>Netflix</option>
+          <option>Disney+</option>
+          <option>Prime Video</option>
+          <option>Spotify</option>
+          <option>HBO Max</option>
+          <option>Recargas a todo operador</option>
+          <option>Otros</option>
+        </select>
+
         <input id="productImage" type="url" placeholder="Enlace de foto (opcional)">
         <button class="primary" type="submit">Guardar producto</button>
       </form>
+
       <div id="adminList"></div>
     </details>
   </section>
 </main>
-<footer><strong>VARIEDADES KOLACHO</strong><p>Puente Cucuana, Tolima</p><a href="https://wa.me/573154781376" target="_blank" rel="noopener">WhatsApp: 315 478 1376</a></footer>
+
+<footer>
+  <strong>VARIEDADES KOLACHO</strong>
+  <p>Puente Cucuana, Tolima</p>
+  <a href="https://wa.me/573154781376">WhatsApp: 315 478 1376</a>
+</footer>
+
 <div class="modal hidden" id="cartModal" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
   <div class="modal-card">
-    <button class="close" id="closeCart" type="button" aria-label="Cerrar">×</button>
-    <h2 id="cartTitle">Tu carrito</h2><div id="cartItems"></div><div class="total" id="cartTotal"></div>
+    <button class="close" id="closeCart" type="button">×</button>
+    <h2 id="cartTitle">Tu carrito</h2>
+    <div id="cartItems"></div>
+    <div class="total" id="cartTotal"></div>
     <button class="primary" id="sendOrder" type="button">Enviar pedido por WhatsApp</button>
   </div>
 </div>
+
 <script src="app.js"></script>
 </body>
 </html>
