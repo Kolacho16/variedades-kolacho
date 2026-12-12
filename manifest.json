@@ -1,11 +1,12 @@
 {
-  "name": "Variedades KOLACHO",
-  "short_name": "KOLACHO",
-  "description": "Tu tienda de confianza, buenos precios y pedidos fáciles por WhatsApp",
-  "start_url": "/variedades-kolacho/",
-  "scope": "/variedades-kolacho/",
-  "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#123b70",
-  "icons": []
+  "description": "Tienda virtual Variedades Kolacho. Encuentra productos, consulta precios y realiza tus pedidos de forma fácil y rápida desde tu celular.",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "kolacho16.github",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "kolacho",
+  "start_url": "/",
+  "theme_color": "#123b70"
 }
