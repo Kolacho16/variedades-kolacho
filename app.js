@@ -8,7 +8,7 @@ function loadProducts() {
     return Array.isArray(saved) ? saved : initial;
   } catch (_) {
     return initial;
-  }
+  
 }
 let products = loadProducts();
 let cart = [];
@@ -123,4 +123,4 @@ byId("sendOrder").addEventListener("click", () => {
   const msg = `Hola, quiero hacer este pedido en Variedades KOLACHO:\n${lines.join("\n")}\nTotal: ${money(total)}\nMi nombre es: `;
   window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
 });
-render();function safeImage(value) {
+render();
