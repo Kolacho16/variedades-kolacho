@@ -441,11 +441,11 @@ function getVisibleProducts() {
 
   const category = byId("category")?.value || "";
 
-  // Tienda física usa directamente el catálogo base, sin depender de Supabase.
+  // Tienda física: mostrar siempre los 27 productos base (IDs 8 al 34).
+  // No depender de categorías, filtros ni sincronización remota.
   if (activeSection === "tiendaFisica") {
     return initial
-      .filter(item => item.category === "Tienda física")
-      .filter(item => String(item.name).toLocaleLowerCase("es").includes(query))
+      .filter(item => Number(item.id) >= 8 && Number(item.id) <= 34)
       .map(item => {
         const saved = products.find(product =>
           String(product.name).trim().toLocaleLowerCase("es") ===
@@ -453,7 +453,7 @@ function getVisibleProducts() {
         );
         return saved
           ? { ...saved, category: "Tienda física" }
-          : { ...item, id: 10000 + Number(item.id) };
+          : { ...item, category: "Tienda física", id: 10000 + Number(item.id) };
       });
   }
 
