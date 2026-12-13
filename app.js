@@ -173,7 +173,7 @@ function ensureNavigation() {
       </button>
 
       <button class="kolacho-card recargas" data-section="recargas">
-        <img src="https://larepublica.cronosmedia.glr.pe/migration/images/VKP33ORW4RDYZJV6O5WQNVS5OU.jpg"
+        <img src="https://i.pinimg.com/736x/90/08/d9/9008d98d33b4d9481f4bdb76be1e0da7.jpg"
           alt="Skin masculina Sakura de Free Fire">
         <span>💎 RECARGAS FREE FIRE</span>
       </button>
