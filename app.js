@@ -547,9 +547,9 @@ function render() {
                 ? `<div class="price">${money(product.price)}</div>`
                 : `<div class="price">Consultar precio por WhatsApp</div>`}
 
-              ${product.price != null && Number(product.price) > 0
-                ? `<button class="add" type="button" data-add="${Number(product.id)}">🛒 Añadir al carrito</button>`
-                : ""}
+              <button class="add" type="button" data-add="${Number(product.id)}">
+                🛒 Añadir al carrito
+              </button>
               <button class="add" type="button"
                 data-whatsapp-product="${Number(product.id)}"
                 style="margin-top:8px;background:#16a34a;">
@@ -574,17 +574,21 @@ function renderCart() {
     return product ? `
       <div class="cart-line">
         <span>${escapeHtml(product.name)} × ${item.qty}</span>
-        <strong>${money(product.price * item.qty)}</strong>
+        <strong>${product.price != null && Number(product.price) > 0 ? money(product.price * item.qty) : 'Precio por confirmar'}</strong>
       </div>
     ` : "";
   }).join("") || "<p>Tu carrito está vacío.</p>";
 
+  const hasUnpriced = cart.some(item => {
+    const product = products.find(p => p.id === item.id);
+    return product && (product.price == null || Number(product.price) <= 0);
+  });
   const total = cart.reduce((sum, item) => {
     const product = products.find(p => p.id === item.id);
-    return sum + (product ? product.price * item.qty : 0);
+    return sum + (product && product.price != null ? Number(product.price) * item.qty : 0);
   }, 0);
 
-  cartTotal.textContent = money(total);
+  cartTotal.textContent = hasUnpriced ? "Total por confirmar por WhatsApp" : money(total);
 }
 
 function renderOperatorRecharge() {
@@ -1013,23 +1017,26 @@ function initializeStore() {
 
     const lines = cart.map(item => {
       const product = products.find(p => p.id === item.id);
-
-      return product
-        ? `- ${product.name} x${item.qty}: ${money(product.price * item.qty)}`
-        : "";
+      if (!product) return "";
+      const line = `- ${product.name} x${item.qty}`;
+      return product.price != null && Number(product.price) > 0
+        ? `${line}: ${money(product.price * item.qty)}`
+        : `${line}: precio por confirmar`;
     }).filter(Boolean);
 
+    const hasUnpriced = cart.some(item => {
+      const product = products.find(p => p.id === item.id);
+      return product && (product.price == null || Number(product.price) <= 0);
+    });
     const total = cart.reduce((sum, item) => {
       const product = products.find(p => p.id === item.id);
-
-      return sum +
-        (product ? product.price * item.qty : 0);
+      return sum + (product && product.price != null ? Number(product.price) * item.qty : 0);
     }, 0);
 
     const message =
       `Hola, quiero hacer este pedido en Variedades KOLACHO:\n` +
       `${lines.join("\n")}\n` +
-      `Total: ${money(total)}\nMi nombre es:`;
+      `${hasUnpriced ? 'Por favor confírmame los precios y el total.' : 'Total: ' + money(total)}\nMi nombre es:`;
 
     window.open(
       `https://wa.me/${WA}?text=${encodeURIComponent(message)}`,
