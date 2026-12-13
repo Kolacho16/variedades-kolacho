@@ -483,7 +483,7 @@ function renderOperatorRecharge() {
   }
 
   section.style.display = "none";
-  section.innerHTML = \`
+  section.innerHTML = `
     <div style="margin:16px 0;padding:18px;border-radius:16px;background:linear-gradient(145deg,#0c2348,#102f55);color:#fff;border:1px solid #29d7ee;box-shadow:0 0 18px #087bff33;">
       <h2 style="text-align:center;margin-top:0;">📱 Paquetes y recargas</h2>
       <p style="text-align:center;">Movistar · Tigo · Claro</p>
@@ -515,7 +515,7 @@ function renderOperatorRecharge() {
       <button type="button" id="requestOperatorRecharge" style="width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:16px;font-weight:900;cursor:pointer;">📲 Solicitar paquete por WhatsApp</button>
       <p style="font-size:12px;opacity:.85;text-align:center;margin-bottom:0;">La solicitud se confirma por WhatsApp antes de realizar el paquete o la recarga.</p>
     </div>
-  \`;
+  `;
 
   let operatorMode = "paquete";
   const updateOperatorMode = () => {
