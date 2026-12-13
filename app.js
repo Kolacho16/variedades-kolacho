@@ -483,46 +483,104 @@ function renderOperatorRecharge() {
   }
 
   section.style.display = "none";
-  section.innerHTML = `
-    <div style="margin:16px 0;padding:18px;border-radius:16px;background:linear-gradient(145deg,#0c2348,#102f55);color:#fff;border:1px solid #29d7ee;">
-      <h2 style="text-align:center;margin-top:0;">📱 Recargas a operadores</h2>
+  section.innerHTML = \`
+    <div style="margin:16px 0;padding:18px;border-radius:16px;background:linear-gradient(145deg,#0c2348,#102f55);color:#fff;border:1px solid #29d7ee;box-shadow:0 0 18px #087bff33;">
+      <h2 style="text-align:center;margin-top:0;">📱 Paquetes y recargas</h2>
       <p style="text-align:center;">Movistar · Tigo · Claro</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0;">
+        <button type="button" id="operatorModePackage" aria-pressed="true" style="padding:14px 8px;border:2px solid #42e6ff;border-radius:11px;background:linear-gradient(135deg,#087baf,#164a8a);color:#fff;font-size:16px;font-weight:900;cursor:pointer;">📦 PAQUETES</button>
+        <button type="button" id="operatorModeRecharge" aria-pressed="false" style="padding:14px 8px;border:2px solid #52749b;border-radius:11px;background:#172b49;color:#fff;font-size:16px;font-weight:900;cursor:pointer;">💰 RECARGAS</button>
+      </div>
       <label for="operatorName" style="display:block;margin:12px 0 6px;font-weight:bold;">Operador</label>
-      <select id="operatorName" style="width:100%;padding:13px;border-radius:9px;border:1px solid #8bb7d9;font-size:16px;">
-        <option value="Movistar">Movistar</option>
-        <option value="Tigo">Tigo</option>
-        <option value="Claro">Claro</option>
+      <select id="operatorName" style="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #8bb7d9;font-size:16px;">
+        <option value="Movistar">Movistar</option><option value="Tigo">Tigo</option><option value="Claro">Claro</option>
       </select>
-      <label for="operatorPhone" style="display:block;margin:12px 0 6px;font-weight:bold;">Número de celular a recargar</label>
+      <label for="operatorPhone" style="display:block;margin:12px 0 6px;font-weight:bold;">Número de celular</label>
       <input id="operatorPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Ej. 3001234567" style="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #8bb7d9;font-size:16px;">
-      <label for="operatorAmount" style="display:block;margin:12px 0 6px;font-weight:bold;">Valor de la recarga (COP)</label>
-      <input id="operatorAmount" type="number" min="1000" step="1000" placeholder="Ej. 5000" style="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #8bb7d9;font-size:16px;">
-      <button type="button" id="requestOperatorRecharge" style="width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:16px;font-weight:900;">📲 Solicitar recarga por WhatsApp</button>
-      <p style="font-size:12px;opacity:.85;text-align:center;margin-bottom:0;">La recarga se gestiona por WhatsApp y se confirma antes de realizarla.</p>
+      <div id="operatorPackageFields">
+        <label for="operatorPackageType" style="display:block;margin:12px 0 6px;font-weight:bold;">Tipo de paquete</label>
+        <select id="operatorPackageType" style="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #8bb7d9;font-size:16px;">
+          <option value="Paquete de datos / internet">📶 Datos / Internet</option>
+          <option value="Paquete de minutos">📞 Minutos</option>
+          <option value="Paquete de datos y minutos">🔥 Combo: datos y minutos</option>
+          <option value="Otro paquete">📦 Otro paquete</option>
+        </select>
+        <label for="operatorPackageDetail" style="display:block;margin:12px 0 6px;font-weight:bold;">Nombre o valor del paquete (opcional)</label>
+        <input id="operatorPackageDetail" type="text" maxlength="80" placeholder="Ej. paquete de 10 GB o el que necesitas" style="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #8bb7d9;font-size:16px;">
+      </div>
+      <div id="operatorRechargeFields" style="display:none;">
+        <label for="operatorAmount" style="display:block;margin:12px 0 6px;font-weight:bold;">Valor de la recarga (COP)</label>
+        <input id="operatorAmount" type="number" min="1000" step="1000" placeholder="Ej. 5000" style="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #8bb7d9;font-size:16px;">
+      </div>
+      <button type="button" id="requestOperatorRecharge" style="width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:16px;font-weight:900;cursor:pointer;">📲 Solicitar paquete por WhatsApp</button>
+      <p style="font-size:12px;opacity:.85;text-align:center;margin-bottom:0;">La solicitud se confirma por WhatsApp antes de realizar el paquete o la recarga.</p>
     </div>
-  `;
+  \`;
+
+  let operatorMode = "paquete";
+  const updateOperatorMode = () => {
+    const packageMode = operatorMode === "paquete";
+    const packageButton = byId("operatorModePackage");
+    const rechargeButton = byId("operatorModeRecharge");
+    const packageFields = byId("operatorPackageFields");
+    const rechargeFields = byId("operatorRechargeFields");
+    const submitButton = byId("requestOperatorRecharge");
+    if (packageButton) {
+      packageButton.setAttribute("aria-pressed", String(packageMode));
+      packageButton.style.borderColor = packageMode ? "#42e6ff" : "#52749b";
+      packageButton.style.background = packageMode ? "linear-gradient(135deg,#087baf,#164a8a)" : "#172b49";
+    }
+    if (rechargeButton) {
+      rechargeButton.setAttribute("aria-pressed", String(!packageMode));
+      rechargeButton.style.borderColor = !packageMode ? "#42e6ff" : "#52749b";
+      rechargeButton.style.background = !packageMode ? "linear-gradient(135deg,#087baf,#164a8a)" : "#172b49";
+    }
+    if (packageFields) packageFields.style.display = packageMode ? "block" : "none";
+    if (rechargeFields) rechargeFields.style.display = packageMode ? "none" : "block";
+    if (submitButton) submitButton.textContent = packageMode ? "📲 Solicitar paquete por WhatsApp" : "📲 Solicitar recarga por WhatsApp";
+  };
 
   section.addEventListener("click", event => {
-    const button = event.target.closest("#requestOperatorRecharge");
-    if (!button) return;
-    const operator = byId("operatorName")?.value || "";
-    const phone = (byId("operatorPhone")?.value || "").replace(/\D/g, "");
-    const amount = Number(byId("operatorAmount")?.value || 0);
+    if (event.target.closest("#operatorModePackage")) {
+      operatorMode = "paquete";
+      updateOperatorMode();
+      return;
+    }
+    if (event.target.closest("#operatorModeRecharge")) {
+      operatorMode = "recarga";
+      updateOperatorMode();
+      return;
+    }
+    if (!event.target.closest("#requestOperatorRecharge")) return;
 
-    if (!/^3\d{9}$/.test(phone)) {
+    const operator = byId("operatorName")?.value || "";
+    const phone = (byId("operatorPhone")?.value || "").replace(/\\D/g, "");
+    if (!/^3\\d{9}$/.test(phone)) {
       alert("Escribe un número celular colombiano válido de 10 dígitos.");
       return;
     }
-    if (!Number.isInteger(amount) || amount < 1000) {
-      alert("Escribe un valor de recarga de al menos $1.000.");
-      return;
+
+    let message = "";
+    if (operatorMode === "paquete") {
+      const packageType = byId("operatorPackageType")?.value || "";
+      const packageDetail = (byId("operatorPackageDetail")?.value || "").trim();
+      message = "Hola, quiero solicitar un PAQUETE móvil en Variedades KOLACHO.\\n" +
+        "Operador: " + operator + "\\nNúmero: " + phone + "\\nTipo de paquete: " + packageType + "\\n" +
+        "Detalle: " + (packageDetail || "Deseo conocer las opciones disponibles") + "\\nMi nombre es:";
+    } else {
+      const amount = Number(byId("operatorAmount")?.value || 0);
+      if (!Number.isInteger(amount) || amount < 1000) {
+        alert("Escribe un valor de recarga de al menos $1.000.");
+        return;
+      }
+      message = "Hola, quiero solicitar una RECARGA móvil en Variedades KOLACHO.\\n" +
+        "Operador: " + operator + "\\nNúmero: " + phone + "\\nValor: " + money(amount) + "\\nMi nombre es:";
     }
-
-    const message = `Hola, quiero solicitar una recarga móvil en Variedades KOLACHO.\nOperador: ${operator}\nNúmero: ${phone}\nValor: ${money(amount)}\nMi nombre es:`;
-    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(message)}`, "_blank");
+    window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(message), "_blank");
   });
-}
 
+  updateOperatorMode();
+}
 function renderFreeFire() {
   let section = byId("freeFireSection");
 
