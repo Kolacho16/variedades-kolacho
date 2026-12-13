@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KOLACHO FIADOS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071329;color:#fff;font-family:Arial,sans-serif;padding:20px}.wrap{max-width:950px;margin:auto}.brand{text-align:center;margin:12px 0 24px}.brand .lock{font-size:42px}.brand h1{color:#ffe14b;margin:8px 0}.muted{color:#c6d4f5}.panel,.stat{background:linear-gradient(145deg,#10234a,#091329);border:1px solid #3477ff;border-radius:18px;padding:20px;margin:12px 0;box-shadow:0 10px 30px #0004}label{display:block;font-weight:bold;font-size:13px;color:#dce7ff;margin:8px 0 4px}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #4268b7;background:#071329;color:#fff;font:inherit;margin:4px 0 10px}button{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:bold;cursor:pointer}.primary{background:linear-gradient(90deg,#00bd45,#1aff72);color:#062414;width:100%}.secondary{background:#1c3261;color:#fff;border:1px solid #5278c5}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #263e70}.stat strong{display:block;color:#ffe14b;font-size:22px;margin-top:6px}.error{color:#ff9ba8}.ok{color:#8df5b0}.hidden{display:none!important}a{color:#ffe14b;font-weight:bold}@media(max-width:600px){body{padding:12px}.grid{grid-template-columns:1fr}.panel,.stat{padding:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand"><div class="lock">🔒</div><h1>KOLACHO FIADOS</h1><p class="muted">Control privado de clientes, fiados y abonos</p><a href="./">← Volver a la tienda</a></header>
+<section class="panel" id="login">
+<h2>Ingreso del negocio</h2><p class="muted">Área privada. Ingresa con el correo y la contraseña autorizados.</p>
+<form id="loginForm"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" required placeholder="Tu correo"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña"><button class="primary" type="submit">Ingresar de forma segura</button></form><p id="loginMessage" aria-live="polite"></p>
+</section>
+<section class="panel hidden" id="dashboard">
+<div class="row"><div><h2 style="margin:0">Panel de fiados</h2><span class="muted">Administración privada</span></div><button class="secondary" id="logout">Cerrar sesión</button></div>
+<div class="grid" style="margin:18px 0"><div class="stat">Clientes registrados<strong id="customerCount">0</strong></div><div class="stat">Saldo pendiente total<strong id="totalDebt">$0</strong></div></div>
+<div class="grid">
+<form class="stat" id="customerForm"><h3>➕ Registrar cliente</h3><label for="customerName">Nombre del cliente</label><input id="customerName" required maxlength="100" placeholder="Nombre"><label for="customerPhone">Teléfono (opcional)</label><input id="customerPhone" maxlength="25" placeholder="Teléfono"><button class="primary" type="submit">Guardar cliente</button></form>
+<form class="stat" id="movementForm"><h3>🧾 Registrar movimiento</h3><label for="movementCustomer">Cliente</label><select id="movementCustomer" required><option value="">Seleccionar cliente</option></select><label for="movementType">Movimiento</label><select id="movementType"><option value="fiado">Nuevo fiado</option><option value="abono">Abono recibido</option></select><label for="movementDescription">Producto o detalle</label><input id="movementDescription" required maxlength="140" placeholder="Ej. mercado, arroz, abono"><label for="movementAmount">Valor en pesos</label><input id="movementAmount" type="number" min="1" step="1" required placeholder="0"><label for="movementDate">Fecha</label><input id="movementDate" type="date" required><button class="primary" type="submit">Guardar movimiento</button></form>
+</div>
+<div class="stat"><h3>📋 Clientes y saldos</h3><div id="customerList" class="muted">Cargando...</div></div><p id="dashboardMessage" aria-live="polite"></p>
+</section>
+</div>
+<script>
+"use strict";
+const SUPABASE_URL="https://eflveqrxhrwvpnflzvnf.supabase.co";
+const SUPABASE_KEY="sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const fmt=v=>"$"+Number(v||0).toLocaleString("es-CO")+" COP";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let customers=[],movements=[];
+function msg(id,text,ok=false){$(id).className=ok?"ok":"error";$(id).textContent=text}
+async function loadDashboard(){
+ const u=await client.auth.getUser();
+ if(!u.data?.user){$("login").classList.remove("hidden");$("dashboard").classList.add("hidden");return}
+ $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");
+ const r=await Promise.all([client.from("fiados_customers").select("id,name,phone,created_at").order("name"),client.from("fiados_movements").select("id,customer_id,kind,description,amount,movement_date").order("movement_date",{ascending:false})]);
+ if(r[0].error||r[1].error){msg("dashboardMessage","La base de datos privada aún no está configurada. No se guardó ningún dato.");$("customerList").textContent="Pendiente de configurar las tablas seguras en Supabase.";return}
+ customers=r[0].data||[];movements=r[1].data||[];$("customerCount").textContent=customers.length;
+ const balances=new Map(customers.map(c=>[c.id,0]));
+ movements.forEach(m=>balances.set(m.customer_id,(balances.get(m.customer_id)||0)+(m.kind==="fiado"?1:-1)*Number(m.amount)));
+ $("totalDebt").textContent=fmt([...balances.values()].reduce((a,b)=>a+Math.max(0,b),0));
+ $("movementCustomer").innerHTML='<option value="">Seleccionar cliente</option>'+customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("");
+ $("customerList").innerHTML=customers.length?customers.map(c=>{const b=balances.get(c.id)||0;const h=movements.filter(m=>m.customer_id===c.id);return '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><strong>'+esc(c.name)+'</strong><strong style="color:'+(b>0?"#ffe14b":"#8df5b0")+'">'+fmt(b)+'</strong></div><div class="muted" style="font-size:12px">'+esc(c.phone||"Sin teléfono")+'</div>'+h.map(m=>'<div class="muted" style="font-size:12px;margin-top:5px">'+(m.kind==="fiado"?"Fiado":"Abono")+' · '+esc(m.description)+' · '+fmt(m.amount)+' · '+esc(m.movement_date)+'</div>').join("")+'</div>'}).join(""):"Todavía no hay clientes registrados.";
+ msg("dashboardMessage","Información cargada desde la base de datos privada.",true)
+}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("loginForm").querySelector("button");b.disabled=true;b.textContent="Ingresando...";const r=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});b.disabled=false;b.textContent="Ingresar de forma segura";if(r.error){msg("loginMessage","No fue posible ingresar. Verifica el correo y la contraseña.");return}msg("loginMessage","Acceso autorizado.",true);await loadDashboard()});
+$("logout").addEventListener("click",async()=>{await client.auth.signOut();$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");$("password").value=""});
+$("customerForm").addEventListener("submit",async e=>{e.preventDefault();const u=await client.auth.getUser();const r=await client.from("fiados_customers").insert({owner_id:u.data.user.id,name:$("customerName").value.trim(),phone:$("customerPhone").value.trim()||null});if(r.error){msg("dashboardMessage","No se pudo guardar. Revisa la configuración de Supabase.");return}$("customerForm").reset();await loadDashboard()});
+$("movementForm").addEventListener("submit",async e=>{e.preventDefault();const u=await client.auth.getUser();const r=await client.from("fiados_movements").insert({owner_id:u.data.user.id,customer_id:$("movementCustomer").value,kind:$("movementType").value,description:$("movementDescription").value.trim(),amount:Number($("movementAmount").value),movement_date:$("movementDate").value});if(r.error){msg("dashboardMessage","No se pudo guardar el movimiento. Verifica los datos y la configuración.");return}$("movementForm").reset();$("movementDate").value=new Date().toISOString().slice(0,10);await loadDashboard()});
+$("movementDate").value=new Date().toISOString().slice(0,10);
+loadDashboard();
+</script>
+</body>
+</html>
