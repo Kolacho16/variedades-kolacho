@@ -230,7 +230,7 @@ function ensureNavigation() {
       </button>
 
       <button class="kolacho-card streaming" data-section="streaming">
-        <img class="comic-art" src="https://kolacho16.github.io/variedades-kolacho/assets/streaming-final.jpg?v=20261213b" alt="Logos de Netflix, Prime Video, Disney Plus, YouTube y Max">
+        <img class="comic-art" src="assets/streaming.jpg?v=20261213c" alt="Logos de Netflix, Prime Video, Disney Plus, YouTube y Max">
         <span>📺 SERVICIOS DE STREAMING</span>
       </button>
 
