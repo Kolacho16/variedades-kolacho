@@ -611,45 +611,41 @@ async function playWelcomeChime() {
   if (audio.state === "suspended") await audio.resume();
 
   const now = audio.currentTime;
-  [523.25, 659.25, 783.99].forEach((frequency, index) => {
+  // Campanada electrónica aguda, brillante y más marcada.
+  [1046.5, 1318.5, 1568, 1760].forEach((frequency, index) => {
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();
-    const start = now + index * 0.13;
-
-    oscillator.type = "sine";
+    const start = now + index * 0.105;
+    oscillator.type = "triangle";
     oscillator.frequency.setValueAtTime(frequency, start);
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(0.10, start + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
-
+    gain.gain.exponentialRampToValueAtTime(0.22, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.30);
     oscillator.connect(gain);
     gain.connect(audio.destination);
     oscillator.start(start);
-    oscillator.stop(start + 0.34);
+    oscillator.stop(start + 0.32);
     oscillator.onended = () => {
-      if (index === 2) audio.close();
+      if (index === 3) audio.close();
     };
   });
 }
 
 function initializeWelcomeSound() {
   let played = false;
-  const playOnce = async () => {
+  const playOnInteraction = async () => {
     if (played) return;
     played = true;
-    window.removeEventListener("pointerdown", playOnce);
-    window.removeEventListener("keydown", playOnce);
-    try {
-      await playWelcomeChime();
-    } catch (_) {
-      // El navegador puede bloquear el audio hasta una interacción.
-    }
+    window.removeEventListener("pointerdown", playOnInteraction);
+    window.removeEventListener("keydown", playOnInteraction);
+    try { await playWelcomeChime(); } catch (_) {}
   };
 
-  playOnce().catch(() => {
-    played = false;
-    window.addEventListener("pointerdown", playOnce, { once: true });
-    window.addEventListener("keydown", playOnce, { once: true });
+  playWelcomeChime().then(() => {
+    played = true;
+  }).catch(() => {
+    window.addEventListener("pointerdown", playOnInteraction, { once: true });
+    window.addEventListener("keydown", playOnInteraction, { once: true });
   });
 }
 
