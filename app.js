@@ -212,6 +212,11 @@ function ensureNavigation() {
         border-color:#25e66d;
       }
 
+      #kolachoNavigation .kolacho-card.operadores {
+        background:linear-gradient(145deg,#075b80,#101b3a);
+        border-color:#29d7ee;
+      }
+
       #kolachoNavigation .kolacho-card:hover,
       #kolachoNavigation .kolacho-card:focus-visible {
         transform:translateY(-2px);
@@ -268,6 +273,21 @@ function ensureNavigation() {
         <span>📺 SERVICIOS DE STREAMING</span>
       </button>
 
+      <button class="kolacho-card operadores" data-section="operadores">
+        <svg class="kolacho-card-art" viewBox="0 0 600 360" role="img" aria-label="Recargas móviles Movistar, Tigo y Claro" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="opbg" x2="1" y2="1"><stop stop-color="#092c67"/><stop offset="1" stop-color="#087d9b"/></linearGradient></defs>
+          <rect width="600" height="360" rx="28" fill="url(#opbg)"/>
+          <g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle">
+            <rect x="28" y="55" width="165" height="145" rx="22" fill="#fff"/><text x="110" y="145" font-size="42" fill="#0876ce">movistar</text>
+            <rect x="218" y="55" width="165" height="145" rx="22" fill="#fff"/><text x="300" y="145" font-size="48" fill="#ed1c24">tigo</text>
+            <rect x="408" y="55" width="165" height="145" rx="22" fill="#fff"/><text x="490" y="145" font-size="48" fill="#da2027">claro</text>
+          </g>
+          <text x="300" y="275" text-anchor="middle" font-family="Arial,sans-serif" font-size="42" font-weight="900" fill="#fff">RECARGAS MÓVILES</text>
+          <text x="300" y="320" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#c9f7ff">¡A TODOS LOS OPERADORES!</text>
+        </svg>
+        <span>📱 RECARGAS MOVISTAR · TIGO · CLARO</span>
+      </button>
+
       <button class="kolacho-card recargas" data-section="recargas">
         <span class="freefire-label">🔥 FREE FIRE 🔥</span>
         <img src="https://i.pinimg.com/736x/90/08/d9/9008d98d33b4d9481f4bdb76be1e0da7.jpg"
@@ -321,7 +341,7 @@ function getVisibleProducts() {
 
     if (activeSection === "streaming" && !streaming) return false;
     if (activeSection === "catalogo" && (streaming || product.category === "Free Fire")) return false;
-    if (activeSection === "recargas") return false;
+    if (activeSection === "recargas" || activeSection === "operadores") return false;
 
     const matchesSearch =
       String(product.name).toLocaleLowerCase("es").includes(query);
@@ -361,15 +381,25 @@ function render() {
     title.textContent = {
       catalogo: "🛍️ Nuestro catálogo",
       streaming: "📺 Servicios de streaming",
-      recargas: "💎 Recargas Free Fire"
+      recargas: "💎 Recargas Free Fire",
+      operadores: "📱 Recargas a operadores móviles"
     }[activeSection];
   }
 
   const freeFireSection = byId("freeFireSection");
-
   if (freeFireSection) {
-    freeFireSection.style.display =
-      activeSection === "recargas" ? "block" : "none";
+    freeFireSection.style.display = activeSection === "recargas" ? "block" : "none";
+  }
+
+  const operatorSection = byId("operatorRechargeSection");
+  if (operatorSection) {
+    operatorSection.style.display = activeSection === "operadores" ? "block" : "none";
+  }
+
+  if (activeSection === "operadores") {
+    productsContainer.innerHTML = "";
+    if (total) total.textContent = "Recargas móviles disponibles";
+    return;
   }
 
   if (activeSection === "recargas") {
@@ -441,6 +471,56 @@ function renderCart() {
   }, 0);
 
   cartTotal.textContent = money(total);
+}
+
+function renderOperatorRecharge() {
+  let section = byId("operatorRechargeSection");
+  if (!section) {
+    section = document.createElement("section");
+    section.id = "operatorRechargeSection";
+    const productsContainer = byId("products");
+    productsContainer.parentElement.insertBefore(section, productsContainer);
+  }
+
+  section.style.display = "none";
+  section.innerHTML = `
+    <div style="margin:16px 0;padding:18px;border-radius:16px;background:linear-gradient(145deg,#0c2348,#102f55);color:#fff;border:1px solid #29d7ee;">
+      <h2 style="text-align:center;margin-top:0;">📱 Recargas a operadores</h2>
+      <p style="text-align:center;">Movistar · Tigo · Claro</p>
+      <label for="operatorName" style="display:block;margin:12px 0 6px;font-weight:bold;">Operador</label>
+      <select id="operatorName" style="width:100%;padding:13px;border-radius:9px;border:1px solid #8bb7d9;font-size:16px;">
+        <option value="Movistar">Movistar</option>
+        <option value="Tigo">Tigo</option>
+        <option value="Claro">Claro</option>
+      </select>
+      <label for="operatorPhone" style="display:block;margin:12px 0 6px;font-weight:bold;">Número de celular a recargar</label>
+      <input id="operatorPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Ej. 3001234567" style="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #8bb7d9;font-size:16px;">
+      <label for="operatorAmount" style="display:block;margin:12px 0 6px;font-weight:bold;">Valor de la recarga (COP)</label>
+      <input id="operatorAmount" type="number" min="1000" step="1000" placeholder="Ej. 5000" style="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #8bb7d9;font-size:16px;">
+      <button type="button" id="requestOperatorRecharge" style="width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:16px;font-weight:900;">📲 Solicitar recarga por WhatsApp</button>
+      <p style="font-size:12px;opacity:.85;text-align:center;margin-bottom:0;">La recarga se gestiona por WhatsApp y se confirma antes de realizarla.</p>
+    </div>
+  `;
+
+  section.addEventListener("click", event => {
+    const button = event.target.closest("#requestOperatorRecharge");
+    if (!button) return;
+    const operator = byId("operatorName")?.value || "";
+    const phone = (byId("operatorPhone")?.value || "").replace(/\\D/g, "");
+    const amount = Number(byId("operatorAmount")?.value || 0);
+
+    if (!/^3\\d{9}$/.test(phone)) {
+      alert("Escribe un número celular colombiano válido de 10 dígitos.");
+      return;
+    }
+    if (!Number.isInteger(amount) || amount < 1000) {
+      alert("Escribe un valor de recarga de al menos $1.000.");
+      return;
+    }
+
+    const message = `Hola, quiero solicitar una recarga móvil en Variedades KOLACHO.\\nOperador: ${operator}\\nNúmero: ${phone}\\nValor: ${money(amount)}\\nMi nombre es:`;
+    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(message)}`, "_blank");
+  });
 }
 
 function renderFreeFire() {
@@ -660,6 +740,7 @@ function initializeStore() {
   initializeWelcomeSound();
   ensureNavigation();
   renderFreeFire();
+  renderOperatorRecharge();
 
   productsContainer.addEventListener("click", event => {
     const whatsappButton = event.target.closest("[data-whatsapp-product]");
