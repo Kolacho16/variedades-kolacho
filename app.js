@@ -81,41 +81,57 @@ function ensureNavigation() {
   }
 
   const catalogArt = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
       <defs>
-        <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#ffdf45"/><stop offset="1" stop-color="#ff7b24"/></linearGradient>
+        <linearGradient id="cb" x2="1" y2="1"><stop stop-color="#172cff"/><stop offset="1" stop-color="#a900ff"/></linearGradient>
+        <linearGradient id="bag" x2="1" y2="1"><stop stop-color="#ffed4a"/><stop offset="1" stop-color="#ff7a00"/></linearGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
-      <rect width="400" height="240" rx="26" fill="#111a43"/>
-      <path d="M30 42L65 30l12-22 16 25 28 4-20 21 4 29-25-14-25 14 5-29z" fill="#fff36a"/>
-      <path d="M330 30l17 10 19-7-7 20 12 17-22-1-14 17-5-22-20-10 20-8z" fill="#fff36a"/>
-      <path d="M200 22l22 28 37-8-8 37 28 23-37 8-10 37-22-29-37 8 8-37-28-22 37-9z" fill="#ff4e79" stroke="#fff" stroke-width="5"/>
-      <circle cx="200" cy="113" r="69" fill="#ffcb9a" stroke="#17152e" stroke-width="8"/>
-      <path d="M132 96q8-76 72-76t72 76q-35-28-72-28t-72 28" fill="#222" stroke="#17152e" stroke-width="8"/>
-      <circle cx="176" cy="113" r="8" fill="#17152e"/><circle cx="224" cy="113" r="8" fill="#17152e"/>
-      <path d="M174 139q26 26 52 0" fill="none" stroke="#b52d43" stroke-width="8" stroke-linecap="round"/>
-      <path d="M143 163l-33 30 12 18 46-17M257 163l33 30-12 18-46-17" fill="#ffcb9a" stroke="#17152e" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M148 165h104l-10 58h-84z" fill="#0878ed" stroke="#fff" stroke-width="6"/>
-      <path d="M170 165q0-32 30-32t30 32" fill="none" stroke="#fff" stroke-width="7"/>
-      <text x="200" y="203" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">KOLACHO</text>
-      <text x="200" y="234" text-anchor="middle" font-size="19" font-weight="900" fill="#ffe34d" stroke="#111a43" stroke-width="1">¡TODO EN UN SOLO LUGAR!</text>
+      <rect width="480" height="300" rx="28" fill="url(#cb)"/>
+      <path d="M0 235L95 180l58 30 90-90 80 70 90-80 67 45v145H0z" fill="#10134d" opacity=".65"/>
+      <g fill="#fff36b" filter="url(#glow)"><path d="M60 32l10 23 25 3-19 17 5 25-21-13-22 13 5-25-19-17 25-3z"/><path d="M398 28l8 18 20 2-15 14 4 20-17-10-17 10 4-20-15-14 20-2z"/></g>
+      <g transform="translate(150 30)">
+        <path d="M40 78q0-60 65-60t65 60v28H40z" fill="#16152f" stroke="#fff" stroke-width="7"/>
+        <path d="M35 65q65-38 139 0l-7 20H42z" fill="#ffdc2e" stroke="#14142c" stroke-width="6"/>
+        <circle cx="105" cy="116" r="62" fill="#ffd0a0" stroke="#17142e" stroke-width="7"/>
+        <path d="M54 102q10-45 51-45 41 0 52 45-25-16-51-16t-52 16" fill="#17142e"/>
+        <path d="M72 113q12-12 24 0M117 113q12-12 24 0" fill="none" stroke="#17142e" stroke-width="7" stroke-linecap="round"/>
+        <path d="M87 142q19 22 39 0" fill="none" stroke="#d52b58" stroke-width="7" stroke-linecap="round"/>
+        <path d="M43 181q62-37 124 0l19 91H24z" fill="#ff3d91" stroke="#fff" stroke-width="7"/>
+        <path d="M67 184l38 27 38-27" fill="none" stroke="#ffe74c" stroke-width="8"/>
+        <path d="M35 202L0 244l42 23 42-48M175 202l38 42-40 23-42-48" fill="#ffd0a0" stroke="#17142e" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M-7 235h55l-6 57h-43z" fill="#00d8ff" stroke="#fff" stroke-width="5"/>
+        <path d="M168 235h55l-6 57h-43z" fill="url(#bag)" stroke="#fff" stroke-width="5"/>
+        <path d="M7 235q0-20 18-20t18 20M182 235q0-20 18-20t18 20" fill="none" stroke="#fff" stroke-width="5"/>
+      </g>
+      <g transform="translate(20 195) rotate(-12)"><path d="M0 0h75l-9 54H9z" fill="#ffdb29" stroke="#fff" stroke-width="5"/><text x="37" y="35" font-size="22" text-anchor="middle" font-weight="900" fill="#18143c">SALE!</text></g>
+      <text x="240" y="292" font-family="Arial,sans-serif" font-size="24" text-anchor="middle" font-weight="1000" fill="#fff36b" stroke="#19113e" stroke-width="2">¡TODO LO QUE BUSCAS!</text>
     </svg>`);
   const streamingArt = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
-      <rect width="400" height="240" rx="26" fill="#15102f"/>
-      <path d="M0 0h400v240H0z" fill="#8b2be2" opacity=".18"/>
-      <path d="M18 22l22 8 14-18 8 24 24 7-21 14 1 25-20-15-23 10 8-24z" fill="#ffe54c"/>
-      <path d="M340 24l18 9 18-9-3 22 17 14-22 4-10 20-10-20-22-4 17-14z" fill="#ff4f80"/>
-      <rect x="27" y="28" width="346" height="49" rx="13" fill="#fff" opacity=".10"/>
-      <text x="200" y="59" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">¡TUS SERIES Y PELÍCULAS!</text>
-      <g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle">
-        <rect x="24" y="91" width="104" height="42" rx="9" fill="#e50914"/><text x="76" y="119" font-size="21" fill="#fff">NETFLIX</text>
-        <rect x="148" y="91" width="104" height="42" rx="9" fill="#fff"/><text x="200" y="119" font-size="20" fill="#159bd7">prime</text>
-        <rect x="272" y="91" width="104" height="42" rx="9" fill="#071b58"/><text x="324" y="119" font-size="19" fill="#fff">Disney+</text>
-        <rect x="55" y="145" width="124" height="42" rx="9" fill="#f5f5f5"/><text x="117" y="173" font-size="21" fill="#f00">▶ YouTube</text>
-        <rect x="221" y="145" width="124" height="42" rx="9" fill="#101020" stroke="#8b68ff" stroke-width="2"/><text x="283" y="173" font-size="22" fill="#fff">MAX</text>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+      <defs><linearGradient id="sb" x2="1" y2="1"><stop stop-color="#5100a8"/><stop offset=".55" stop-color="#092c88"/><stop offset="1" stop-color="#07132f"/></linearGradient><filter id="sg"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <rect width="480" height="300" rx="28" fill="url(#sb)"/>
+      <g fill="#fff36b" filter="url(#sg)"><path d="M40 24l8 18 20 2-15 14 4 20-17-10-17 10 4-20L12 44l20-2z"/><path d="M430 30l7 15 17 2-13 12 3 17-14-9-15 9 3-17-13-12 17-2z"/></g>
+      <g transform="translate(15 72)">
+        <rect x="0" y="0" width="105" height="44" rx="10" fill="#e50914"/><text x="52" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">NETFLIX</text>
+        <rect x="122" y="0" width="105" height="44" rx="10" fill="#fff"/><text x="174" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#129bd7">prime</text>
+        <rect x="244" y="0" width="105" height="44" rx="10" fill="#071b58"/><text x="296" y="29" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">Disney+</text>
+        <rect x="55" y="54" width="112" height="42" rx="10" fill="#fff"/><text x="111" y="82" text-anchor="middle" font-size="18" font-weight="900" fill="#e50914">▶ YouTube</text>
+        <rect x="185" y="54" width="112" height="42" rx="10" fill="#17142e" stroke="#8d6aff" stroke-width="3"/><text x="241" y="82" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">MAX</text>
       </g>
-      <path d="M172 210q28-26 56 0l-8 22h-40z" fill="#ffcc38" stroke="#fff" stroke-width="4"/>
-      <circle cx="188" cy="205" r="9" fill="#fff2b8"/><circle cx="207" cy="202" r="10" fill="#fff2b8"/><circle cx="224" cy="207" r="8" fill="#fff2b8"/>
+      <g transform="translate(315 145)">
+        <path d="M15 34q0-58 63-58t63 58v23H15z" fill="#10152c" stroke="#00d9ff" stroke-width="8"/>
+        <circle cx="78" cy="69" r="57" fill="#ffd0a0" stroke="#fff" stroke-width="6"/>
+        <path d="M30 61q10-42 48-42t49 42q-25-15-49-15T30 61" fill="#251b33"/>
+        <rect x="34" y="60" width="37" height="23" rx="10" fill="#111" stroke="#00d9ff" stroke-width="4"/><rect x="84" y="60" width="37" height="23" rx="10" fill="#111" stroke="#00d9ff" stroke-width="4"/><path d="M71 70h13" stroke="#111" stroke-width="5"/>
+        <path d="M59 99q20 20 40 0" fill="none" stroke="#d52b58" stroke-width="7" stroke-linecap="round"/>
+        <path d="M16 128q62-35 124 0l18 72H0z" fill="#15152f" stroke="#fff" stroke-width="6"/>
+        <path d="M32 141h92l-9 62H41z" fill="#e9e9e9" stroke="#c9d3ff" stroke-width="4"/>
+        <path d="M39 141q4-36 39-36t39 36" fill="none" stroke="#fff" stroke-width="8"/>
+        <g fill="#fff1b0"><circle cx="54" cy="133" r="8"/><circle cx="72" cy="125" r="9"/><circle cx="91" cy="132" r="8"/><circle cx="108" cy="124" r="8"/></g>
+      </g>
+      <text x="170" y="272" font-family="Arial,sans-serif" font-size="26" text-anchor="middle" font-weight="1000" fill="#fff36b" stroke="#1a1240" stroke-width="2">¡MARATÓN ACTIVADO!</text>
+      <path d="M40 218l30-18 30 18-30 18z" fill="#ff4f9a" stroke="#fff" stroke-width="4"/><path d="M70 200v36" stroke="#fff" stroke-width="4"/>
     </svg>`);
   nav.innerHTML = `
     <style>
