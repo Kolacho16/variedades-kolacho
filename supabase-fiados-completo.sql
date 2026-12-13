@@ -34,10 +34,13 @@ create table if not exists public.fiados_products (
   name text not null,
   category text not null default 'Otros',
   price numeric(12,2) not null check (price >= 0),
+  stock numeric(12,3) not null default 0 check (stock >= 0),
   active boolean not null default true,
   updated_at timestamptz not null default now(),
   unique (owner_id, product_ref)
 );
+
+alter table public.fiados_products add column if not exists stock numeric(12,3) not null default 0 check (stock >= 0);
 
 create table if not exists public.fiados_sales (
   id uuid primary key default gen_random_uuid(),
