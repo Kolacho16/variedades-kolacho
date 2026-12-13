@@ -1,6 +1,6 @@
 
 "use strict";
-// Publicación de caché 20261213-31
+// Publicación de caché 20261213-32
 
 const WA = "573154781376";
 
@@ -41,7 +41,74 @@ const initial = [
   { id: 31, name: "Vaso de 7 onzas", price: null, category: "Tienda física", image: "" },
   { id: 32, name: "Agua en paca", price: null, category: "Tienda física", image: "" },
   { id: 33, name: "Huevos por cubeta", price: null, category: "Tienda física", image: "" },
-  { id: 34, name: "Huevos por unidad", price: null, category: "Tienda física", image: "" }
+  { id: 34, name: "Huevos por unidad", price: null, category: "Tienda física", image: "" },
+  { id: 35, name: "C doble extra fuerte", price: null, category: "Droguería", image: "" },
+  { id: 36, name: "Doble acetaminofén", price: null, category: "Droguería", image: "" },
+  { id: 37, name: "Doble gripa", price: null, category: "Droguería", image: "" },
+  { id: 38, name: "Dicloxacilina 500 mg", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 39, name: "Vitapulmón", price: null, category: "Droguería", image: "" },
+  { id: 40, name: "Noraver Gripa", price: null, category: "Droguería", image: "" },
+  { id: 41, name: "Noraver Fastotal", price: null, category: "Droguería", image: "" },
+  { id: 42, name: "Colchicina", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 43, name: "Movidol", price: null, category: "Droguería", image: "" },
+  { id: 44, name: "Mareol", price: null, category: "Droguería", image: "" },
+  { id: 45, name: "Aspirineta ácido acetilsalicílico 100 mg", price: null, category: "Droguería", image: "" },
+  { id: 46, name: "Pacedol", price: null, category: "Droguería", image: "" },
+  { id: 47, name: "Losartán", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 48, name: "Tiamina", price: null, category: "Droguería", image: "" },
+  { id: 49, name: "Ciprofloxacina", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 50, name: "Meloxicam", price: null, category: "Droguería", image: "" },
+  { id: 51, name: "Noraver pastillas para chupar", price: null, category: "Droguería", image: "" },
+  { id: 52, name: "Silimarina 240 mg", price: null, category: "Droguería", image: "" },
+  { id: 53, name: "Trimebutina", price: null, category: "Droguería", image: "" },
+  { id: 54, name: "Lumbal", price: null, category: "Droguería", image: "" },
+  { id: 55, name: "Niartertos", price: null, category: "Droguería", image: "" },
+  { id: 56, name: "Aldigripa", price: null, category: "Droguería", image: "" },
+  { id: 57, name: "Aldilmas", price: null, category: "Droguería", image: "" },
+  { id: 58, name: "Duraflex muscular", price: null, category: "Droguería", image: "" },
+  { id: 59, name: "Sinutab Plus", price: null, category: "Droguería", image: "" },
+  { id: 60, name: "Dolforte", price: null, category: "Droguería", image: "" },
+  { id: 61, name: "Apronax gel", price: null, category: "Droguería", image: "" },
+  { id: 62, name: "Ibuflash", price: null, category: "Droguería", image: "" },
+  { id: 63, name: "Suero fisiológico", price: null, category: "Droguería", image: "" },
+  { id: 64, name: "Suero en sobre (papeleta)", price: null, category: "Droguería", image: "" },
+  { id: 65, name: "Sildenafil", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 66, name: "Diclofenac retard", price: null, category: "Droguería", image: "" },
+  { id: 67, name: "Metronidazol", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 68, name: "Cetirizina", price: null, category: "Droguería", image: "" },
+  { id: 69, name: "Ioxina atorvastatina", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 70, name: "Furosemida", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 71, name: "Naproxeno", price: null, category: "Droguería", image: "" },
+  { id: 72, name: "Vitamina C", price: null, category: "Droguería", image: "" },
+  { id: 73, name: "Prueba de embarazo", price: null, category: "Droguería", image: "" },
+  { id: 74, name: "Postday", price: null, category: "Droguería", image: "" },
+  { id: 75, name: "Activa 21", price: null, category: "Droguería", image: "" },
+  { id: 76, name: "Preservativos Today", price: null, category: "Droguería", image: "" },
+  { id: 77, name: "Salbutamol", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 78, name: "Enterogermina", price: null, category: "Droguería", image: "" },
+  { id: 79, name: "Esmeta", price: null, category: "Droguería", image: "" },
+  { id: 80, name: "Pangetán", price: null, category: "Droguería", image: "" },
+  { id: 81, name: "Diclofenaco ampollas", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 82, name: "Dexametasona ampollas", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 83, name: "Jeringa de 5 ml", price: null, category: "Droguería", image: "" },
+  { id: 84, name: "Jeringa de 10 ml", price: null, category: "Droguería", image: "" },
+  { id: 85, name: "Jeringa de 20 ml", price: null, category: "Droguería", image: "" },
+  { id: 86, name: "Alcohol", price: null, category: "Droguería", image: "" },
+  { id: 87, name: "Suero Pedialyte", price: null, category: "Droguería", image: "" },
+  { id: 88, name: "Pomada Doloran", price: null, category: "Droguería", image: "" },
+  { id: 89, name: "Talco Mexana", price: null, category: "Droguería", image: "" },
+  { id: 90, name: "Gel Extra Fuerte", price: null, category: "Droguería", image: "" },
+  { id: 91, name: "Bachué", price: null, category: "Droguería", image: "" },
+  { id: 92, name: "VapoRub original", price: null, category: "Droguería", image: "" },
+  { id: 93, name: "Gastron Genoprazol", price: null, category: "Droguería", image: "" },
+  { id: 94, name: "Sulfato de zinc", price: null, category: "Droguería", image: "" },
+  { id: 95, name: "Metronidazol niños", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 96, name: "Doles 1.24 acetaminofén", price: null, category: "Droguería", image: "" },
+  { id: 97, name: "Alfixitren", price: null, category: "Droguería", image: "" },
+  { id: 98, name: "Loratadina", price: null, category: "Droguería", image: "" },
+  { id: 99, name: "Amoxicilina suspensión", price: null, category: "Droguería", image: "", requiresPrescription: true },
+  { id: 100, name: "Mieltertos jarabe para niños y adultos", price: null, category: "Droguería", image: "" },
+  { id: 101, name: "Raid para zancudos", price: null, category: "Droguería", image: "" }
 ];
 
 const freeFirePackages = [
@@ -599,14 +666,10 @@ function render() {
                 ? `<div class="price">${money(product.price)}</div>`
                 : `<div class="price">Consultar precio por WhatsApp</div>`}
 
-              <button class="add" type="button" data-add="${Number(product.id)}">
-                🛒 Añadir al carrito
-              </button>
-              <button class="add" type="button"
-                data-whatsapp-product="${Number(product.id)}"
-                style="margin-top:8px;background:#16a34a;">
-                📲 ${product.price != null && Number(product.price) > 0 ? "Pedir por WhatsApp" : "Consultar precio por WhatsApp"}
-              </button>
+              ${product.category === "Droguería"
+                ? `<p class="drug-note">${product.requiresPrescription ? "Requiere fórmula médica y validación farmacéutica." : "Consulta disponibilidad por WhatsApp."}</p><button class="add" type="button" data-whatsapp-product="${Number(product.id)}" style="margin-top:8px;background:#16a34a;">📲 Consultar disponibilidad por WhatsApp</button>`
+                : `<button class="add" type="button" data-add="${Number(product.id)}">🛒 Añadir al carrito</button>
+                  <button class="add" type="button" data-whatsapp-product="${Number(product.id)}" style="margin-top:8px;background:#16a34a;">📲 ${product.price != null && Number(product.price) > 0 ? "Pedir por WhatsApp" : "Consultar precio por WhatsApp"}</button>`}
             </div>
           </article>
         `;
@@ -1025,9 +1088,11 @@ function initializeStore() {
     if (whatsappButton) {
       const product = products.find(p => p.id === Number(whatsappButton.dataset.whatsappProduct));
       if (!product) return;
-      const message = product.price != null && Number(product.price) > 0
-        ? `Hola, quiero pedir ${product.name} por ${money(product.price)} en Variedades KOLACHO. Mi nombre es:`
-        : `Hola, quisiera consultar el precio y disponibilidad de ${product.name} en Variedades KOLACHO. Mi nombre es:`;
+      const message = product.category === "Droguería"
+        ? `Hola, quisiera consultar si tienen disponible ${product.name} en la droguería de Variedades KOLACHO. Los medicamentos sujetos a fórmula requieren validación farmacéutica.`
+        : product.price != null && Number(product.price) > 0
+          ? `Hola, quiero pedir ${product.name} por ${money(product.price)} en Variedades KOLACHO. Mi nombre es:`
+          : `Hola, quisiera consultar el precio y disponibilidad de ${product.name} en Variedades KOLACHO. Mi nombre es:`;
       window.open(`https://wa.me/${WA}?text=${encodeURIComponent(message)}`, "_blank");
       return;
     }
