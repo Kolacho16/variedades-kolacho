@@ -217,6 +217,11 @@ function ensureNavigation() {
         border-color:#29d7ee;
       }
 
+      #kolachoNavigation .kolacho-card.fotocopias {
+        background:linear-gradient(145deg,#8a3ab8,#24113d);
+        border-color:#e0a2ff;
+      }
+
       #kolachoNavigation .kolacho-card:hover,
       #kolachoNavigation .kolacho-card:focus-visible {
         transform:translateY(-2px);
@@ -294,6 +299,21 @@ function ensureNavigation() {
           alt="Skin masculina Sakura de Free Fire">
         <span>💎 RECARGAS FREE FIRE</span>
       </button>
+
+      <button class="kolacho-card fotocopias" data-section="fotocopias">
+        <svg class="kolacho-card-art" viewBox="0 0 600 360" role="img" aria-label="Fotocopias e impresiones a color y blanco y negro" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="printbg" x2="1" y2="1"><stop stop-color="#c084fc"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs>
+          <rect width="600" height="360" rx="28" fill="url(#printbg)"/>
+          <rect x="185" y="38" width="230" height="110" rx="15" fill="#fff" stroke="#24113d" stroke-width="12"/>
+          <rect x="125" y="125" width="350" height="165" rx="25" fill="#f3e8ff" stroke="#24113d" stroke-width="13"/>
+          <rect x="205" y="210" width="190" height="110" rx="8" fill="#fff" stroke="#24113d" stroke-width="10"/>
+          <path d="M230 245h140M230 270h110M230 295h125" stroke="#8b5cf6" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="420" cy="170" r="12" fill="#22c55e"/><circle cx="380" cy="170" r="12" fill="#facc15"/>
+          <text x="300" y="350" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="900" fill="#fff">¡IMPRIME TUS DOCUMENTOS!</text>
+        </svg>
+        <span>📄 FOTOCOPIAS E IMPRESIONES</span>
+        <span style="color:#fff;font-size:11px;">A COLOR · BLANCO Y NEGRO</span>
+      </button>
     </div>
 
     <h2 id="sectionTitle"></h2>
@@ -332,7 +352,9 @@ function ensureNavigation() {
       ? byId("freeFireSection")
       : activeSection === "operadores"
         ? byId("operatorRechargeSection")
-        : byId("sectionTitle");
+        : activeSection === "fotocopias"
+          ? byId("photocopySection")
+          : byId("sectionTitle");
 
     if (sectionTarget) {
       sectionTarget.style.scrollMarginTop = "18px";
@@ -358,7 +380,7 @@ function getVisibleProducts() {
 
     if (activeSection === "streaming" && !streaming) return false;
     if (activeSection === "catalogo" && (streaming || product.category === "Free Fire")) return false;
-    if (activeSection === "recargas" || activeSection === "operadores") return false;
+    if (activeSection === "recargas" || activeSection === "operadores" || activeSection === "fotocopias") return false;
 
     const matchesSearch =
       String(product.name).toLocaleLowerCase("es").includes(query);
@@ -382,12 +404,12 @@ function render() {
 
   if (search) {
     search.style.display =
-      activeSection === "recargas" ? "none" : "";
+      activeSection === "recargas" || activeSection === "fotocopias" ? "none" : "";
   }
 
   if (category) {
     category.style.display =
-      activeSection === "recargas" || activeSection === "streaming"
+      activeSection === "recargas" || activeSection === "streaming" || activeSection === "fotocopias"
         ? "none"
         : "";
   }
@@ -399,7 +421,8 @@ function render() {
       catalogo: "🛍️ Nuestro catálogo",
       streaming: "📺 Servicios de streaming",
       recargas: "💎 Recargas Free Fire",
-      operadores: "📱 Recargas a operadores móviles"
+      operadores: "📱 Recargas a operadores móviles",
+      fotocopias: "📄 Fotocopias e impresiones"
     }[activeSection];
   }
 
@@ -411,6 +434,17 @@ function render() {
   const operatorSection = byId("operatorRechargeSection");
   if (operatorSection) {
     operatorSection.style.display = activeSection === "operadores" ? "block" : "none";
+  }
+
+  const photocopySection = byId("photocopySection");
+  if (photocopySection) {
+    photocopySection.style.display = activeSection === "fotocopias" ? "block" : "none";
+  }
+
+  if (activeSection === "fotocopias") {
+    productsContainer.innerHTML = "";
+    if (total) total.textContent = "Servicio de impresión y fotocopiado";
+    return;
   }
 
   if (activeSection === "operadores") {
@@ -598,6 +632,52 @@ function renderOperatorRecharge() {
 
   updateOperatorMode();
 }
+function renderPhotocopies() {
+  let section = byId("photocopySection");
+  if (!section) {
+    section = document.createElement("section");
+    section.id = "photocopySection";
+    const productsContainer = byId("products");
+    productsContainer.parentElement.insertBefore(section, productsContainer);
+  }
+  section.style.display = "none";
+  section.innerHTML = `
+    <div style="margin:16px 0;padding:20px;border-radius:18px;background:linear-gradient(145deg,#24113d,#54218a);color:#fff;border:1px solid #d8a4ff;box-shadow:0 0 18px #8b5cf644;">
+      <h2 style="text-align:center;margin-top:0;">📄 Fotocopias e impresiones</h2>
+      <p style="text-align:center;color:#f1dcff;">Servicio a color y blanco y negro</p>
+      <label for="printServiceType" style="display:block;margin:14px 0 6px;font-weight:bold;">¿Qué servicio necesitas?</label>
+      <select id="printServiceType" style="width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #c4a1e8;font-size:16px;"><option value="Fotocopias">📑 Fotocopias</option><option value="Impresiones">🖨️ Impresiones</option></select>
+      <label for="printColor" style="display:block;margin:14px 0 6px;font-weight:bold;">Tipo de impresión</label>
+      <select id="printColor" style="width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #c4a1e8;font-size:16px;"><option value="Blanco y negro">⚫ Blanco y negro</option><option value="A color">🌈 A color</option></select>
+      <label for="printQuantity" style="display:block;margin:14px 0 6px;font-weight:bold;">Cantidad de copias o páginas</label>
+      <input id="printQuantity" type="number" min="1" max="10000" step="1" placeholder="Ej. 10" style="width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #c4a1e8;font-size:16px;">
+      <label for="printPaper" style="display:block;margin:14px 0 6px;font-weight:bold;">Tamaño del papel</label>
+      <select id="printPaper" style="width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #c4a1e8;font-size:16px;"><option value="Carta">Carta</option><option value="Oficio">Oficio</option><option value="No estoy seguro">No estoy seguro</option></select>
+      <label for="printNotes" style="display:block;margin:14px 0 6px;font-weight:bold;">Indicaciones adicionales (opcional)</label>
+      <textarea id="printNotes" rows="3" maxlength="500" placeholder="Ej. imprimir por ambos lados, varias páginas por hoja..." style="width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #c4a1e8;font-size:16px;resize:vertical;"></textarea>
+      <button type="button" id="requestPrintService" style="width:100%;margin-top:16px;padding:15px;border:0;border-radius:11px;background:#16a34a;color:#fff;font-size:16px;font-weight:900;cursor:pointer;">📲 Solicitar por WhatsApp</button>
+      <p style="font-size:12px;line-height:1.5;opacity:.9;text-align:center;margin-bottom:0;">Después de enviar la solicitud, comparte el archivo o las fotos por WhatsApp. El precio se confirma según el trabajo.</p>
+    </div>
+  `;
+  section.addEventListener("click", event => {
+    if (!event.target.closest("#requestPrintService")) return;
+    const service = byId("printServiceType")?.value || "Fotocopias";
+    const color = byId("printColor")?.value || "Blanco y negro";
+    const quantity = Number(byId("printQuantity")?.value || 0);
+    const paper = byId("printPaper")?.value || "Carta";
+    const notes = (byId("printNotes")?.value || "").trim();
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000) {
+      alert("Indica una cantidad válida, entre 1 y 10.000 páginas o copias.");
+      return;
+    }
+    const message = "Hola, quiero solicitar un servicio en Variedades KOLACHO.\\n" +
+      "Servicio: " + service + "\\nTipo: " + color + "\\nCantidad: " + quantity +
+      "\\nTamaño de papel: " + paper + "\\nIndicaciones: " + (notes || "Ninguna") +
+      "\\nVoy a enviar el archivo o las fotos por este chat. Mi nombre es:";
+    window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(message), "_blank");
+  });
+}
+
 function renderFreeFire() {
   let section = byId("freeFireSection");
 
@@ -816,6 +896,7 @@ function initializeStore() {
   ensureNavigation();
   renderFreeFire();
   renderOperatorRecharge();
+  renderPhotocopies();
 
   productsContainer.addEventListener("click", event => {
     const whatsappButton = event.target.closest("[data-whatsapp-product]");
