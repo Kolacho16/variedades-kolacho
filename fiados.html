@@ -23,7 +23,7 @@
 <form class="stat" id="movementForm"><h3 class="section-title">🧾 Registrar venta fiada o abono</h3><label for="movementCustomer">Cliente</label><select id="movementCustomer" required><option value="">Seleccionar cliente</option></select><label for="movementType">Movimiento</label><select id="movementType"><option value="fiado">Nuevo fiado</option><option value="abono">Abono recibido</option></select><div id="saleProducts"><label for="productSearch">🔎 Buscar producto por nombre</label><input id="productSearch" class="searchbox" placeholder="Ej.: arroz, aceite, gaseosa..."><p class="hint">Escribe unas letras y toca el producto para agregarlo al carrito.</p><details style="margin:10px 0"><summary style="cursor:pointer;color:#ffe14b;font-weight:bold">⚙️ Administrar precios de artículos</summary><p class="hint">Busca un artículo y cambia su precio. Para que el cambio quede guardado y se vea en los dos celulares, falta activar la tabla segura de precios.</p><input id="priceSearch" placeholder="Buscar artículo para cambiar su precio..."><div id="priceResults"></div></details><label for="productCategory">Categoría</label><select id="productCategory"><option value="">Todas las categorías</option></select><div id="productResults" class="product-results"></div><details style="margin:12px 0"><summary style="cursor:pointer;color:#ffe14b;font-weight:bold">＋ Agregar producto que no está en el catálogo</summary><div class="manual-row"><div><label for="manualName">Nombre del producto</label><input id="manualName" placeholder="Producto nuevo"></div><div><label for="manualPrice">Precio</label><input id="manualPrice" type="number" min="1" step="1" placeholder="0"></div><button type="button" class="secondary" id="addManual">Agregar</button></div></details><h4>🛒 Carrito del fiado</h4><div id="cartItems" class="muted">Aún no agregas productos.</div><div class="row"><strong>Total</strong><strong id="cartTotal">$0 COP</strong></div></div><label for="movementDescription">Detalle del movimiento</label><input id="movementDescription" required maxlength="500" placeholder="Productos o motivo del abono"><label for="movementAmount">Valor en pesos</label><input id="movementAmount" type="number" min="1" step="1" required placeholder="0"><label for="movementDate">Fecha</label><input id="movementDate" type="date" required><button class="primary" type="submit">Guardar movimiento</button></form>
 <form class="stat" id="customerForm"><h3>➕ Registrar cliente</h3><label for="customerName">Nombre del cliente</label><input id="customerName" required maxlength="100" placeholder="Nombre"><label for="customerPhone">Teléfono (opcional)</label><input id="customerPhone" maxlength="25" placeholder="Teléfono"><button class="primary" type="submit">Guardar cliente</button></form>
 </div>
-<div class="stat"><h3>📋 Clientes y saldos</h3><label for="customerSearch">Buscar cliente por nombre o teléfono</label><input id="customerSearch" class="customer-search" placeholder="Escribe para encontrar un cliente..."><div id="customerList" class="muted">Cargando...</div></div>
+<div class="stat" style="margin-top:14px"><h3>📦 Productos y catálogo</h3><p class="hint">Crea artículos nuevos o modifica los del catálogo. Los cambios se guardan en tu cuenta.</p><form id="productAdminForm"><input id="adminProductRef" type="hidden"><label for="adminProductName">Nombre del artículo</label><input id="adminProductName" required maxlength="120" placeholder="Ej. Arroz  libra"><div class="grid"><div><label for="adminProductCategory">Categoría</label><input id="adminProductCategory" required maxlength="60" placeholder="Abarrotes"></div><div><label for="adminProductPrice">Precio en pesos</label><input id="adminProductPrice" type="number" min="0" step="1" required placeholder="0"></div></div><button class="primary" type="submit">Guardar artículo</button><button class="secondary hidden" type="button" id="cancelProductEdit" style="margin-top:8px">Cancelar edición</button></form><label for="adminProductSearch">Buscar para editar o desactivar</label><input id="adminProductSearch" placeholder="Nombre del artículo..."><div id="adminProductList"></div></div><div class="stat"><h3>📋 Clientes y saldos</h3><label for="customerSearch">Buscar cliente por nombre o teléfono</label><input id="customerSearch" class="customer-search" placeholder="Escribe para encontrar un cliente..."><div id="customerList" class="muted">Cargando...</div></div>
 <p id="dashboardMessage" aria-live="polite"></p>
 </section>
 </div>
@@ -42,15 +42,50 @@ async function loadCatalog(){
   const response=await fetch("./fiados-catalogo.json",{cache:"no-store"});
   if(!response.ok) throw new Error("catalog");
   const rows=await response.json();
-  catalog=rows.map(p=>({ref:String(p[0]),name:String(p[1]),category:String(p[2]||"Otros"),price:p[3]===null||p[3]===""?null:Number(p[3])}));
-  const cats=[...new Set(catalog.map(p=>p.category||"Otros"))].sort((a,b)=>a.localeCompare(b,"es"));
+  const base=rows.map(p=>({ref:String(p[0]),name:String(p[1]),category:String(p[2]||"Otros"),price:p[3]===null||p[3]===""?null:Number(p[3]),active:true,custom:false}));
+  const u=await client.auth.getUser();
+  if(u.data?.user){
+   const saved=await client.from("fiados_products").select("product_ref,name,category,price,active");
+   if(!saved.error){
+    const byRef=new Map(saved.data.map(p=>[p.product_ref,p]));
+    catalog=base.map(p=>byRef.has(p.ref)?({...p,...byRef.get(p.ref),custom:false}):p);
+    saved.data.filter(p=>p.product_ref.startsWith("custom-")).forEach(p=>catalog.push({...p,ref:p.product_ref,custom:true}));
+   }else catalog=base;
+  }else catalog=base;
+  const cats=[...new Set(catalog.filter(p=>p.active!==false).map(p=>p.category||"Otros"))].sort((a,b)=>a.localeCompare(b,"es"));
   $("productCategory").innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
-  renderProducts();
+  renderProducts();renderPriceResults();
  }catch(e){$("productResults").textContent="No se pudo cargar el catálogo exportado de Loyverse."}
 }
-function renderPriceResults(){
+
+function renderAdminProducts(){
+ const q=$("adminProductSearch").value.trim().toLocaleLowerCase("es");
+ const list=catalog.filter(p=>!q||p.name.toLocaleLowerCase("es").includes(q)).slice(0,80);
+ $("adminProductList").innerHTML=list.map(p=>'<div class="row"><div style="flex:1"><strong>'+esc(p.name)+'</strong><small class="muted" style="display:block">'+esc(p.category)+' · '+(p.active===false?'Inactivo':money(p.price))+'</small></div><button type="button" class="secondary" data-edit-product="'+esc(p.ref)+'">Editar</button><button type="button" class="secondary" data-toggle-product="'+esc(p.ref)+'">'+(p.active===false?'Activar':'Desactivar')+'</button></div>').join("")||"No hay artículos.";
+ $("adminProductList").querySelectorAll("[data-edit-product]").forEach(b=>b.addEventListener("click",()=>editProduct(b.dataset.editProduct)));
+ $("adminProductList").querySelectorAll("[data-toggle-product]").forEach(b=>b.addEventListener("click",()=>toggleProduct(b.dataset.toggleProduct)));
+}
+function editProduct(ref){
+ const p=catalog.find(x=>x.ref===ref);if(!p)return;
+ $("adminProductRef").value=p.ref;$("adminProductName").value=p.name;$("adminProductCategory").value=p.category;$("adminProductPrice").value=p.price??"";
+ $("cancelProductEdit").classList.remove("hidden");$("productAdminForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function resetProductForm(){$("productAdminForm").reset();$("adminProductRef").value="";$("cancelProductEdit").classList.add("hidden")}
+async function persistProduct(p){
+ const u=await client.auth.getUser();if(!u.data?.user){msg("dashboardMessage","Inicia sesión para administrar artículos.");return false}
+ const r=await client.from("fiados_products").upsert({owner_id:u.data.user.id,product_ref:p.ref,name:p.name,category:p.category,price:p.price,active:p.active!==false});
+ if(r.error){msg("dashboardMessage","No se guardó el artículo. Falta configurar la tabla segura de productos en Supabase.");return false}
+ return true;
+}
+async function toggleProduct(ref){
+ const p=catalog.find(x=>x.ref===ref);if(!p)return;
+ p.active=p.active===false;
+ if(!await persistProduct(p)){p.active=!p.active;return}
+ renderProducts();renderPriceResults();renderAdminProducts();msg("dashboardMessage",p.active?"Artículo activado.":"Artículo desactivado; se conserva el historial.",true);
+}
+\nfunction renderPriceResults(){
  const q=$("priceSearch").value.trim().toLocaleLowerCase("es");
- const found=catalog.filter(p=>!q||p.name.toLocaleLowerCase("es").includes(q)).slice(0,100);
+ const found=catalog.filter(p=>p.active!==false&&(!q||p.name.toLocaleLowerCase("es").includes(q))).slice(0,100);
  $("priceResults").innerHTML=found.map(p=>'<div class="row"><div style="flex:1"><strong>'+esc(p.name)+'</strong><small class="muted" style="display:block">'+esc(p.category)+'</small></div><div style="width:125px"><input aria-label="Nuevo precio" type="number" min="0" step="1" value="'+(p.price??"")+'" data-price="'+esc(p.ref)+'" placeholder="Precio"></div><button type="button" class="secondary" data-save-price="'+esc(p.ref)+'">Guardar</button></div>').join("")||"No hay coincidencias.";
  $("priceResults").querySelectorAll("[data-save-price]").forEach(b=>b.addEventListener("click",()=>saveProductPrice(b.dataset.savePrice)));
 }
@@ -61,13 +96,13 @@ async function saveProductPrice(ref){
  const user=await client.auth.getUser();
  const r=await client.from("fiados_products").upsert({owner_id:user.data.user.id,product_ref:ref,name:p.name,category:p.category,price});
  if(r.error){msg("dashboardMessage","No se guardó el precio: falta configurar la tabla segura de precios en Supabase. No se modificó el catálogo original.");return}
- p.price=price;renderProducts();renderPriceResults();msg("dashboardMessage","Precio actualizado y guardado.",true);
+ p.price=price;renderProducts();renderPriceResults();renderAdminProducts();msg("dashboardMessage","Precio actualizado y guardado.",true);
 }
 function money(n){return "$"+Number(n||0).toLocaleString("es-CO")+" COP"}
 function renderProducts(){
  const q=$("productSearch").value.trim().toLocaleLowerCase("es");
  const cat=$("productCategory").value;
- const found=catalog.filter(p=>(!cat||p.category===cat)&&(!q||p.name.toLocaleLowerCase("es").includes(q))).slice(0,80);
+ const found=catalog.filter(p=>p.active!==false&&(!cat||p.category===cat)&&(!q||p.name.toLocaleLowerCase("es").includes(q))).slice(0,80);
  $("productResults").innerHTML=found.map(p=>'<button type="button" class="product-card" data-ref="'+esc(p.ref)+'"><strong>'+esc(p.name)+'</strong><small>'+esc(p.category)+' · '+(p.price==null?"Precio variable":money(p.price))+'</small></button>').join("")||'<p class="muted">No hay coincidencias.</p>';
  $("productResults").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>addProduct(b.dataset.ref)));
 }
@@ -131,7 +166,7 @@ async function loadDashboard(){
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("loginForm").querySelector("button");b.disabled=true;b.textContent="Ingresando...";const r=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});b.disabled=false;b.textContent="Ingresar de forma segura";if(r.error){msg("loginMessage","No fue posible ingresar. Verifica el correo y la contraseña.");return}msg("loginMessage","Acceso autorizado.",true);await loadDashboard()});
 $("logout").addEventListener("click",async()=>{await client.auth.signOut();$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");$("password").value=""});
 $("customerForm").addEventListener("submit",async e=>{e.preventDefault();const u=await client.auth.getUser();const r=await client.from("fiados_customers").insert({owner_id:u.data.user.id,name:$("customerName").value.trim(),phone:$("customerPhone").value.trim()||null});if(r.error){msg("dashboardMessage","No se pudo guardar. Revisa la configuración de Supabase.");return}$("customerForm").reset();await loadDashboard()});
-$("productSearch").addEventListener("input",renderProducts);$("productCategory").addEventListener("change",renderProducts);$("priceSearch").addEventListener("input",renderPriceResults);
+$("productSearch").addEventListener("input",renderProducts);$("adminProductSearch").addEventListener("input",renderAdminProducts);$("cancelProductEdit").addEventListener("click",resetProductForm);$("productAdminForm").addEventListener("submit",async e=>{e.preventDefault();const ref=$("adminProductRef").value||("custom-"+crypto.randomUUID());const p={ref,name:$("adminProductName").value.trim(),category:$("adminProductCategory").value.trim(),price:Number($("adminProductPrice").value),active:true};if(!p.name||!p.category||!Number.isFinite(p.price)||p.price<0){msg("dashboardMessage","Completa nombre, categoría y precio válido.");return}if(!await persistProduct(p))return;const i=catalog.findIndex(x=>x.ref===ref);if(i>=0)catalog[i]={...catalog[i],...p,custom:ref.startsWith("custom-")};else catalog.push({...p,custom:true});resetProductForm();renderProducts();renderPriceResults();renderAdminProducts();msg("dashboardMessage","Artículo guardado en el catálogo.",true)});$("productCategory").addEventListener("change",renderProducts);$("priceSearch").addEventListener("input",renderPriceResults);
 $("customerSearch").addEventListener("input",()=>{const balances=new Map(customers.map(c=>[c.id,0]));movements.forEach(m=>balances.set(m.customer_id,(balances.get(m.customer_id)||0)+(m.kind==="fiado"?1:-1)*Number(m.amount)));renderCustomerList(balances)});
 $("addManual").addEventListener("click",()=>{const name=$("manualName").value.trim(),price=Number($("manualPrice").value);if(!name||!price||price<=0){msg("dashboardMessage","Escribe el nombre y un precio válido para el producto nuevo.");return}cart.push({ref:"manual-"+Date.now(),name,price,qty:1});renderCart();$("manualName").value="";$("manualPrice").value="";msg("dashboardMessage","Producto agregado al carrito. No se ha guardado en el catálogo permanente.",true)});
 $("movementType").addEventListener("change",()=>{$("saleProducts").classList.toggle("hidden",$("movementType").value==="abono");if($("movementType").value==="abono"){cart=[];renderCart();$("movementDescription").value="";$("movementAmount").value=""}});
