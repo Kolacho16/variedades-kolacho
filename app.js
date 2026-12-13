@@ -222,7 +222,7 @@ function ensureNavigation() {
         border-color:#e0a2ff;
       }
 
-      #kolachoNavigation .kolacho-card.tienda-fisica {
+      #kolachoNavigation .kolacho-card.drogueria {\n        background:linear-gradient(145deg,#047857,#064e3b);\n        border-color:#6ee7b7;\n      }\n\n      #kolachoNavigation .kolacho-card.tienda-fisica {
         background:linear-gradient(145deg,#b45309,#422006);
         border-color:#fbbf24;
       }
@@ -319,6 +319,18 @@ function ensureNavigation() {
         <span style="color:#fff;font-size:11px;">PRODUCTOS DEL LOCAL</span>
       </button>
 
+      <button class="kolacho-card drogueria" data-section="drogueria">
+        <svg class="kolacho-card-art" viewBox="0 0 600 360" role="img" aria-label="Droguería con símbolo de farmacia y productos" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="drugbg" x2="1" y2="1"><stop stop-color="#34d399"/><stop offset="1" stop-color="#047857"/></linearGradient></defs>
+          <rect width="600" height="360" rx="28" fill="url(#drugbg)"/>
+          <rect x="75" y="65" width="450" height="245" rx="24" fill="#ecfdf5" stroke="#064e3b" stroke-width="13"/>
+          <path d="M300 95v150M225 170h150" stroke="#dc2626" stroke-width="38" stroke-linecap="round"/>
+          <rect x="115" y="255" width="370" height="38" rx="10" fill="#065f46"/>
+          <text x="300" y="283" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="900" fill="#fff">DROGUERÍA</text>
+        </svg>
+        <span>💊 DROGUERÍA</span>
+        <span style="color:#fff;font-size:11px;">PRODUCTOS DE DROGUERÍA</span>
+      </button>
       <button class="kolacho-card fotocopias" data-section="fotocopias">
         <svg class="kolacho-card-art" viewBox="0 0 600 360" role="img" aria-label="Fotocopias e impresiones a color y blanco y negro" xmlns="http://www.w3.org/2000/svg">
           <defs><linearGradient id="printbg" x2="1" y2="1"><stop stop-color="#c084fc"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs>
@@ -398,8 +410,9 @@ function getVisibleProducts() {
     const streaming = isStreaming(product);
 
     if (activeSection === "streaming" && !streaming) return false;
-    if (activeSection === "catalogo" && (streaming || product.category === "Free Fire" || product.category === "Tienda física")) return false;
+    if (activeSection === "catalogo" && (streaming || product.category === "Free Fire" || product.category === "Tienda física" || product.category === "Droguería")) return false;
     if (activeSection === "tiendaFisica" && product.category !== "Tienda física") return false;
+    if (activeSection === "drogueria" && product.category !== "Droguería") return false;
     if (activeSection === "recargas" || activeSection === "operadores" || activeSection === "fotocopias") return false;
 
     const matchesSearch =
@@ -443,7 +456,8 @@ function render() {
       recargas: "💎 Recargas Free Fire",
       operadores: "📱 Recargas a operadores móviles",
       fotocopias: "📄 Fotocopias e impresiones",
-      tiendaFisica: "🏪 Tienda física"
+      tiendaFisica: "🏪 Tienda física",
+      drogueria: "💊 Droguería"
     }[activeSection];
   }
 
@@ -663,59 +677,18 @@ function renderPhotocopies() {
   }
   section.style.display = "none";
   section.innerHTML = `
-    <div style="margin:16px 0;padding:20px;border-radius:18px;background:linear-gradient(145deg,#24113d,#54218a);color:#fff;border:1px solid #d8a4ff;box-shadow:0 0 18px #8b5cf644;">
-      <h2 style="text-align:center;margin-top:0;">📄 Fotocopias e impresiones</h2>
-      <p style="text-align:center;color:#f1dcff;">Servicio a color y blanco y negro</p>
-      <div id="printPriceInfo" style="margin:12px 0;padding:12px;border-radius:10px;background:#ffffff18;text-align:center;font-weight:800;">Fotocopia B/N: $300 · Impresión: $500</div>
-      <label for="printServiceType" style="display:block;margin:14px 0 6px;font-weight:bold;">¿Qué servicio necesitas?</label>
-      <select id="printServiceType" style="width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #c4a1e8;font-size:16px;"><option value="Fotocopias">📑 Fotocopias</option><option value="Impresiones">🖨️ Impresiones</option></select>
-      <label for="printColor" style="display:block;margin:14px 0 6px;font-weight:bold;">Tipo de impresión</label>
-      <select id="printColor" style="width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #c4a1e8;font-size:16px;"><option value="Blanco y negro">⚫ Blanco y negro</option><option value="A color">🌈 A color</option></select>
-      <label for="printQuantity" style="display:block;margin:14px 0 6px;font-weight:bold;">Cantidad de copias o páginas</label>
-      <input id="printQuantity" type="number" min="1" max="10000" step="1" placeholder="Ej. 10" style="width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #c4a1e8;font-size:16px;">
-      <label for="printPaper" style="display:block;margin:14px 0 6px;font-weight:bold;">Tamaño del papel</label>
-      <select id="printPaper" style="width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #c4a1e8;font-size:16px;"><option value="Carta">Carta</option><option value="Oficio">Oficio</option><option value="No estoy seguro">No estoy seguro</option></select>
-      <label for="printNotes" style="display:block;margin:14px 0 6px;font-weight:bold;">Indicaciones adicionales (opcional)</label>
-      <textarea id="printNotes" rows="3" maxlength="500" placeholder="Ej. imprimir por ambos lados, varias páginas por hoja..." style="width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #c4a1e8;font-size:16px;resize:vertical;"></textarea>
-      <button type="button" id="requestPrintService" style="width:100%;margin-top:16px;padding:15px;border:0;border-radius:11px;background:#16a34a;color:#fff;font-size:16px;font-weight:900;cursor:pointer;">📲 Solicitar por WhatsApp</button>
-      <p id="printTotal" style="font-size:18px;font-weight:900;text-align:center;margin:14px 0;color:#fde68a;">Total estimado: $0 COP</p>
-      <p style="font-size:12px;line-height:1.5;opacity:.9;text-align:center;margin-bottom:0;">La fotocopia a color se cotiza por WhatsApp. Después de enviar la solicitud, comparte el archivo o las fotos.</p>
+    <div style="margin:16px 0;padding:24px 18px;border-radius:18px;background:linear-gradient(145deg,#24113d,#54218a);color:#fff;border:1px solid #d8a4ff;box-shadow:0 0 18px #8b5cf644;text-align:center;">
+      <div style="font-size:58px;margin-bottom:8px;">🖨️📄</div>
+      <h2 style="margin:0 0 10px;">Servicio de fotocopias e impresiones</h2>
+      <p style="color:#f1dcff;margin:8px 0 18px;">En Variedades KOLACHO también te ayudamos con tus documentos.</p>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+        <div style="padding:15px 8px;border-radius:12px;background:#ffffff18;"><div style="font-size:25px;">⚫</div><strong>Fotocopia B/N</strong><div style="font-size:21px;color:#fde68a;font-weight:900;">$300</div><small>por página</small></div>
+        <div style="padding:15px 8px;border-radius:12px;background:#ffffff18;"><div style="font-size:25px;">🖨️</div><strong>Impresión</strong><div style="font-size:21px;color:#fde68a;font-weight:900;">$500</div><small>por página</small></div>
+      </div>
+      <p style="font-size:13px;line-height:1.5;margin:16px 0 0;color:#f1dcff;">Servicio disponible en nuestro local. Para consultar por impresiones a color, acércate o escríbenos.</p>
+      <a href="https://wa.me/573154781376" target="_blank" rel="noopener" style="display:block;margin-top:16px;padding:14px;border-radius:11px;background:#16a34a;color:#fff;font-weight:900;text-decoration:none;">📲 Consultar por WhatsApp</a>
     </div>
   `;
-  const updatePrintTotal = () => {
-    const service = byId("printServiceType")?.value || "Fotocopias";
-    const color = byId("printColor")?.value || "Blanco y negro";
-    const quantity = Number(byId("printQuantity")?.value || 0);
-    const price = service === "Impresiones" ? 500 : color === "Blanco y negro" ? 300 : null;
-    const total = byId("printTotal");
-    if (total) total.textContent = price === null
-      ? "Total: precio de fotocopia a color por confirmar"
-      : "Total estimado: " + money(quantity > 0 ? quantity * price : 0) + " (" + money(price) + " por página)";
-  };
-  ["printServiceType","printColor","printQuantity"].forEach(id => byId(id)?.addEventListener("input", updatePrintTotal));
-  ["printServiceType","printColor"].forEach(id => byId(id)?.addEventListener("change", updatePrintTotal));
-  updatePrintTotal();
-
-  section.addEventListener("click", event => {
-    if (!event.target.closest("#requestPrintService")) return;
-    const service = byId("printServiceType")?.value || "Fotocopias";
-    const color = byId("printColor")?.value || "Blanco y negro";
-    const quantity = Number(byId("printQuantity")?.value || 0);
-    const paper = byId("printPaper")?.value || "Carta";
-    const notes = (byId("printNotes")?.value || "").trim();
-    const unitPrice = service === "Impresiones" ? 500 : color === "Blanco y negro" ? 300 : null;
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000) {
-      alert("Indica una cantidad válida, entre 1 y 10.000 páginas o copias.");
-      return;
-    }
-    const message = "Hola, quiero solicitar un servicio en Variedades KOLACHO.\n" +
-      "Servicio: " + service + "\nTipo: " + color + "\nCantidad: " + quantity +
-      "\nTamaño de papel: " + paper + "\nPrecio por página: " + (unitPrice === null ? "Por confirmar" : money(unitPrice)) +
-      "\nTotal estimado: " + (unitPrice === null ? "Por confirmar" : money(unitPrice * quantity)) +
-      "\nIndicaciones: " + (notes || "Ninguna") +
-      "\nVoy a enviar el archivo o las fotos por este chat. Mi nombre es:";
-    window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(message), "_blank");
-  });
 }
 
 function renderFreeFire() {
