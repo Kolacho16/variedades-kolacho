@@ -22,36 +22,6 @@
   </button>
 </header>
 
-<section class="payments" aria-labelledby="paymentsTitle">
-  <div class="payments-panel">
-    <h2 class="payments-heading" id="paymentsTitle">💳 Medios de pago</h2>
-    <p class="payments-subtitle">Paga tus pedidos de Variedades KOLACHO de forma fácil.</p>
-    <div class="payment-grid">
-      <div class="payment-card">
-        <strong>🟣 Nequi</strong>
-        <span>315 478 1376</span>
-        <small>Número de pago</small>
-      </div>
-      <div class="payment-card">
-        <strong>🔵 DaviPlata</strong>
-        <span>315 478 1376</span>
-        <small>Número de pago</small>
-      </div>
-      <div class="payment-card">
-        <strong>🔑 Llave Bre-B</strong>
-        <span>315 478 1376</span>
-        <small>Llave por número celular</small>
-      </div>
-      <div class="payment-card">
-        <strong>🟥 Bancolombia</strong>
-        <span>46799005247</span>
-        <small>Número de cuenta</small>
-      </div>
-    </div>
-    <p class="payment-note">Después de realizar tu pago, envía el comprobante por WhatsApp.</p>
-  </div>
-</section>
-
 <main>
   <section class="hero">
     <p class="eyebrow">TU TIENDA DE CONFIANZA</p>
@@ -103,6 +73,32 @@
     <div id="cartItems"></div>
     <div class="total" id="cartTotal"></div>
     <button class="primary" id="sendOrder" type="button">Enviar pedido por WhatsApp</button>
+
+    <section class="payments payments-in-cart" aria-labelledby="paymentsTitle">
+      <div class="payments-panel">
+        <h3 class="payments-heading" id="paymentsTitle">💳 Elige tu medio de pago</h3>
+        <p class="payments-subtitle">Toca el logo para copiar el dato y abrir el canal oficial.</p>
+        <div class="payment-grid">
+          <a class="payment-card" href="https://www.nequi.com.co/" target="_blank" rel="noopener" data-payment="nequi" data-copy="3154781376">
+            <span class="payment-logo nequi-logo" aria-hidden="true">N</span>
+            <strong>Nequi</strong><span>315 478 1376</span><small>Toca para copiar y abrir Nequi</small>
+          </a>
+          <a class="payment-card" href="https://www.daviplata.com/" target="_blank" rel="noopener" data-payment="daviplata" data-copy="3154781376">
+            <span class="payment-logo daviplata-logo" aria-hidden="true">D</span>
+            <strong>DaviPlata</strong><span>315 478 1376</span><small>Toca para copiar y abrir DaviPlata</small>
+          </a>
+          <button class="payment-card" type="button" data-payment="breb" data-copy="3154781376">
+            <span class="payment-logo breb-logo" aria-hidden="true">B</span>
+            <strong>Llave Bre-B</strong><span>315 478 1376</span><small>Copiar llave y abrir tu banco</small>
+          </button>
+          <a class="payment-card" href="https://www.bancolombia.com/personas/app-bancolombia" target="_blank" rel="noopener" data-payment="bancolombia" data-copy="46799005247">
+            <span class="payment-logo bancolombia-logo" aria-hidden="true">B</span>
+            <strong>Bancolombia</strong><span>46799005247</span><small>Toca para copiar y abrir Bancolombia</small>
+          </a>
+        </div>
+        <p class="payment-note" id="paymentStatus" aria-live="polite">Después de pagar, envía el comprobante por WhatsApp. Verifica siempre el nombre del destinatario antes de confirmar.</p>
+      </div>
+    </section>
   </div>
 </div>
 
