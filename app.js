@@ -105,12 +105,21 @@ function ensureNavigation() {
 
       #kolachoNavigation .kolacho-card img {
         width:100%;
-        height:92px;
-        object-fit:cover;
+        height:112px;
+        object-fit:contain;
+        object-position:center top;
+        background:#10163d;
         border-radius:11px;
         display:block;
         margin-bottom:8px;
         border:1px solid #ffffff40;
+      }
+
+      #kolachoNavigation .kolacho-card.recargas img {
+        height:140px;
+        object-fit:contain;
+        object-position:center top;
+        background:#080d25;
       }
 
       #kolachoNavigation .kolacho-card span {
