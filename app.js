@@ -93,28 +93,32 @@ function ensureNavigation() {
         min-width:0;
         padding:7px;
         border:2px solid #3156a5;
-        border-radius:15px;
-        color:white;
-        font-weight:bold;
+        border-radius:16px;
+        color:#fff;
+        font-weight:900;
         cursor:pointer;
         overflow:hidden;
         background:#101b3a;
-        box-shadow:0 3px 12px #0005;
+        box-shadow:0 0 12px #087bff66, inset 0 0 12px #ffffff0d;
+        transition:transform .18s ease, box-shadow .18s ease;
       }
 
       #kolachoNavigation .kolacho-card img {
         width:100%;
-        height:85px;
+        height:92px;
         object-fit:cover;
-        border-radius:9px;
+        border-radius:11px;
         display:block;
-        margin-bottom:7px;
+        margin-bottom:8px;
+        border:1px solid #ffffff40;
       }
 
       #kolachoNavigation .kolacho-card span {
         display:block;
         font-size:clamp(10px,2.7vw,14px);
         line-height:1.25;
+        color:#ffd21f;
+        text-shadow:0 1px 5px #000;
       }
 
       #kolachoNavigation .kolacho-card.catalogo {
@@ -132,6 +136,13 @@ function ensureNavigation() {
         border-color:#25e66d;
       }
 
+      #kolachoNavigation .kolacho-card:hover,
+      #kolachoNavigation .kolacho-card:focus-visible {
+        transform:translateY(-2px);
+        box-shadow:0 0 18px #9b28ff88, 0 0 10px #087bff88;
+        outline:none;
+      }
+
       #kolachoNavigation .kolacho-card:active {
         transform:scale(.97);
       }
@@ -143,7 +154,7 @@ function ensureNavigation() {
 
       @media(max-width:380px) {
         #kolachoNavigation .kolacho-card img {
-          height:65px;
+          height:72px;
         }
       }
     </style>
