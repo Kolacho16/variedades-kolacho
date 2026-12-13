@@ -249,7 +249,13 @@ function ensureNavigation() {
         border-color:#e0a2ff;
       }
 
-      #kolachoNavigation .kolacho-card.drogueria {\n        background:linear-gradient(145deg,#047857,#064e3b);\n        border-color:#6ee7b7;\n      }\n\n      #kolachoNavigation .kolacho-card.tienda-fisica {
+      #kolachoNavigation .kolacho-card.drogueria {\n        background:linear-gradient(145deg,#047857,#064e3b);\n        border-color:#6ee7b7;\n      }\n\n      #kolachoNavigation .kolacho-card.interrapidisimo {
+        background:linear-gradient(145deg,#f3f4f6,#d1d5db);
+        border-color:#111827;
+        color:#111827;
+      }
+
+      #kolachoNavigation .kolacho-card.tienda-fisica {
         background:linear-gradient(145deg,#b45309,#422006);
         border-color:#fbbf24;
       }
@@ -358,6 +364,14 @@ function ensureNavigation() {
         <span>💊 DROGUERÍA</span>
         <span style="color:#fff;font-size:11px;">PRODUCTOS DE DROGUERÍA</span>
       </button>
+      <button class="kolacho-card interrapidisimo" data-section="interrapidisimo">
+        <div class="kolacho-card-art" style="height:160px;display:flex;align-items:center;justify-content:center;background:#050505;padding:14px;box-sizing:border-box;">
+          <img src="https://cdn.forbes.co/2026/06/inter1.png" alt="Logo de Inter Rapidísimo" style="width:100%;height:100%;object-fit:contain;">
+        </div>
+        <span>📦 INTERRAPIDÍSIMO</span>
+        <span style="color:#fff;font-size:11px;">AGENCIA PUENTE CUCUANA</span>
+      </button>
+
       <button class="kolacho-card fotocopias" data-section="fotocopias">
         <svg class="kolacho-card-art" viewBox="0 0 600 360" role="img" aria-label="Fotocopias e impresiones a color y blanco y negro" xmlns="http://www.w3.org/2000/svg">
           <defs><linearGradient id="printbg" x2="1" y2="1"><stop stop-color="#c084fc"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs>
@@ -414,7 +428,9 @@ function ensureNavigation() {
     render();
 
     // Lleva al cliente directamente a la sección que acaba de elegir.
-    const sectionTarget = activeSection === "recargas"
+    const sectionTarget = activeSection === "interrapidisimo"
+      ? byId("interrapidisimoSection")
+      : activeSection === "recargas"
       ? byId("freeFireSection")
       : activeSection === "operadores"
         ? byId("operatorRechargeSection")
@@ -542,6 +558,17 @@ function render() {
   if (activeSection === "recargas") {
     productsContainer.innerHTML = "";
     if (total) total.textContent = "Recargas disponibles";
+    return;
+  }
+
+  const interrapidisimoSection = byId("interrapidisimoSection");
+  if (interrapidisimoSection) {
+    interrapidisimoSection.style.display = activeSection === "interrapidisimo" ? "block" : "none";
+  }
+
+  if (activeSection === "interrapidisimo") {
+    productsContainer.innerHTML = "";
+    if (total) total.textContent = "Agencia Puente Cucuana · Código 14388";
     return;
   }
 
@@ -953,6 +980,30 @@ function initializeWelcomeSound() {
   });
 }
 
+function renderInterrapidisimo() {
+  let section = byId("interrapidisimoSection");
+  if (!section) {
+    section = document.createElement("section");
+    section.id = "interrapidisimoSection";
+    const productsContainer = byId("products");
+    productsContainer.parentElement.insertBefore(section, productsContainer);
+  }
+
+  section.style.display = "none";
+  section.innerHTML = `
+    <div style="margin:16px 0;padding:22px;border-radius:18px;background:#fff;color:#111827;text-align:center;border:2px solid #111827;box-shadow:0 8px 24px #00000018;">
+      <div style="background:#050505;border-radius:14px;padding:18px;margin:0 auto 18px;max-width:520px;">
+        <img src="https://cdn.forbes.co/2026/06/inter1.png" alt="Logo oficial de Inter Rapidísimo" style="display:block;width:100%;max-height:190px;object-fit:contain;margin:auto;">
+      </div>
+      <h2 style="margin:8px 0;color:#111827;">Agencia Interrapidísimo</h2>
+      <p style="font-size:18px;font-weight:800;margin:10px 0;">Puente Cucuana</p>
+      <p style="font-size:16px;margin:8px 0;">Código de agencia: <strong>14388</strong></p>
+      <p style="margin:14px 0;color:#374151;">Servicio de mensajería y envío de paquetes.</p>
+      <a href="https://interrapidisimo.com/" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:8px;padding:12px 20px;border-radius:12px;background:#111827;color:#fff;text-decoration:none;font-weight:800;">🌐 Visitar página oficial</a>
+    </div>
+  `;
+}
+
 function initializeStore() {
   const productsContainer = byId("products");
 
@@ -966,6 +1017,7 @@ function initializeStore() {
   renderFreeFire();
   renderOperatorRecharge();
   renderPhotocopies();
+  renderInterrapidisimo();
 
   productsContainer.addEventListener("click", event => {
     const whatsappButton = event.target.closest("[data-whatsapp-product]");
