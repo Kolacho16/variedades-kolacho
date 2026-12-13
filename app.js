@@ -446,7 +446,7 @@ function getVisibleProducts() {
 
     if (activeSection === "streaming" && !streaming) return false;
     if (activeSection === "catalogo" && (streaming || product.category === "Free Fire" || product.category === "Tienda física" || product.category === "Droguería")) return false;
-    if (activeSection === "tiendaFisica" && product.category !== "Tienda física") return false;
+    if (activeSection === "tiendaFisica" && !initial.some(item => item.category === "Tienda física" && String(item.name).trim().toLocaleLowerCase("es") === String(product.name).trim().toLocaleLowerCase("es"))) return false;
     if (activeSection === "drogueria" && product.category !== "Droguería") return false;
     if (activeSection === "recargas" || activeSection === "operadores" || activeSection === "fotocopias") return false;
 
