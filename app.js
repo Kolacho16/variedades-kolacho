@@ -48,6 +48,15 @@ const initial = [
   }
 ];
 
+// RECARGAS FREE FIRE
+const freeFirePackages = [
+  { id: 101, name: "300 diamantes", price: 10000 },
+  { id: 102, name: "500 diamantes", price: 17000 },
+  { id: 103, name: "1.000 diamantes", price: 32000 },
+  { id: 104, name: "2.000 diamantes", price: 62000 },
+  { id: 105, name: "5.600 diamantes", price: 140000 }
+];
+
 function loadProducts() {
   try {
     const saved = JSON.parse(localStorage.getItem("vk_products"));
@@ -62,11 +71,8 @@ function loadProducts() {
         x.category === p.category
       );
 
-      if (index >= 0) {
-        combined[index] = p;
-      } else {
-        combined.push(p);
-      }
+      if (index >= 0) combined[index] = p;
+      else combined.push(p);
     });
 
     return combined;
@@ -108,6 +114,65 @@ function safeImage(value) {
   } catch (_) {
     return "";
   }
+}
+
+// SECCION FREE FIRE INDEPENDIENTE
+function renderFreeFire() {
+  const section = byId("freeFireSection");
+  if (!section) return;
+
+  section.innerHTML = `
+    <button id="freeFireButton" type="button"
+      style="width:100%;padding:16px;background:#16a34a;color:white;border:0;border-radius:12px;font-size:18px;font-weight:bold;">
+      🔥 RECARGAS FREE FIRE
+    </button>
+
+    <div id="freeFireCatalog" style="display:none;margin-top:15px;">
+      <img src="diamantes-freefire.png.png"
+        alt="Recargas Free Fire"
+        style="width:100%;border-radius:12px;">
+
+      <h2>💎 Catálogo de diamantes</h2>
+
+      ${freeFirePackages.map(p => `
+        <div style="background:#172b49;color:white;padding:15px;margin:10px 0;border-radius:12px;">
+          <h3>${p.name}</h3>
+          <p style="font-size:21px;color:#ffd166;font-weight:bold;">
+            ${money(p.price)}
+          </p>
+          <button type="button" data-freefire="${p.id}"
+            style="width:100%;padding:12px;background:#16a34a;color:white;border:0;border-radius:8px;font-weight:bold;">
+            Pedir por WhatsApp
+          </button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+
+  byId("freeFireButton").addEventListener("click", () => {
+    const catalog = byId("freeFireCatalog");
+    catalog.style.display =
+      catalog.style.display === "none" ? "block" : "none";
+  });
+
+  byId("freeFireCatalog").addEventListener("click", event => {
+    const button = event.target.closest("[data-freefire]");
+    if (!button) return;
+
+    const p = freeFirePackages.find(
+      x => x.id === Number(button.dataset.freefire)
+    );
+
+    if (!p) return;
+
+    const message =
+      `Hola, quiero una recarga Free Fire de ${p.name} por ${money(p.price)}. Mi nombre es:`;
+
+    window.open(
+      `https://wa.me/${WA}?text=${encodeURIComponent(message)}`,
+      "_blank"
+    );
+  });
 }
 
 function render() {
@@ -272,4 +337,13 @@ byId("sendOrder").addEventListener("click", () => {
   );
 });
 
+// CREAR BOTON FREE FIRE ANTES DEL CATALOGO
+const freeFireSection = document.createElement("section");
+freeFireSection.id = "freeFireSection";
+byId("products").parentElement.insertBefore(
+  freeFireSection,
+  byId("products")
+);
+
+renderFreeFire();
 render();
