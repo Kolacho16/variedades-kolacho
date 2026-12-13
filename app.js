@@ -326,6 +326,23 @@ function ensureNavigation() {
 
     activeSection = button.dataset.section;
     render();
+
+    // Lleva al cliente directamente a la sección que acaba de elegir.
+    const sectionTarget = activeSection === "recargas"
+      ? byId("freeFireSection")
+      : activeSection === "operadores"
+        ? byId("operatorRechargeSection")
+        : byId("sectionTitle");
+
+    if (sectionTarget) {
+      sectionTarget.style.scrollMarginTop = "18px";
+      window.requestAnimationFrame(() => {
+        sectionTarget.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      });
+    }
   });
 }
 
