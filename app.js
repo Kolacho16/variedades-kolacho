@@ -173,8 +173,8 @@ function ensureNavigation() {
       </button>
 
       <button class="kolacho-card recargas" data-section="recargas">
-        <img src="https://www.freefiremania.com.br/images/itens/Icon_bundle_female_Sakura_New_37.png"
-          alt="Gaming y recargas Free Fire">
+        <img src="https://www.freefiremania.com.br/passes/1/cover_01_br_b2058d.jpg"
+          alt="Primer Pase Élite Festival Sakura de Free Fire">
         <span>💎 RECARGAS FREE FIRE</span>
       </button>
     </div>
