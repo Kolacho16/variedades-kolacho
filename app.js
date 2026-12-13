@@ -81,23 +81,94 @@ function ensureNavigation() {
   }
 
   nav.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0;">
-      <button data-section="catalogo"
-        style="padding:14px 4px;border:0;border-radius:12px;background:#172b49;color:white;font-weight:bold;">
-        🛍️ CATÁLOGO
+    <style>
+      #kolachoNavigation .kolacho-menu {
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:10px;
+        margin:18px 0;
+      }
+
+      #kolachoNavigation .kolacho-card {
+        min-width:0;
+        padding:7px;
+        border:2px solid #3156a5;
+        border-radius:15px;
+        color:white;
+        font-weight:bold;
+        cursor:pointer;
+        overflow:hidden;
+        background:#101b3a;
+        box-shadow:0 3px 12px #0005;
+      }
+
+      #kolachoNavigation .kolacho-card img {
+        width:100%;
+        height:85px;
+        object-fit:cover;
+        border-radius:9px;
+        display:block;
+        margin-bottom:7px;
+      }
+
+      #kolachoNavigation .kolacho-card span {
+        display:block;
+        font-size:clamp(10px,2.7vw,14px);
+        line-height:1.25;
+      }
+
+      #kolachoNavigation .kolacho-card.catalogo {
+        background:linear-gradient(145deg,#0754c9,#101b3a);
+        border-color:#168cff;
+      }
+
+      #kolachoNavigation .kolacho-card.streaming {
+        background:linear-gradient(145deg,#6120b7,#101b3a);
+        border-color:#bd43ff;
+      }
+
+      #kolachoNavigation .kolacho-card.recargas {
+        background:linear-gradient(145deg,#087d37,#101b3a);
+        border-color:#25e66d;
+      }
+
+      #kolachoNavigation .kolacho-card:active {
+        transform:scale(.97);
+      }
+
+      #kolachoNavigation #sectionTitle {
+        text-align:center;
+        margin:18px 0;
+      }
+
+      @media(max-width:380px) {
+        #kolachoNavigation .kolacho-card img {
+          height:65px;
+        }
+      }
+    </style>
+
+    <div class="kolacho-menu">
+      <button class="kolacho-card catalogo" data-section="catalogo">
+        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400"
+          alt="Catálogo de productos">
+        <span>🛍️ CATÁLOGO</span>
       </button>
 
-      <button data-section="streaming"
-        style="padding:14px 4px;border:0;border-radius:12px;background:#5822B4;color:white;font-weight:bold;">
-        📺 STREAMING
+      <button class="kolacho-card streaming" data-section="streaming">
+        <img src="https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?w=400"
+          alt="Servicios de entretenimiento">
+        <span>📺 SERVICIOS DE STREAMING</span>
       </button>
 
-      <button data-section="recargas"
-        style="padding:14px 4px;border:0;border-radius:12px;background:#16a34a;color:white;font-weight:bold;">
-        🔥 RECARGAS
+      <button class="kolacho-card recargas" data-section="recargas">
+        <img src="diamantes-freefire.png.png"
+          alt="Diamantes Free Fire">
+        <span>💎 RECARGAS FREE FIRE</span>
       </button>
     </div>
-    <h2 id="sectionTitle" style="text-align:center;margin:18px 0;"></h2>
+
+    <h2 id="sectionTitle"></h2>
   `;
 
   nav.addEventListener("click", event => {
@@ -161,7 +232,7 @@ function render() {
     title.textContent = {
       catalogo: "🛍️ Nuestro catálogo",
       streaming: "📺 Servicios de streaming",
-      recargas: "🔥 Recargas Free Fire"
+      recargas: "💎 Recargas Free Fire"
     }[activeSection];
   }
 
@@ -271,7 +342,7 @@ function renderFreeFire() {
           <button type="button"
             data-freefire="${product.id}"
             style="width:100%;padding:12px;background:#16a34a;color:white;border:0;border-radius:8px;font-weight:bold;">
-            Pedir por WhatsApp
+            💎 Pedir recarga por WhatsApp
           </button>
         </div>
       `).join("")}
@@ -316,27 +387,44 @@ async function syncProductsFromSupabase() {
 
     const remoteProducts = await response.json();
 
-    // Conserva los productos iniciales y agrega los de Supabase.
-    const combined = [...initial];
-
-    remoteProducts.forEach(remote => {
-      const product = {
-        id: Number(remote.id),
-        name: remote.name,
-        price: Number(remote.price),
-        category: remote.category || "Otros",
-        image: remote.image || ""
-      };
-
-      const existingIndex = combined.findIndex(
-        item =>
-          item.name.toLowerCase() === product.name.toLowerCase()
+    const combined = initial.map(item => {
+      const matching = remoteProducts.find(
+        remote =>
+          String(remote.name).toLowerCase() ===
+          String(item.name).toLowerCase()
       );
 
-      if (existingIndex >= 0) {
-        combined[existingIndex] = product;
-      } else {
-        combined.push(product);
+      if (matching) {
+        return {
+          id: Number(matching.id),
+          name: matching.name,
+          price: Number(matching.price),
+          category: matching.category || item.category,
+          image: matching.image || item.image
+        };
+      }
+
+      return {
+        ...item,
+        id: 10000 + Number(item.id)
+      };
+    });
+
+    remoteProducts.forEach(remote => {
+      const exists = combined.some(
+        item =>
+          String(item.name).toLowerCase() ===
+          String(remote.name).toLowerCase()
+      );
+
+      if (!exists) {
+        combined.push({
+          id: Number(remote.id),
+          name: remote.name,
+          price: Number(remote.price),
+          category: remote.category || "Otros",
+          image: remote.image || ""
+        });
       }
     });
 
