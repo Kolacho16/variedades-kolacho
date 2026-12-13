@@ -137,8 +137,8 @@ function ensureNavigation() {
     <style>
       #kolachoNavigation .kolacho-menu {
         display:grid;
-        grid-template-columns:repeat(3,minmax(0,1fr));
-        gap:12px;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:14px;
         margin:22px 0;
       }
 
@@ -185,8 +185,8 @@ function ensureNavigation() {
 
       #kolachoNavigation .kolacho-card img {
         width:100%;
-        height:112px;
-        object-fit:contain;
+        height:190px;
+        object-fit:cover;
         object-position:center top;
         background:#10163d;
         border-radius:11px;
@@ -195,8 +195,12 @@ function ensureNavigation() {
         border:1px solid #ffffff40;
       }
 
+      #kolachoNavigation .kolacho-card.recargas {
+        grid-column:1 / -1;
+      }
+
       #kolachoNavigation .kolacho-card.recargas img {
-        height:158px;
+        height:150px;
         object-fit:contain;
         object-position:center top;
         background:#080d25;
@@ -269,9 +273,13 @@ function ensureNavigation() {
         margin:18px 0;
       }
 
-      @media(max-width:380px) {
-        #kolachoNavigation .kolacho-card img {
-          height:72px;
+      @media(max-width:600px) {
+        #kolachoNavigation .kolacho-card.catalogo img,
+        #kolachoNavigation .kolacho-card.streaming img {
+          height:160px;
+        }
+        #kolachoNavigation .kolacho-card.recargas img {
+          height:145px;
         }
       }
     </style>
