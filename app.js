@@ -10,13 +10,56 @@ const initial = [
     price: 26000,
     category: "Accesorios",
     image: ""
+  },
+  {
+    id: 2,
+    name: "Disney+",
+    price: 16000,
+    category: "Disney+",
+    image: "https://cdn.simpleicons.org/DisneyPlus/113CCF"
+  },
+  {
+    id: 3,
+    name: "Prime Video",
+    price: 9000,
+    category: "Prime Video",
+    image: "https://cdn.simpleicons.org/PrimeVideo/00A8E1"
+  },
+  {
+    id: 4,
+    name: "Spotify",
+    price: 12000,
+    category: "Spotify",
+    image: "https://cdn.simpleicons.org/Spotify/1DB954"
+  },
+  {
+    id: 5,
+    name: "HBO Max",
+    price: 9000,
+    category: "HBO Max",
+    image: "https://cdn.simpleicons.org/HBO/000000"
   }
 ];
 
 function loadProducts() {
   try {
     const saved = JSON.parse(localStorage.getItem("vk_products"));
-    return Array.isArray(saved) ? saved : initial;
+
+    if (!Array.isArray(saved)) return initial;
+
+    const combined = [...initial];
+
+    saved.forEach(p => {
+      const index = combined.findIndex(x =>
+        x.name.toLowerCase() === String(p.name).toLowerCase() &&
+        x.category === p.category
+      );
+
+      if (index >= 0) combined[index] = p;
+      else combined.push(p);
+    });
+
+    return combined;
   } catch (_) {
     return initial;
   }
