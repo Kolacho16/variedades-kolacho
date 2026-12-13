@@ -854,6 +854,19 @@ function initializeStore() {
     }
   });
 
+  modal?.addEventListener("click", async event => {
+    const payment = event.target.closest("[data-payment]");
+    if (!payment) return;
+    const number = payment.dataset.copy || "";
+    const status = byId("paymentStatus");
+    try {
+      await navigator.clipboard.writeText(number);
+      if (status) status.textContent = "Dato copiado: " + number + ". Si no se abrió la app, ábrela manualmente y realiza la transferencia.";
+    } catch (_) {
+      if (status) status.textContent = "Dato para copiar: " + number + ". Mantén pulsado el número si necesitas copiarlo.";
+    }
+  });
+
   byId("sendOrder")?.addEventListener("click", () => {
     if (!cart.length) return;
 
