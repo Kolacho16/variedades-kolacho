@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="es">
 <head>
@@ -56,36 +55,6 @@
       <span id="productTotal"></span>
     </div>
     <div id="products" class="products"></div>
-  </section>
-
-  <section class="admin">
-    <details>
-      <summary>Administrar productos</summary>
-      <p class="hint">Agrega productos y precios. Los cambios se guardan en este navegador.</p>
-
-      <form id="productForm">
-        <input id="productName" required maxlength="80" placeholder="Nombre del producto">
-        <input id="productPrice" required type="number" min="0" step="1" placeholder="Precio en pesos">
-
-        <select id="productCategory">
-          <option>Accesorios</option>
-          <option>Hogar</option>
-          <option>Tecnología</option>
-          <option>Netflix</option>
-          <option>Disney+</option>
-          <option>Prime Video</option>
-          <option>Spotify</option>
-          <option>HBO Max</option>
-          <option>Recargas a todo operador</option>
-          <option>Otros</option>
-        </select>
-
-        <input id="productImage" type="url" placeholder="Enlace de foto (opcional)">
-        <button class="primary" type="submit">Guardar producto</button>
-      </form>
-
-      <div id="adminList"></div>
-    </details>
   </section>
 </main>
 
