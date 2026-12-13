@@ -846,7 +846,7 @@ async function syncProductsFromSupabase() {
           id: Number(matching.id),
           name: matching.name,
           price: matching.price == null ? null : Number(matching.price),
-          category: matching.category || item.category,
+          category: item.category,
           image: brandLogo(matching) || matching.image || item.image
         };
       }
