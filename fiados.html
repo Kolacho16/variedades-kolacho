@@ -40,7 +40,8 @@ async function loadCatalog(){
  try{
   const response=await fetch("./fiados-catalogo.json",{cache:"no-store"});
   if(!response.ok) throw new Error("catalog");
-  catalog=await response.json();
+  const rows=await response.json();
+  catalog=rows.map(p=>({ref:String(p[0]),name:String(p[1]),category:String(p[2]||"Otros"),price:p[3]===null||p[3]===""?null:Number(p[3])}));
   const cats=[...new Set(catalog.map(p=>p.category||"Otros"))].sort((a,b)=>a.localeCompare(b,"es"));
   $("productCategory").innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
   renderProducts();
