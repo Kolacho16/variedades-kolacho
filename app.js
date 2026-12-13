@@ -670,10 +670,10 @@ function renderPhotocopies() {
       alert("Indica una cantidad válida, entre 1 y 10.000 páginas o copias.");
       return;
     }
-    const message = "Hola, quiero solicitar un servicio en Variedades KOLACHO.\\n" +
-      "Servicio: " + service + "\\nTipo: " + color + "\\nCantidad: " + quantity +
-      "\\nTamaño de papel: " + paper + "\\nIndicaciones: " + (notes || "Ninguna") +
-      "\\nVoy a enviar el archivo o las fotos por este chat. Mi nombre es:";
+    const message = "Hola, quiero solicitar un servicio en Variedades KOLACHO.\n" +
+      "Servicio: " + service + "\nTipo: " + color + "\nCantidad: " + quantity +
+      "\nTamaño de papel: " + paper + "\nIndicaciones: " + (notes || "Ninguna") +
+      "\nVoy a enviar el archivo o las fotos por este chat. Mi nombre es:";
     window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(message), "_blank");
   });
 }
