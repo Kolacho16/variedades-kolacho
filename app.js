@@ -84,6 +84,53 @@ function loadProducts() {
 let products = loadProducts();
 let cart = [];
 
+// CONEXION DE LECTURA CON SUPABASE
+const SUPABASE_URL = "https://eflveqrxhrwvpnflzvnf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P";
+
+async function syncProductsFromSupabase() {
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/products?select=id,name,price,category,image&order=id.asc`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Supabase respondió ${response.status}`);
+    }
+
+    const remoteProducts = await response.json();
+
+    remoteProducts.forEach(p => {
+      const product = {
+        id: Number(p.id),
+        name: p.name,
+        price: Number(p.price),
+        category: p.category || "Otros",
+        image: p.image || ""
+      };
+
+      const index = products.findIndex(x =>
+        x.name.toLowerCase() === String(product.name).toLowerCase() &&
+        x.category === product.category
+      );
+
+      if (index >= 0) products[index] = product;
+      else products.push(product);
+    });
+
+    render();
+    save();
+  } catch (error) {
+    console.error("No se pudieron sincronizar los productos:", error);
+  }
+}
+
 const money = n =>
   "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
 
@@ -347,3 +394,4 @@ byId("products").parentElement.insertBefore(
 
 renderFreeFire();
 render();
+syncProductsFromSupabase();
