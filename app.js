@@ -161,19 +161,19 @@ function ensureNavigation() {
 
     <div class="kolacho-menu">
       <button class="kolacho-card catalogo" data-section="catalogo">
-        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400"
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23ffdc37'/%3E%3Cstop offset='1' stop-color='%23ff7a18'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='240' rx='28' fill='%2310163d'/%3E%3Ccircle cx='200' cy='112' r='88' fill='url(%23g)'/%3E%3Cpath d='M120 90h160l-15 105H135z' fill='%230b55c8' stroke='white' stroke-width='7'/%3E%3Cpath d='M155 92q0-58 45-58t45 58' fill='none' stroke='white' stroke-width='10'/%3E%3Ccircle cx='175' cy='132' r='9' fill='white'/%3E%3Ccircle cx='225' cy='132' r='9' fill='white'/%3E%3Cpath d='M178 158q22 22 44 0' fill='none' stroke='%23fff' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M80 40l12 22 24 4-18 17 4 24-22-12-22 12 4-24-18-17 24-4z' fill='%23fff36a'/%3E%3Ctext x='200' y='224' text-anchor='middle' font-size='22' font-weight='bold' fill='white'%3EKOLACHO%3C/text%3E%3C/svg%3E"
           alt="Catálogo de productos">
         <span>🛍️ CATÁLOGO</span>
       </button>
 
       <button class="kolacho-card streaming" data-section="streaming">
-        <img src="https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?w=400"
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240'%3E%3Crect width='400' height='240' rx='28' fill='%2310163d'/%3E%3Ccircle cx='200' cy='115' r='91' fill='%239b28ff'/%3E%3Cpath d='M130 85h140l-12 112H142z' fill='%23f5f5ff' stroke='%23ffd21f' stroke-width='7'/%3E%3Cpath d='M130 105h140M136 135h128M140 165h120' stroke='%23e84172' stroke-width='8'/%3E%3Cpath d='M137 85q-15-25 5-39 12-24 30-4 16-28 33-4 20-23 34 4 24-10 26 17 18 8 5 26' fill='%23fff5a8' stroke='%23ffcf35' stroke-width='6'/%3E%3Cpath d='M118 91q-30-30-38 7v37q8 25 30 9M282 91q30-30 38 7v37q-8 25-30 9' fill='none' stroke='%2300d9ff' stroke-width='13'/%3E%3Ccircle cx='178' cy='130' r='8' fill='%2310163d'/%3E%3Ccircle cx='222' cy='130' r='8' fill='%2310163d'/%3E%3Cpath d='M180 153q20 18 40 0' fill='none' stroke='%2310163d' stroke-width='7' stroke-linecap='round'/%3E%3Ctext x='200' y='224' text-anchor='middle' font-size='22' font-weight='bold' fill='white'%3ESTREAMING%3C/text%3E%3C/svg%3E"
           alt="Servicios de entretenimiento">
         <span>📺 SERVICIOS DE STREAMING</span>
       </button>
 
       <button class="kolacho-card recargas" data-section="recargas">
-        <img src="https://i.pinimg.com/736x/90/08/d9/9008d98d33b4d9481f4bdb76be1e0da7.jpg"
+        <img src="https://larepublica.cronosmedia.glr.pe/migration/images/VKP33ORW4RDYZJV6O5WQNVS5OU.jpg"
           alt="Skin masculina Sakura de Free Fire">
         <span>💎 RECARGAS FREE FIRE</span>
       </button>
