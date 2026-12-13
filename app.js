@@ -441,6 +441,22 @@ function getVisibleProducts() {
 
   const category = byId("category")?.value || "";
 
+  // Tienda física usa directamente el catálogo base, sin depender de Supabase.
+  if (activeSection === "tiendaFisica") {
+    return initial
+      .filter(item => item.category === "Tienda física")
+      .filter(item => String(item.name).toLocaleLowerCase("es").includes(query))
+      .map(item => {
+        const saved = products.find(product =>
+          String(product.name).trim().toLocaleLowerCase("es") ===
+          String(item.name).trim().toLocaleLowerCase("es")
+        );
+        return saved
+          ? { ...saved, category: "Tienda física" }
+          : { ...item, id: 10000 + Number(item.id) };
+      });
+  }
+
   return products.filter(product => {
     const streaming = isStreaming(product);
 
