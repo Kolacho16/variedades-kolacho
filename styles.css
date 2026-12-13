@@ -17,3 +17,17 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;backgrou
 footer{text-align:center;background:#060b20;color:#eaf2ff;padding:25px;border-top:1px solid #8c2cff}footer p{margin:6px}footer a{color:#ffe14b}
 .modal{position:fixed;inset:0;background:#020617dd;display:grid;place-items:center;padding:18px;z-index:5}.hidden{display:none!important}.modal-card{position:relative;background:#0c1533;border:1px solid #3477ff;box-shadow:0 0 25px #1265ff66;border-radius:16px;padding:22px;width:min(100%,480px);max-height:85vh;overflow:auto;color:white}.close{position:absolute;right:14px;top:10px;border:0;background:none;color:white;font-size:28px;cursor:pointer}.cart-line{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #273c82;padding:10px 0}.total{font-weight:900;text-align:right;margin:16px 0;font-size:20px;color:#ffe12b}
 @media(max-width:560px){.top{padding:12px}.brand strong{font-size:13px}.tools{flex-direction:column}.hero{padding:38px 18px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product img,.placeholder{height:125px;padding:14px}.product-body{padding:10px}}
+
+
+/* Medios de pago */
+.payments{max-width:1050px;margin:34px auto 28px;padding:0 18px}
+.payments-panel{background:linear-gradient(145deg,#111d42,#090f25);border:1px solid #3978ff;border-radius:20px;padding:22px;box-shadow:0 0 22px #1265ff33}
+.payments-heading{text-align:center;margin:0 0 7px;color:#ffe14b;font-size:clamp(23px,4vw,30px);text-shadow:0 0 12px #ffbd00}
+.payments-subtitle{text-align:center;color:#cbd8ff;margin:0 0 20px}
+.payment-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.payment-card{background:linear-gradient(145deg,#17264d,#0b1430);border:1px solid #3159b9;border-radius:14px;padding:16px;text-align:center;min-width:0}
+.payment-card strong{display:block;font-size:17px;color:#fff;margin-bottom:7px}
+.payment-card span{display:block;font-size:18px;font-weight:900;color:#ffe14b;overflow-wrap:anywhere}
+.payment-card small{display:block;color:#b9c9f4;margin-top:5px}
+.payment-note{text-align:center;color:#b9c9f4;font-size:12px;margin:16px 0 0}
+@media(max-width:560px){.payments{margin:25px auto;padding:0 12px}.payments-panel{padding:17px 13px}.payment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.payment-card{padding:13px 8px}.payment-card span{font-size:15px}}
