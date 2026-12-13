@@ -13,7 +13,34 @@ const initial = [
   { id: 4, name: "Prime Video", price: 9000, category: "Streaming", image: "https://cdn.simpleicons.org/primevideo/00A8E1" },
   { id: 5, name: "Spotify", price: 12000, category: "Streaming", image: "https://cdn.simpleicons.org/spotify/1DB954" },
   { id: 6, name: "HBO Max", price: 9000, category: "Streaming", image: "https://cdn.simpleicons.org/hbomax/5822B4" },
-  { id: 7, name: "Paramount+", price: 12000, category: "Streaming", image: "https://cdn.simpleicons.org/paramountplus/0064FF" }
+  { id: 7, name: "Paramount+", price: 12000, category: "Streaming", image: "https://cdn.simpleicons.org/paramountplus/0064FF" },
+  { id: 8, name: "Arroz Diana por libra", price: null, category: "Tienda física", image: "" },
+  { id: 9, name: "Café Sello Rojo por cuarto", price: null, category: "Tienda física", image: "" },
+  { id: 10, name: "Café Águila Roja por cuarto", price: null, category: "Tienda física", image: "" },
+  { id: 11, name: "Azúcar por libra", price: null, category: "Tienda física", image: "" },
+  { id: 12, name: "Panela de cuadro", price: null, category: "Tienda física", image: "" },
+  { id: 13, name: "Panela redonda", price: null, category: "Tienda física", image: "" },
+  { id: 14, name: "Trigo por libra", price: null, category: "Tienda física", image: "" },
+  { id: 15, name: "Pasta Aldoria 250 gramos", price: null, category: "Tienda física", image: "" },
+  { id: 16, name: "Chocolate por libra", price: null, category: "Tienda física", image: "" },
+  { id: 17, name: "Chocolate por media libra", price: null, category: "Tienda física", image: "" },
+  { id: 18, name: "Chocolate pastillado", price: null, category: "Tienda física", image: "" },
+  { id: 19, name: "Ricostilla en cubos", price: null, category: "Tienda física", image: "" },
+  { id: 20, name: "Maggi en cubos", price: null, category: "Tienda física", image: "" },
+  { id: 21, name: "Sardina en lata grande", price: null, category: "Tienda física", image: "" },
+  { id: 22, name: "Sardina cilíndrica pequeña", price: null, category: "Tienda física", image: "" },
+  { id: 23, name: "Atún", price: null, category: "Tienda física", image: "" },
+  { id: 24, name: "Pañales Winny etapa 1", price: null, category: "Tienda física", image: "" },
+  { id: 25, name: "Pañales Winny etapa 2", price: null, category: "Tienda física", image: "" },
+  { id: 26, name: "Pañales Winny etapa 3", price: null, category: "Tienda física", image: "" },
+  { id: 27, name: "Pañales Winny etapa 4", price: null, category: "Tienda física", image: "" },
+  { id: 28, name: "Pañales Winny etapa 5", price: null, category: "Tienda física", image: "" },
+  { id: 29, name: "Papel Familia acolchado mega rollo", price: null, category: "Tienda física", image: "" },
+  { id: 30, name: "Servilleta Favorita", price: null, category: "Tienda física", image: "" },
+  { id: 31, name: "Vaso de 7 onzas", price: null, category: "Tienda física", image: "" },
+  { id: 32, name: "Agua en paca", price: null, category: "Tienda física", image: "" },
+  { id: 33, name: "Huevos por cubeta", price: null, category: "Tienda física", image: "" },
+  { id: 34, name: "Huevos por unidad", price: null, category: "Tienda física", image: "" }
 ];
 
 const freeFirePackages = [
@@ -516,16 +543,17 @@ function render() {
             <div class="product-body">
               <span class="tag">${escapeHtml(product.category)}</span>
               <h3>${escapeHtml(product.name)}</h3>
-              <div class="price">${money(product.price)}</div>
+              ${product.price != null && Number(product.price) > 0
+                ? `<div class="price">${money(product.price)}</div>`
+                : `<div class="price">Consultar precio por WhatsApp</div>`}
 
-              <button class="add" type="button"
-                data-add="${Number(product.id)}">
-                🛒 Añadir al carrito
-              </button>
+              ${product.price != null && Number(product.price) > 0
+                ? `<button class="add" type="button" data-add="${Number(product.id)}">🛒 Añadir al carrito</button>`
+                : ""}
               <button class="add" type="button"
                 data-whatsapp-product="${Number(product.id)}"
                 style="margin-top:8px;background:#16a34a;">
-                📲 Pedir por WhatsApp
+                📲 ${product.price != null && Number(product.price) > 0 ? "Pedir por WhatsApp" : "Consultar precio por WhatsApp"}
               </button>
             </div>
           </article>
@@ -813,7 +841,7 @@ async function syncProductsFromSupabase() {
         return {
           id: Number(matching.id),
           name: matching.name,
-          price: Number(matching.price),
+          price: matching.price == null ? null : Number(matching.price),
           category: matching.category || item.category,
           image: brandLogo(matching) || matching.image || item.image
         };
@@ -836,7 +864,7 @@ async function syncProductsFromSupabase() {
         combined.push({
           id: Number(remote.id),
           name: remote.name,
-          price: Number(remote.price),
+          price: remote.price == null ? null : Number(remote.price),
           category: remote.category || "Otros",
           image: brandLogo(remote) || remote.image || ""
         });
@@ -916,7 +944,9 @@ function initializeStore() {
     if (whatsappButton) {
       const product = products.find(p => p.id === Number(whatsappButton.dataset.whatsappProduct));
       if (!product) return;
-      const message = `Hola, quiero pedir ${product.name} por ${money(product.price)} en Variedades KOLACHO. Mi nombre es:`;
+      const message = product.price != null && Number(product.price) > 0
+        ? `Hola, quiero pedir ${product.name} por ${money(product.price)} en Variedades KOLACHO. Mi nombre es:`
+        : `Hola, quisiera consultar el precio y disponibilidad de ${product.name} en Variedades KOLACHO. Mi nombre es:`;
       window.open(`https://wa.me/${WA}?text=${encodeURIComponent(message)}`, "_blank");
       return;
     }
