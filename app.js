@@ -13,31 +13,38 @@ const initial = [
   },
   {
     id: 2,
-    name: "Disney+",
-    price: 16000,
-    category: "Disney+",
-    image: "https://cdn.simpleicons.org/DisneyPlus/113CCF"
+    name: "Netflix",
+    price: 18000,
+    category: "Netflix",
+    image: "netflix.jpg.webp"
   },
   {
     id: 3,
-    name: "Prime Video",
-    price: 9000,
-    category: "Prime Video",
-    image: "https://cdn.simpleicons.org/PrimeVideo/00A8E1"
+    name: "Disney+",
+    price: 16000,
+    category: "Disney+",
+    image: "https://cdn.simpleicons.org/disneyplus/113CCF"
   },
   {
     id: 4,
-    name: "Spotify",
-    price: 12000,
-    category: "Spotify",
-    image: "https://cdn.simpleicons.org/Spotify/1DB954"
+    name: "Prime Video",
+    price: 9000,
+    category: "Prime Video",
+    image: "https://cdn.simpleicons.org/primevideo/00A8E1"
   },
   {
     id: 5,
+    name: "Spotify",
+    price: 12000,
+    category: "Spotify",
+    image: "https://cdn.simpleicons.org/spotify/1DB954"
+  },
+  {
+    id: 6,
     name: "HBO Max",
     price: 9000,
     category: "HBO Max",
-    image: "https://cdn.simpleicons.org/HBO/000000"
+    image: "https://cdn.simpleicons.org/hbomax/5822B4"
   }
 ];
 
@@ -55,8 +62,11 @@ function loadProducts() {
         x.category === p.category
       );
 
-      if (index >= 0) combined[index] = p;
-      else combined.push(p);
+      if (index >= 0) {
+        combined[index] = p;
+      } else {
+        combined.push(p);
+      }
     });
 
     return combined;
@@ -68,8 +78,12 @@ function loadProducts() {
 let products = loadProducts();
 let cart = [];
 
-const money = n => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
-const save = () => localStorage.setItem("vk_products", JSON.stringify(products));
+const money = n =>
+  "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
+
+const save = () =>
+  localStorage.setItem("vk_products", JSON.stringify(products));
+
 const byId = id => document.getElementById(id);
 
 function escapeHtml(value) {
@@ -84,8 +98,10 @@ function escapeHtml(value) {
 
 function safeImage(value) {
   if (!value) return "";
+
   try {
     const url = new URL(value, window.location.href);
+
     return ["https:", "http:"].includes(url.protocol)
       ? escapeHtml(url.href)
       : "";
@@ -109,6 +125,7 @@ function render() {
   byId("products").innerHTML = shown.length
     ? shown.map(p => {
         const image = safeImage(p.image || "");
+
         return `<article class="product">
           ${image
             ? `<img src="${image}" alt="${escapeHtml(p.name)}" loading="lazy">`
@@ -141,6 +158,7 @@ function render() {
 function renderCart() {
   const lines = cart.map(item => {
     const p = products.find(product => product.id === item.id);
+
     return p
       ? `<div class="cart-line">
           <span>${escapeHtml(p.name)} × ${item.qty}</span>
@@ -149,7 +167,8 @@ function renderCart() {
       : "";
   }).join("");
 
-  byId("cartItems").innerHTML = lines || "<p>Tu carrito está vacío.</p>";
+  byId("cartItems").innerHTML =
+    lines || "<p>Tu carrito está vacío.</p>";
 
   const total = cart.reduce((sum, item) => {
     const p = products.find(product => product.id === item.id);
@@ -177,6 +196,7 @@ byId("adminList").addEventListener("click", event => {
   if (!button) return;
 
   const id = Number(button.dataset.delete);
+
   products = products.filter(p => p.id !== id);
   cart = cart.filter(x => x.id !== id);
 
@@ -221,7 +241,9 @@ byId("closeCart").addEventListener("click", () =>
 );
 
 modal.addEventListener("click", event => {
-  if (event.target === modal) modal.classList.add("hidden");
+  if (event.target === modal) {
+    modal.classList.add("hidden");
+  }
 });
 
 byId("sendOrder").addEventListener("click", () => {
@@ -229,6 +251,7 @@ byId("sendOrder").addEventListener("click", () => {
 
   const lines = cart.map(item => {
     const p = products.find(product => product.id === item.id);
+
     return p
       ? `- ${p.name} x${item.qty}: ${money(p.price * item.qty)}`
       : "";
