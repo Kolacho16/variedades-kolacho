@@ -8,7 +8,7 @@ const SUPABASE_KEY = "sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P";
 
 const initial = [
   { id: 1, name: "Cargador tipo C", price: 26000, category: "Accesorios", image: "" },
-  { id: 2, name: "Netflix", price: 18000, category: "Streaming", image: "netflix.jpg.webp" },
+  { id: 2, name: "Netflix", price: 18000, category: "Streaming", image: "https://cdn.simpleicons.org/netflix/E50914" },
   { id: 3, name: "Disney+", price: 16000, category: "Streaming", image: "https://cdn.simpleicons.org/disneyplus/113CCF" },
   { id: 4, name: "Prime Video", price: 9000, category: "Streaming", image: "https://cdn.simpleicons.org/primevideo/00A8E1" },
   { id: 5, name: "Spotify", price: 12000, category: "Streaming", image: "https://cdn.simpleicons.org/spotify/1DB954" },
@@ -55,6 +55,21 @@ function safeImage(value) {
   } catch (_) {
     return "";
   }
+}
+
+function brandLogo(product) {
+  const name = String(product.name || "").trim().toLowerCase();
+  const logos = {
+    "netflix": "https://cdn.simpleicons.org/netflix/E50914",
+    "disney+": "https://cdn.simpleicons.org/disneyplus/113CCF",
+    "disney plus": "https://cdn.simpleicons.org/disneyplus/113CCF",
+    "prime video": "https://cdn.simpleicons.org/primevideo/00A8E1",
+    "spotify": "https://cdn.simpleicons.org/spotify/1DB954",
+    "hbo max": "https://cdn.simpleicons.org/hbomax/5822B4",
+    "max": "https://cdn.simpleicons.org/hbomax/5822B4",
+    "paramount+": "https://cdn.simpleicons.org/paramountplus/0064FF"
+  };
+  return logos[name] || "";
 }
 
 function isStreaming(product) {
@@ -108,8 +123,8 @@ function ensureNavigation() {
         50% { transform:translateY(-5px) rotate(1deg); }
       }
 
-      #kolachoNavigation .kolacho-card.catalogo img,
-      #kolachoNavigation .kolacho-card.streaming img {
+      #kolachoNavigation .kolacho-card.catalogo .kolacho-card-art,
+      #kolachoNavigation .kolacho-card.streaming .kolacho-card-art {
         animation:kolachoComicFloat 2.8s ease-in-out infinite;
       }
 
@@ -130,15 +145,12 @@ function ensureNavigation() {
         transform:rotate(-3deg);
       }
 
-      #kolachoNavigation .kolacho-card img {
+      #kolachoNavigation .kolacho-card-art {
         width:100%;
         height:160px;
-        object-fit:cover;
-        object-position:center top;
-        background:#10163d;
-        border-radius:11px;
         display:block;
         margin-bottom:8px;
+        border-radius:11px;
         border:1px solid #ffffff40;
       }
 
@@ -217,7 +229,7 @@ function ensureNavigation() {
       }
 
       @media(max-width:600px) {
-        #kolachoNavigation .kolacho-card img {
+        #kolachoNavigation .kolacho-card-art {
           height:125px;
         }
       }
@@ -225,12 +237,34 @@ function ensureNavigation() {
 
     <div class="kolacho-menu">
       <button class="kolacho-card catalogo" data-section="catalogo">
-        <img class="comic-art" src="assets/catalogo.jpg" alt="Ilustración cómica de catálogo de Variedades Kolacho">
+        <svg class="kolacho-card-art" viewBox="0 0 600 360" role="img" aria-label="Ilustración de compras y catálogo" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="catbg" x2="1" y2="1"><stop stop-color="#ffe66d"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs>
+          <rect width="600" height="360" rx="28" fill="url(#catbg)"/>
+          <circle cx="485" cy="75" r="42" fill="#fff4b0" opacity=".8"/><path d="M55 285h490" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".8"/>
+          <path d="M175 112h210l-20 155H195z" fill="#fff" stroke="#18244b" stroke-width="12" stroke-linejoin="round"/>
+          <path d="M220 112c0-54 120-54 120 0" fill="none" stroke="#18244b" stroke-width="13" stroke-linecap="round"/>
+          <path d="M220 160h120M220 194h120M220 228h80" stroke="#ff8a00" stroke-width="13" stroke-linecap="round"/>
+          <path d="M85 155l38-42 38 42-38 42z" fill="#ff4b6e" stroke="#18244b" stroke-width="9"/>
+          <path d="M425 205l30-34 30 34-30 34z" fill="#22d3ee" stroke="#18244b" stroke-width="9"/>
+          <text x="300" y="325" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="900" fill="#18244b">¡TODO EN UN SOLO LUGAR!</text>
+        </svg>
         <span>🛍️ CATÁLOGO</span>
       </button>
 
       <button class="kolacho-card streaming" data-section="streaming">
-        <img class="comic-art" src="assets/streaming.jpg?v=20261213c" alt="Logos de Netflix, Prime Video, Disney Plus, YouTube y Max">
+        <svg class="kolacho-card-art" viewBox="0 0 600 360" role="img" aria-label="Logos de Netflix, Prime Video, Disney Plus, YouTube y Max" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="strbg" x2="1" y2="1"><stop stop-color="#29105f"/><stop offset="1" stop-color="#8b35d9"/></linearGradient></defs>
+          <rect width="600" height="360" rx="28" fill="url(#strbg)"/>
+          <g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle">
+            <rect x="22" y="28" width="165" height="78" rx="16" fill="#111"/><text x="104" y="81" font-size="39" fill="#e50914">NETFLIX</text>
+            <rect x="217" y="28" width="165" height="78" rx="16" fill="#fff"/><text x="299" y="78" font-size="30" fill="#0877c9">prime video</text>
+            <rect x="412" y="28" width="165" height="78" rx="16" fill="#101b55"/><text x="494" y="78" font-size="31" fill="#fff">Disney+</text>
+            <rect x="92" y="126" width="175" height="72" rx="16" fill="#fff"/><text x="179" y="174" font-size="32" fill="#e62117">▶ YouTube</text>
+            <rect x="333" y="126" width="175" height="72" rx="16" fill="#080b24"/><text x="420" y="174" font-size="48" fill="#fff">max</text>
+          </g>
+          <g transform="translate(260 210)"><path d="M-62 12h124l-12 105h-100z" fill="#fff1a8" stroke="#1b103d" stroke-width="9"/><path d="M-54 10q-28-54 0-62q20-34 38-6q22-40 43-4q32-18 37 20q23 18 0 52z" fill="#fff" stroke="#1b103d" stroke-width="8"/><circle cx="-20" cy="54" r="7" fill="#1b103d"/><circle cx="20" cy="54" r="7" fill="#1b103d"/><path d="M-17 76q17 17 34 0" fill="none" stroke="#1b103d" stroke-width="7" stroke-linecap="round"/><path d="M-72 27q-26 4-20 32M72 27q26 4 20 32" fill="none" stroke="#1b103d" stroke-width="9" stroke-linecap="round"/></g>
+          <text x="300" y="345" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="900" fill="#fff">¡TUS PLATAFORMAS FAVORITAS!</text>
+        </svg>
         <span>📺 SERVICIOS DE STREAMING</span>
       </button>
 
@@ -533,7 +567,7 @@ async function syncProductsFromSupabase() {
           name: matching.name,
           price: Number(matching.price),
           category: matching.category || item.category,
-          image: matching.image || item.image
+          image: brandLogo(matching) || matching.image || item.image
         };
       }
 
@@ -556,7 +590,7 @@ async function syncProductsFromSupabase() {
           name: remote.name,
           price: Number(remote.price),
           category: remote.category || "Otros",
-          image: remote.image || ""
+          image: brandLogo(remote) || remote.image || ""
         });
       }
     });
