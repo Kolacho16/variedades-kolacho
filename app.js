@@ -202,7 +202,7 @@ function getVisibleProducts() {
     const streaming = isStreaming(product);
 
     if (activeSection === "streaming" && !streaming) return false;
-    if (activeSection === "catalogo" && streaming) return false;
+    if (activeSection === "catalogo" && (streaming || product.category === "Free Fire")) return false;
     if (activeSection === "recargas") return false;
 
     const matchesSearch =
@@ -286,7 +286,12 @@ function render() {
 
               <button class="add" type="button"
                 data-add="${Number(product.id)}">
-                Agregar al carrito
+                🛒 Añadir al carrito
+              </button>
+              <button class="add" type="button"
+                data-whatsapp-product="${Number(product.id)}"
+                style="margin-top:8px;background:#16a34a;">
+                📲 Pedir por WhatsApp
               </button>
             </div>
           </article>
@@ -351,9 +356,14 @@ function renderFreeFire() {
           </p>
 
           <button type="button"
+            data-freefire-add="${product.id}"
+            style="width:100%;padding:12px;background:#087bff;color:white;border:0;border-radius:8px;font-weight:bold;margin-bottom:8px;">
+            🛒 Añadir al carrito
+          </button>
+          <button type="button"
             data-freefire="${product.id}"
             style="width:100%;padding:12px;background:#16a34a;color:white;border:0;border-radius:8px;font-weight:bold;">
-            💎 Pedir recarga por WhatsApp
+            📲 Pedir recarga por WhatsApp
           </button>
         </div>
       `).join("")}
@@ -361,13 +371,41 @@ function renderFreeFire() {
   `;
 
   section.addEventListener("click", event => {
+    const addButton = event.target.closest("[data-freefire-add]");
+    if (addButton) {
+      const packageId = Number(addButton.dataset.freefireAdd);
+      const packageProduct = freeFirePackages.find(p => p.id === packageId);
+      if (!packageProduct) return;
+
+      let cartProduct = products.find(p => p.id === packageId);
+      if (!cartProduct) {
+        cartProduct = {
+          id: packageProduct.id,
+          name: packageProduct.name + " (Free Fire)",
+          price: packageProduct.price,
+          category: "Free Fire",
+          image: ""
+        };
+        products.push(cartProduct);
+      }
+
+      const existing = cart.find(p => p.id === packageId);
+      if (existing) existing.qty++;
+      else cart.push({ id: packageId, qty: 1 });
+
+      const count = byId("cartCount");
+      if (count) count.textContent = cart.reduce((sum, p) => sum + p.qty, 0);
+      addButton.textContent = "✓ Añadido al carrito";
+      renderCart();
+      return;
+    }
+
     const button = event.target.closest("[data-freefire]");
     if (!button) return;
 
     const product = freeFirePackages.find(
       p => p.id === Number(button.dataset.freefire)
     );
-
     if (!product) return;
 
     const message =
@@ -459,32 +497,31 @@ function initializeStore() {
   renderFreeFire();
 
   productsContainer.addEventListener("click", event => {
+    const whatsappButton = event.target.closest("[data-whatsapp-product]");
+    if (whatsappButton) {
+      const product = products.find(p => p.id === Number(whatsappButton.dataset.whatsappProduct));
+      if (!product) return;
+      const message = `Hola, quiero pedir ${product.name} por ${money(product.price)} en Variedades KOLACHO. Mi nombre es:`;
+      window.open(`https://wa.me/${WA}?text=${encodeURIComponent(message)}`, "_blank");
+      return;
+    }
+
     const button = event.target.closest("[data-add]");
     if (!button) return;
 
     const id = Number(button.dataset.add);
     const product = products.find(p => p.id === id);
-
     if (!product) return;
 
     const item = cart.find(p => p.id === id);
-
-    if (item) {
-      item.qty++;
-    } else {
-      cart.push({ id, qty: 1 });
-    }
+    if (item) item.qty++;
+    else cart.push({ id, qty: 1 });
 
     const count = byId("cartCount");
+    if (count) count.textContent = cart.reduce((sum, p) => sum + p.qty, 0);
 
-    if (count) {
-      count.textContent = cart.reduce(
-        (sum, p) => sum + p.qty,
-        0
-      );
-    }
-
-    render();
+    button.textContent = "✓ Añadido al carrito";
+    renderCart();
   });
 
   ["search", "category"].forEach(id => {
