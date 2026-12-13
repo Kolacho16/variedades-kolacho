@@ -80,6 +80,43 @@ function ensureNavigation() {
     );
   }
 
+  const catalogArt = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+      <defs>
+        <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#ffdf45"/><stop offset="1" stop-color="#ff7b24"/></linearGradient>
+      </defs>
+      <rect width="400" height="240" rx="26" fill="#111a43"/>
+      <path d="M30 42L65 30l12-22 16 25 28 4-20 21 4 29-25-14-25 14 5-29z" fill="#fff36a"/>
+      <path d="M330 30l17 10 19-7-7 20 12 17-22-1-14 17-5-22-20-10 20-8z" fill="#fff36a"/>
+      <path d="M200 22l22 28 37-8-8 37 28 23-37 8-10 37-22-29-37 8 8-37-28-22 37-9z" fill="#ff4e79" stroke="#fff" stroke-width="5"/>
+      <circle cx="200" cy="113" r="69" fill="#ffcb9a" stroke="#17152e" stroke-width="8"/>
+      <path d="M132 96q8-76 72-76t72 76q-35-28-72-28t-72 28" fill="#222" stroke="#17152e" stroke-width="8"/>
+      <circle cx="176" cy="113" r="8" fill="#17152e"/><circle cx="224" cy="113" r="8" fill="#17152e"/>
+      <path d="M174 139q26 26 52 0" fill="none" stroke="#b52d43" stroke-width="8" stroke-linecap="round"/>
+      <path d="M143 163l-33 30 12 18 46-17M257 163l33 30-12 18-46-17" fill="#ffcb9a" stroke="#17152e" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M148 165h104l-10 58h-84z" fill="#0878ed" stroke="#fff" stroke-width="6"/>
+      <path d="M170 165q0-32 30-32t30 32" fill="none" stroke="#fff" stroke-width="7"/>
+      <text x="200" y="203" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">KOLACHO</text>
+      <text x="200" y="234" text-anchor="middle" font-size="19" font-weight="900" fill="#ffe34d" stroke="#111a43" stroke-width="1">¡TODO EN UN SOLO LUGAR!</text>
+    </svg>`);
+  const streamingArt = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+      <rect width="400" height="240" rx="26" fill="#15102f"/>
+      <path d="M0 0h400v240H0z" fill="#8b2be2" opacity=".18"/>
+      <path d="M18 22l22 8 14-18 8 24 24 7-21 14 1 25-20-15-23 10 8-24z" fill="#ffe54c"/>
+      <path d="M340 24l18 9 18-9-3 22 17 14-22 4-10 20-10-20-22-4 17-14z" fill="#ff4f80"/>
+      <rect x="27" y="28" width="346" height="49" rx="13" fill="#fff" opacity=".10"/>
+      <text x="200" y="59" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">¡TUS SERIES Y PELÍCULAS!</text>
+      <g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle">
+        <rect x="24" y="91" width="104" height="42" rx="9" fill="#e50914"/><text x="76" y="119" font-size="21" fill="#fff">NETFLIX</text>
+        <rect x="148" y="91" width="104" height="42" rx="9" fill="#fff"/><text x="200" y="119" font-size="20" fill="#159bd7">prime</text>
+        <rect x="272" y="91" width="104" height="42" rx="9" fill="#071b58"/><text x="324" y="119" font-size="19" fill="#fff">Disney+</text>
+        <rect x="55" y="145" width="124" height="42" rx="9" fill="#f5f5f5"/><text x="117" y="173" font-size="21" fill="#f00">▶ YouTube</text>
+        <rect x="221" y="145" width="124" height="42" rx="9" fill="#101020" stroke="#8b68ff" stroke-width="2"/><text x="283" y="173" font-size="22" fill="#fff">MAX</text>
+      </g>
+      <path d="M172 210q28-26 56 0l-8 22h-40z" fill="#ffcc38" stroke="#fff" stroke-width="4"/>
+      <circle cx="188" cy="205" r="9" fill="#fff2b8"/><circle cx="207" cy="202" r="10" fill="#fff2b8"/><circle cx="224" cy="207" r="8" fill="#fff2b8"/>
+    </svg>`);
   nav.innerHTML = `
     <style>
       #kolachoNavigation .kolacho-menu {
@@ -101,6 +138,33 @@ function ensureNavigation() {
         background:#101b3a;
         box-shadow:0 0 12px #087bff66, inset 0 0 12px #ffffff0d;
         transition:transform .18s ease, box-shadow .18s ease;
+      }
+
+      @keyframes kolachoComicFloat {
+        0%,100% { transform:translateY(0) rotate(-1deg); }
+        50% { transform:translateY(-5px) rotate(1deg); }
+      }
+
+      #kolachoNavigation .kolacho-card.catalogo img,
+      #kolachoNavigation .kolacho-card.streaming img {
+        animation:kolachoComicFloat 2.8s ease-in-out infinite;
+      }
+
+      #kolachoNavigation .kolacho-card.catalogo,
+      #kolachoNavigation .kolacho-card.streaming {
+        position:relative;
+      }
+
+      #kolachoNavigation .kolacho-card.catalogo:after,
+      #kolachoNavigation .kolacho-card.streaming:after {
+        content:"✦ ¡WOW!";
+        display:block;
+        color:#fff36a;
+        font-size:10px;
+        font-weight:1000;
+        letter-spacing:1px;
+        text-shadow:2px 2px 0 #17152e;
+        transform:rotate(-3deg);
       }
 
       #kolachoNavigation .kolacho-card img {
@@ -170,14 +234,12 @@ function ensureNavigation() {
 
     <div class="kolacho-menu">
       <button class="kolacho-card catalogo" data-section="catalogo">
-        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23ffdc37'/%3E%3Cstop offset='1' stop-color='%23ff7a18'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='240' rx='28' fill='%2310163d'/%3E%3Ccircle cx='200' cy='112' r='88' fill='url(%23g)'/%3E%3Cpath d='M120 90h160l-15 105H135z' fill='%230b55c8' stroke='white' stroke-width='7'/%3E%3Cpath d='M155 92q0-58 45-58t45 58' fill='none' stroke='white' stroke-width='10'/%3E%3Ccircle cx='175' cy='132' r='9' fill='white'/%3E%3Ccircle cx='225' cy='132' r='9' fill='white'/%3E%3Cpath d='M178 158q22 22 44 0' fill='none' stroke='%23fff' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M80 40l12 22 24 4-18 17 4 24-22-12-22 12 4-24-18-17 24-4z' fill='%23fff36a'/%3E%3Ctext x='200' y='224' text-anchor='middle' font-size='22' font-weight='bold' fill='white'%3EKOLACHO%3C/text%3E%3C/svg%3E"
-          alt="Catálogo de productos">
+        <img class="comic-art" src="${catalogArt}" alt="Ilustración cómica de catálogo de Variedades Kolacho">
         <span>🛍️ CATÁLOGO</span>
       </button>
 
       <button class="kolacho-card streaming" data-section="streaming">
-        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240'%3E%3Crect width='400' height='240' rx='28' fill='%2310163d'/%3E%3Ccircle cx='200' cy='115' r='91' fill='%239b28ff'/%3E%3Cpath d='M130 85h140l-12 112H142z' fill='%23f5f5ff' stroke='%23ffd21f' stroke-width='7'/%3E%3Cpath d='M130 105h140M136 135h128M140 165h120' stroke='%23e84172' stroke-width='8'/%3E%3Cpath d='M137 85q-15-25 5-39 12-24 30-4 16-28 33-4 20-23 34 4 24-10 26 17 18 8 5 26' fill='%23fff5a8' stroke='%23ffcf35' stroke-width='6'/%3E%3Cpath d='M118 91q-30-30-38 7v37q8 25 30 9M282 91q30-30 38 7v37q-8 25-30 9' fill='none' stroke='%2300d9ff' stroke-width='13'/%3E%3Ccircle cx='178' cy='130' r='8' fill='%2310163d'/%3E%3Ccircle cx='222' cy='130' r='8' fill='%2310163d'/%3E%3Cpath d='M180 153q20 18 40 0' fill='none' stroke='%2310163d' stroke-width='7' stroke-linecap='round'/%3E%3Ctext x='200' y='224' text-anchor='middle' font-size='22' font-weight='bold' fill='white'%3ESTREAMING%3C/text%3E%3C/svg%3E"
-          alt="Servicios de entretenimiento">
+        <img class="comic-art" src="${streamingArt}" alt="Logos de Netflix, Prime Video, Disney Plus, YouTube y Max">
         <span>📺 SERVICIOS DE STREAMING</span>
       </button>
 
