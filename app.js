@@ -603,89 +603,54 @@ async function syncProductsFromSupabase() {
   }
 }
 
-function playWelcomeChime() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return false;
+async function playWelcomeChime() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) throw new Error("Audio no disponible");
 
-    const audio = new AudioCtx();
-    if (audio.state === "suspended") audio.resume();
+  const audio = new AudioCtx();
+  if (audio.state === "suspended") await audio.resume();
 
-    const now = audio.currentTime;
-    [523.25, 659.25, 783.99].forEach((frequency, index) => {
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-      const start = now + index * 0.13;
+  const now = audio.currentTime;
+  [523.25, 659.25, 783.99].forEach((frequency, index) => {
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    const start = now + index * 0.13;
 
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(frequency, start);
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.10, start + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(frequency, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.10, start + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
 
-      oscillator.connect(gain);
-      gain.connect(audio.destination);
-      oscillator.start(start);
-      oscillator.stop(start + 0.34);
-      oscillator.onended = () => {
-        if (index === 2) audio.close();
-      };
-    });
-    return true;
-  } catch (_) {
-    return false;
-  }
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.34);
+    oscillator.onended = () => {
+      if (index === 2) audio.close();
+    };
+  });
 }
 
-function initializeWelcome() {
-  const welcome = document.createElement("div");
-  welcome.textContent = "✨ ¡Bienvenido a VARIEDADES KOLACHO! Tu tienda, a un clic. ✨";
-  welcome.setAttribute("role", "status");
-  welcome.style.cssText = [
-    "position:fixed",
-    "z-index:9999",
-    "top:14px",
-    "left:50%",
-    "transform:translateX(-50%)",
-    "width:max-content",
-    "max-width:calc(100% - 24px)",
-    "padding:13px 18px",
-    "border:1px solid #ffd83d",
-    "border-radius:16px",
-    "background:linear-gradient(110deg,#071b46,#42106b)",
-    "color:#fff",
-    "font-weight:900",
-    "font-size:14px",
-    "text-align:center",
-    "box-shadow:0 5px 25px #0009,0 0 16px #8b5cff88",
-    "opacity:0",
-    "transition:opacity .35s ease"
-  ].join(";");
-
-  document.body.appendChild(welcome);
-  requestAnimationFrame(() => { welcome.style.opacity = "1"; });
-  setTimeout(() => {
-    welcome.style.opacity = "0";
-    setTimeout(() => welcome.remove(), 450);
-  }, 4800);
-
+function initializeWelcomeSound() {
   let played = false;
-  const playOnce = () => {
+  const playOnce = async () => {
     if (played) return;
     played = true;
-    playWelcomeChime();
     window.removeEventListener("pointerdown", playOnce);
     window.removeEventListener("keydown", playOnce);
+    try {
+      await playWelcomeChime();
+    } catch (_) {
+      // El navegador puede bloquear el audio hasta una interacción.
+    }
   };
 
-  // Intenta sonar al abrir; si el navegador bloquea el autoplay,
-  // sonará en el primer toque del visitante.
-  if (!playWelcomeChime()) {
+  playOnce().catch(() => {
+    played = false;
     window.addEventListener("pointerdown", playOnce, { once: true });
     window.addEventListener("keydown", playOnce, { once: true });
-  } else {
-    played = true;
-  }
+  });
 }
 
 function initializeStore() {
@@ -696,7 +661,7 @@ function initializeStore() {
     return;
   }
 
-  initializeWelcome();
+  initializeWelcomeSound();
   ensureNavigation();
   renderFreeFire();
 
