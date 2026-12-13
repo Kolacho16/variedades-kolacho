@@ -403,6 +403,14 @@ function ensureNavigation() {
     } catch (_) {}
 
     activeSection = button.dataset.section;
+
+    // Al cambiar de sección, limpiar filtros anteriores para no ocultar
+    // productos de Tienda física o Droguería por una búsqueda vieja.
+    const searchInput = byId("search");
+    const categorySelect = byId("category");
+    if (searchInput) searchInput.value = "";
+    if (categorySelect) categorySelect.value = "";
+
     render();
 
     // Lleva al cliente directamente a la sección que acaba de elegir.
