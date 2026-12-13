@@ -173,8 +173,8 @@ function ensureNavigation() {
       </button>
 
       <button class="kolacho-card recargas" data-section="recargas">
-        <img src="diamantes-freefire.png.png"
-          alt="Diamantes Free Fire">
+        <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=85"
+          alt="Gaming y recargas Free Fire">
         <span>💎 RECARGAS FREE FIRE</span>
       </button>
     </div>
