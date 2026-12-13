@@ -554,8 +554,8 @@ function renderOperatorRecharge() {
     if (!event.target.closest("#requestOperatorRecharge")) return;
 
     const operator = byId("operatorName")?.value || "";
-    const phone = (byId("operatorPhone")?.value || "").replace(/\\D/g, "");
-    if (!/^3\\d{9}$/.test(phone)) {
+    const phone = (byId("operatorPhone")?.value || "").replace(/\D/g, "");
+    if (!/^3\d{9}$/.test(phone)) {
       alert("Escribe un número celular colombiano válido de 10 dígitos.");
       return;
     }
@@ -564,17 +564,17 @@ function renderOperatorRecharge() {
     if (operatorMode === "paquete") {
       const packageType = byId("operatorPackageType")?.value || "";
       const packageDetail = (byId("operatorPackageDetail")?.value || "").trim();
-      message = "Hola, quiero solicitar un PAQUETE móvil en Variedades KOLACHO.\\n" +
-        "Operador: " + operator + "\\nNúmero: " + phone + "\\nTipo de paquete: " + packageType + "\\n" +
-        "Detalle: " + (packageDetail || "Deseo conocer las opciones disponibles") + "\\nMi nombre es:";
+      message = "Hola, quiero solicitar un PAQUETE móvil en Variedades KOLACHO.\n" +
+        "Operador: " + operator + "\nNúmero: " + phone + "\nTipo de paquete: " + packageType + "\n" +
+        "Detalle: " + (packageDetail || "Deseo conocer las opciones disponibles") + "\nMi nombre es:";
     } else {
       const amount = Number(byId("operatorAmount")?.value || 0);
       if (!Number.isInteger(amount) || amount < 1000) {
         alert("Escribe un valor de recarga de al menos $1.000.");
         return;
       }
-      message = "Hola, quiero solicitar una RECARGA móvil en Variedades KOLACHO.\\n" +
-        "Operador: " + operator + "\\nNúmero: " + phone + "\\nValor: " + money(amount) + "\\nMi nombre es:";
+      message = "Hola, quiero solicitar una RECARGA móvil en Variedades KOLACHO.\n" +
+        "Operador: " + operator + "\nNúmero: " + phone + "\nValor: " + money(amount) + "\nMi nombre es:";
     }
     window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(message), "_blank");
   });
