@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administración | Variedades KOLACHO</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main style="max-width:450px;margin:50px auto;padding:20px;">
+    <h1>VARIEDADES KOLACHO</h1>
+    <h2>Acceso de administrador</h2>
+
+    <form id="loginForm">
+      <input id="email" type="email" placeholder="Correo electrónico" required>
+      <input id="password" type="password" placeholder="Contraseña" required>
+      <button class="primary" type="submit">Iniciar sesión</button>
+    </form>
+
+    <p id="message"></p>
+    <p><a href="./">Volver a la tienda</a></p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://eflveqrxhrwvpnflzvnf.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P";
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const message = document.getElementById("message");
+      message.textContent = "Verificando acceso...";
+
+      const { data, error } = await client.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+
+      if (error) {
+        message.textContent = "No se pudo iniciar sesión: " + error.message;
+        return;
+      }
+
+      if (data.user.id !== "4bc3e82b-c8d7-41ce-bba2-d2645c7fb227") {
+        await client.auth.signOut();
+        message.textContent = "Esta cuenta no tiene permiso de administrador.";
+        return;
+      }
+
+      message.textContent = "Acceso autorizado. Próximamente configuraremos el panel.";
+    });
+  </script>
+</body>
+</html>
