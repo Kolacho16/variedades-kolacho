@@ -132,8 +132,8 @@ function ensureNavigation() {
 
       #kolachoNavigation .kolacho-card img {
         width:100%;
-        height:112px;
-        object-fit:contain;
+        height:160px;
+        object-fit:cover;
         object-position:center top;
         background:#10163d;
         border-radius:11px;
@@ -218,7 +218,7 @@ function ensureNavigation() {
 
       @media(max-width:600px) {
         #kolachoNavigation .kolacho-card img {
-          height:72px;
+          height:125px;
         }
       }
     </style>
