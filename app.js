@@ -506,10 +506,10 @@ function renderOperatorRecharge() {
     const button = event.target.closest("#requestOperatorRecharge");
     if (!button) return;
     const operator = byId("operatorName")?.value || "";
-    const phone = (byId("operatorPhone")?.value || "").replace(/\\D/g, "");
+    const phone = (byId("operatorPhone")?.value || "").replace(/\D/g, "");
     const amount = Number(byId("operatorAmount")?.value || 0);
 
-    if (!/^3\\d{9}$/.test(phone)) {
+    if (!/^3\d{9}$/.test(phone)) {
       alert("Escribe un número celular colombiano válido de 10 dígitos.");
       return;
     }
@@ -518,7 +518,7 @@ function renderOperatorRecharge() {
       return;
     }
 
-    const message = `Hola, quiero solicitar una recarga móvil en Variedades KOLACHO.\\nOperador: ${operator}\\nNúmero: ${phone}\\nValor: ${money(amount)}\\nMi nombre es:`;
+    const message = `Hola, quiero solicitar una recarga móvil en Variedades KOLACHO.\nOperador: ${operator}\nNúmero: ${phone}\nValor: ${money(amount)}\nMi nombre es:`;
     window.open(`https://wa.me/${WA}?text=${encodeURIComponent(message)}`, "_blank");
   });
 }
