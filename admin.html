@@ -3,58 +3,241 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Administración | Variedades KOLACHO</title>
+  <title>Administrador | Variedades KOLACHO</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main style="max-width:450px;margin:50px auto;padding:20px;">
-    <h1>VARIEDADES KOLACHO</h1>
-    <h2>Acceso de administrador</h2>
+<main style="max-width:650px;margin:35px auto;padding:20px;">
+  <h1>VARIEDADES KOLACHO</h1>
+  <h2>Panel de administración</h2>
 
+  <section id="loginBox">
     <form id="loginForm">
       <input id="email" type="email" placeholder="Correo electrónico" required>
       <input id="password" type="password" placeholder="Contraseña" required>
       <button class="primary" type="submit">Iniciar sesión</button>
     </form>
+  </section>
 
-    <p id="message"></p>
-    <p><a href="./">Volver a la tienda</a></p>
-  </main>
+  <section id="adminBox" hidden>
+    <p>Sesión de administrador activa.</p>
+    <button id="logout" type="button">Cerrar sesión</button>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = "https://eflveqrxhrwvpnflzvnf.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P";
+    <h2>Agregar producto</h2>
+    <form id="productForm">
+      <input id="name" placeholder="Nombre del producto" required maxlength="80">
+      <input id="price" type="number" min="0" step="1" placeholder="Precio en pesos" required>
+      <select id="category">
+        <option>Accesorios</option>
+        <option>Hogar</option>
+        <option>Tecnología</option>
+        <option>Netflix</option>
+        <option>Disney+</option>
+        <option>Prime Video</option>
+        <option>Spotify</option>
+        <option>HBO Max</option>
+        <option>Recargas a todo operador</option>
+        <option>Otros</option>
+      </select>
+      <input id="image" type="url" placeholder="Enlace de imagen (opcional)">
+      <button class="primary" type="submit">Guardar producto</button>
+    </form>
 
-    const client = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+    <h2>Productos publicados</h2>
+    <div id="productList"></div>
+  </section>
 
-    document.getElementById("loginForm").addEventListener("submit", async (event) => {
-      event.preventDefault();
+  <p id="message" role="status"></p>
+  <p><a href="./">Volver a la tienda</a></p>
+</main>
 
-      const message = document.getElementById("message");
-      message.textContent = "Verificando acceso...";
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
 
-      const { data, error } = await client.auth.signInWithPassword({
-        email: document.getElementById("email").value.trim(),
-        password: document.getElementById("password").value
-      });
+const SUPABASE_URL = "https://eflveqrxhrwvpnflzvnf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P";
+const ADMIN_ID = "4bc3e82b-c8d7-41ce-bba2-d2645c7fb227";
 
-      if (error) {
-        message.textContent = "No se pudo iniciar sesión: " + error.message;
-        return;
-      }
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      if (data.user.id !== "4bc3e82b-c8d7-41ce-bba2-d2645c7fb227") {
-        await client.auth.signOut();
-        message.textContent = "Esta cuenta no tiene permiso de administrador.";
-        return;
-      }
+const $ = id => document.getElementById(id);
 
-      message.textContent = "Acceso autorizado. Próximamente configuraremos el panel.";
-    });
-  </script>
+function message(text) {
+  $("message").textContent = text;
+}
+
+async function checkSession() {
+  const { data } = await db.auth.getSession();
+  const user = data.session?.user;
+
+  if (user && user.id === ADMIN_ID) {
+    $("loginBox").hidden = true;
+    $("adminBox").hidden = false;
+    await loadProducts();
+  } else {
+    $("loginBox").hidden = false;
+    $("adminBox").hidden = true;
+  }
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  message("Verificando acceso...");
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
+  });
+
+  if (error) {
+    message("Error de acceso: " + error.message);
+    return;
+  }
+
+  if (data.user.id !== ADMIN_ID) {
+    await db.auth.signOut();
+    message("Esta cuenta no tiene permisos de administrador.");
+    return;
+  }
+
+  message("Bienvenido al panel.");
+  await checkSession();
+});
+
+$("logout").addEventListener("click", async () => {
+  await db.auth.signOut();
+  $("loginForm").reset();
+  message("Sesión cerrada.");
+  await checkSession();
+});
+
+async function loadProducts() {
+  const { data, error } = await db
+    .from("products")
+    .select("id,name,price,category,image")
+    .order("id", { ascending: true });
+
+  if (error) {
+    message("Error cargando productos: " + error.message);
+    return;
+  }
+
+  $("productList").innerHTML = data.map(p => `
+    <div style="border:1px solid #ccc;padding:12px;margin:10px 0;border-radius:10px;">
+      <strong>${escapeHtml(p.name)}</strong>
+      <p>${formatMoney(p.price)} · ${escapeHtml(p.category)}</p>
+      <button type="button" data-edit="${p.id}">Editar</button>
+      <button type="button" data-delete="${p.id}">Eliminar</button>
+    </div>
+  `).join("") || "<p>No hay productos.</p>";
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function formatMoney(value) {
+  return "$" + Number(value || 0).toLocaleString("es-CO") + " COP";
+}
+
+$("productForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const product = {
+    name: $("name").value.trim(),
+    price: Number($("price").value),
+    category: $("category").value,
+    image: $("image").value.trim()
+  };
+
+  if (!product.name || !Number.isFinite(product.price) || product.price < 0) {
+    message("Revisa el nombre y el precio.");
+    return;
+  }
+
+  const { error } = await db.from("products").insert(product);
+
+  if (error) {
+    message("No se pudo guardar: " + error.message);
+    return;
+  }
+
+  event.target.reset();
+  message("Producto guardado correctamente.");
+  await loadProducts();
+});
+
+$("productList").addEventListener("click", async event => {
+  const del = event.target.closest("[data-delete]");
+  const edit = event.target.closest("[data-edit]");
+
+  if (del) {
+    if (!confirm("¿Eliminar este producto?")) return;
+
+    const { error } = await db
+      .from("products")
+      .delete()
+      .eq("id", Number(del.dataset.delete));
+
+    if (error) {
+      message("No se pudo eliminar: " + error.message);
+      return;
+    }
+
+    message("Producto eliminado.");
+    await loadProducts();
+  }
+
+  if (edit) {
+    const id = Number(edit.dataset.edit);
+    const { data, error } = await db
+      .from("products")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (error) {
+      message("No se pudo cargar el producto.");
+      return;
+    }
+
+    const name = prompt("Nombre:", data.name);
+    if (name === null) return;
+
+    const price = prompt("Precio:", data.price);
+    if (price === null) return;
+
+    const category = prompt("Categoría:", data.category);
+    if (category === null) return;
+
+    const image = prompt("Enlace de imagen:", data.image || "");
+    if (image === null) return;
+
+    const { error: updateError } = await db
+      .from("products")
+      .update({
+        name: name.trim(),
+        price: Number(price),
+        category: category.trim(),
+        image: image.trim()
+      })
+      .eq("id", id);
+
+    if (updateError) {
+      message("No se pudo actualizar: " + updateError.message);
+      return;
+    }
+
+    message("Producto actualizado.");
+    await loadProducts();
+  }
+});
+
+checkSession();
+</script>
 </body>
 </html>
