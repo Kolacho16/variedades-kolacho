@@ -222,6 +222,11 @@ function ensureNavigation() {
         border-color:#e0a2ff;
       }
 
+      #kolachoNavigation .kolacho-card.tienda-fisica {
+        background:linear-gradient(145deg,#b45309,#422006);
+        border-color:#fbbf24;
+      }
+
       #kolachoNavigation .kolacho-card:hover,
       #kolachoNavigation .kolacho-card:focus-visible {
         transform:translateY(-2px);
@@ -298,6 +303,20 @@ function ensureNavigation() {
         <img src="https://i.pinimg.com/736x/90/08/d9/9008d98d33b4d9481f4bdb76be1e0da7.jpg"
           alt="Skin masculina Sakura de Free Fire">
         <span>💎 RECARGAS FREE FIRE</span>
+      </button>
+
+      <button class="kolacho-card tienda-fisica" data-section="tiendaFisica">
+        <svg class="kolacho-card-art" viewBox="0 0 600 360" role="img" aria-label="Tienda física con estantes y productos" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="shopbg" x2="1" y2="1"><stop stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs>
+          <rect width="600" height="360" rx="28" fill="url(#shopbg)"/>
+          <path d="M90 120h420v205H90z" fill="#fff7ed" stroke="#422006" stroke-width="13"/>
+          <path d="M75 120l35-65h380l35 65z" fill="#7c2d12" stroke="#422006" stroke-width="12"/>
+          <path d="M90 190h420M90 260h420" stroke="#422006" stroke-width="12"/>
+          <g stroke="#422006" stroke-width="7"><rect x="125" y="140" width="65" height="42" rx="7" fill="#38bdf8"/><rect x="210" y="135" width="60" height="48" rx="7" fill="#f472b6"/><rect x="292" y="145" width="70" height="38" rx="7" fill="#a3e635"/><rect x="390" y="137" width="75" height="46" rx="7" fill="#c084fc"/><rect x="130" y="207" width="80" height="43" rx="7" fill="#fb923c"/><rect x="235" y="202" width="68" height="48" rx="7" fill="#60a5fa"/><rect x="330" y="205" width="75" height="45" rx="7" fill="#facc15"/><rect x="425" y="202" width="55" height="48" rx="7" fill="#4ade80"/></g>
+          <text x="300" y="310" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="900" fill="#422006">PRODUCTOS DE TU LOCAL</text>
+        </svg>
+        <span>🏪 TIENDA FÍSICA</span>
+        <span style="color:#fff;font-size:11px;">PRODUCTOS DEL LOCAL</span>
       </button>
 
       <button class="kolacho-card fotocopias" data-section="fotocopias">
@@ -379,7 +398,8 @@ function getVisibleProducts() {
     const streaming = isStreaming(product);
 
     if (activeSection === "streaming" && !streaming) return false;
-    if (activeSection === "catalogo" && (streaming || product.category === "Free Fire")) return false;
+    if (activeSection === "catalogo" && (streaming || product.category === "Free Fire" || product.category === "Tienda física")) return false;
+    if (activeSection === "tiendaFisica" && product.category !== "Tienda física") return false;
     if (activeSection === "recargas" || activeSection === "operadores" || activeSection === "fotocopias") return false;
 
     const matchesSearch =
@@ -422,7 +442,8 @@ function render() {
       streaming: "📺 Servicios de streaming",
       recargas: "💎 Recargas Free Fire",
       operadores: "📱 Recargas a operadores móviles",
-      fotocopias: "📄 Fotocopias e impresiones"
+      fotocopias: "📄 Fotocopias e impresiones",
+      tiendaFisica: "🏪 Tienda física"
     }[activeSection];
   }
 
@@ -645,6 +666,7 @@ function renderPhotocopies() {
     <div style="margin:16px 0;padding:20px;border-radius:18px;background:linear-gradient(145deg,#24113d,#54218a);color:#fff;border:1px solid #d8a4ff;box-shadow:0 0 18px #8b5cf644;">
       <h2 style="text-align:center;margin-top:0;">📄 Fotocopias e impresiones</h2>
       <p style="text-align:center;color:#f1dcff;">Servicio a color y blanco y negro</p>
+      <div id="printPriceInfo" style="margin:12px 0;padding:12px;border-radius:10px;background:#ffffff18;text-align:center;font-weight:800;">Fotocopia B/N: $300 · Impresión: $500</div>
       <label for="printServiceType" style="display:block;margin:14px 0 6px;font-weight:bold;">¿Qué servicio necesitas?</label>
       <select id="printServiceType" style="width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #c4a1e8;font-size:16px;"><option value="Fotocopias">📑 Fotocopias</option><option value="Impresiones">🖨️ Impresiones</option></select>
       <label for="printColor" style="display:block;margin:14px 0 6px;font-weight:bold;">Tipo de impresión</label>
@@ -656,9 +678,24 @@ function renderPhotocopies() {
       <label for="printNotes" style="display:block;margin:14px 0 6px;font-weight:bold;">Indicaciones adicionales (opcional)</label>
       <textarea id="printNotes" rows="3" maxlength="500" placeholder="Ej. imprimir por ambos lados, varias páginas por hoja..." style="width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #c4a1e8;font-size:16px;resize:vertical;"></textarea>
       <button type="button" id="requestPrintService" style="width:100%;margin-top:16px;padding:15px;border:0;border-radius:11px;background:#16a34a;color:#fff;font-size:16px;font-weight:900;cursor:pointer;">📲 Solicitar por WhatsApp</button>
-      <p style="font-size:12px;line-height:1.5;opacity:.9;text-align:center;margin-bottom:0;">Después de enviar la solicitud, comparte el archivo o las fotos por WhatsApp. El precio se confirma según el trabajo.</p>
+      <p id="printTotal" style="font-size:18px;font-weight:900;text-align:center;margin:14px 0;color:#fde68a;">Total estimado: $0 COP</p>
+      <p style="font-size:12px;line-height:1.5;opacity:.9;text-align:center;margin-bottom:0;">La fotocopia a color se cotiza por WhatsApp. Después de enviar la solicitud, comparte el archivo o las fotos.</p>
     </div>
   `;
+  const updatePrintTotal = () => {
+    const service = byId("printServiceType")?.value || "Fotocopias";
+    const color = byId("printColor")?.value || "Blanco y negro";
+    const quantity = Number(byId("printQuantity")?.value || 0);
+    const price = service === "Impresiones" ? 500 : color === "Blanco y negro" ? 300 : null;
+    const total = byId("printTotal");
+    if (total) total.textContent = price === null
+      ? "Total: precio de fotocopia a color por confirmar"
+      : "Total estimado: " + money(quantity > 0 ? quantity * price : 0) + " (" + money(price) + " por página)";
+  };
+  ["printServiceType","printColor","printQuantity"].forEach(id => byId(id)?.addEventListener("input", updatePrintTotal));
+  ["printServiceType","printColor"].forEach(id => byId(id)?.addEventListener("change", updatePrintTotal));
+  updatePrintTotal();
+
   section.addEventListener("click", event => {
     if (!event.target.closest("#requestPrintService")) return;
     const service = byId("printServiceType")?.value || "Fotocopias";
@@ -666,13 +703,16 @@ function renderPhotocopies() {
     const quantity = Number(byId("printQuantity")?.value || 0);
     const paper = byId("printPaper")?.value || "Carta";
     const notes = (byId("printNotes")?.value || "").trim();
+    const unitPrice = service === "Impresiones" ? 500 : color === "Blanco y negro" ? 300 : null;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000) {
       alert("Indica una cantidad válida, entre 1 y 10.000 páginas o copias.");
       return;
     }
     const message = "Hola, quiero solicitar un servicio en Variedades KOLACHO.\n" +
       "Servicio: " + service + "\nTipo: " + color + "\nCantidad: " + quantity +
-      "\nTamaño de papel: " + paper + "\nIndicaciones: " + (notes || "Ninguna") +
+      "\nTamaño de papel: " + paper + "\nPrecio por página: " + (unitPrice === null ? "Por confirmar" : money(unitPrice)) +
+      "\nTotal estimado: " + (unitPrice === null ? "Por confirmar" : money(unitPrice * quantity)) +
+      "\nIndicaciones: " + (notes || "Ninguna") +
       "\nVoy a enviar el archivo o las fotos por este chat. Mi nombre es:";
     window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(message), "_blank");
   });
