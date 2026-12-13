@@ -962,7 +962,8 @@ async function syncProductsFromSupabase() {
           name: matching.name,
           price: matching.price == null ? null : Number(matching.price),
           category: item.category,
-          image: brandLogo(matching) || matching.image || item.image
+          image: brandLogo(matching) || matching.image || item.image,
+          requiresPrescription: item.requiresPrescription === true
         };
       }
 
