@@ -1,178 +1,41 @@
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KOLACHO FIADOS</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#071329;color:#fff;font-family:Arial,sans-serif;padding:20px}.wrap{max-width:950px;margin:auto}.brand{text-align:center;margin:12px 0 24px}.brand .lock{font-size:42px}.brand h1{color:#ffe14b;margin:8px 0}.muted{color:#c6d4f5}.panel,.stat{background:linear-gradient(145deg,#10234a,#091329);border:1px solid #3477ff;border-radius:18px;padding:20px;margin:12px 0;box-shadow:0 10px 30px #0004}label{display:block;font-weight:bold;font-size:13px;color:#dce7ff;margin:8px 0 4px}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #4268b7;background:#071329;color:#fff;font:inherit;margin:4px 0 10px}button{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:bold;cursor:pointer}.primary{background:linear-gradient(90deg,#00bd45,#1aff72);color:#062414;width:100%}.secondary{background:#1c3261;color:#fff;border:1px solid #5278c5}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #263e70}.stat strong{display:block;color:#ffe14b;font-size:22px;margin-top:6px}.section-title{display:flex;align-items:center;gap:8px}.searchbox{font-size:16px;padding:15px;border:2px solid #00bd65}.hint{font-size:12px;color:#b9c9e9;margin-top:-5px}.manual-row{display:grid;grid-template-columns:1fr 130px auto;gap:7px;align-items:end}.manual-row input{margin-bottom:6px}.customer-search{border:2px solid #5278c5}.product-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:260px;overflow:auto;margin:8px 0}.product-card{background:#132b53;border:1px solid #4268b7;color:#fff;text-align:left;padding:10px;border-radius:10px}.product-card small{display:block;color:#b9c9e9;margin-top:4px}.customer-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.customer-actions button{font-size:12px;padding:8px}.qty-controls{display:flex;align-items:center;gap:8px}.qty-controls button{padding:5px 10px}.error{color:#ff9ba8}.ok{color:#8df5b0}.hidden{display:none!important}a{color:#ffe14b;font-weight:bold}@media(max-width:600px){body{padding:12px}.grid{grid-template-columns:1fr}.panel,.stat{padding:15px}.manual-row{grid-template-columns:1fr 1fr}.manual-row button{grid-column:1/-1}.product-results{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header class="brand"><div class="lock">🔒</div><h1>KOLACHO FIADOS</h1><p class="muted">Control privado de clientes, fiados y abonos</p><a href="./">← Volver a la tienda</a></header>
-<section class="panel" id="login">
-<h2>Ingreso del negocio</h2><p class="muted">Área privada. Ingresa con el correo y la contraseña autorizados.</p>
-<form id="loginForm"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" required placeholder="Tu correo"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña"><button class="primary" type="submit">Ingresar de forma segura</button></form><p id="loginMessage" aria-live="polite"></p>
-</section>
-<section class="panel hidden" id="dashboard">
-<div class="row"><div><h2 style="margin:0">Panel de fiados</h2><span class="muted">Administración privada</span></div><button class="secondary" id="logout">Cerrar sesión</button></div>
-<div class="grid" style="margin:18px 0"><div class="stat">Clientes registrados<strong id="customerCount">0</strong></div><div class="stat">Saldo pendiente total<strong id="totalDebt">$0</strong></div></div>
-<div class="grid">
-<form class="stat" id="movementForm"><h3 class="section-title">🧾 Registrar venta fiada o abono</h3><label for="movementCustomer">Cliente</label><select id="movementCustomer" required><option value="">Seleccionar cliente</option></select><label for="movementType">Movimiento</label><select id="movementType"><option value="fiado">Nuevo fiado</option><option value="abono">Abono recibido</option></select><div id="saleProducts"><label for="productSearch">🔎 Buscar producto por nombre</label><input id="productSearch" class="searchbox" placeholder="Ej.: arroz, aceite, gaseosa..."><p class="hint">Escribe unas letras y toca el producto para agregarlo al carrito.</p><details style="margin:10px 0"><summary style="cursor:pointer;color:#ffe14b;font-weight:bold">⚙️ Administrar precios de artículos</summary><p class="hint">Busca un artículo y cambia su precio. Para que el cambio quede guardado y se vea en los dos celulares, falta activar la tabla segura de precios.</p><input id="priceSearch" placeholder="Buscar artículo para cambiar su precio..."><div id="priceResults"></div></details><label for="productCategory">Categoría</label><select id="productCategory"><option value="">Todas las categorías</option></select><div id="productResults" class="product-results"></div><details style="margin:12px 0"><summary style="cursor:pointer;color:#ffe14b;font-weight:bold">＋ Agregar producto que no está en el catálogo</summary><div class="manual-row"><div><label for="manualName">Nombre del producto</label><input id="manualName" placeholder="Producto nuevo"></div><div><label for="manualPrice">Precio</label><input id="manualPrice" type="number" min="1" step="1" placeholder="0"></div><button type="button" class="secondary" id="addManual">Agregar</button></div></details><h4>🛒 Carrito del fiado</h4><div id="cartItems" class="muted">Aún no agregas productos.</div><div class="row"><strong>Total</strong><strong id="cartTotal">$0 COP</strong></div></div><label for="movementDescription">Detalle del movimiento</label><input id="movementDescription" required maxlength="500" placeholder="Productos o motivo del abono"><label for="movementAmount">Valor en pesos</label><input id="movementAmount" type="number" min="1" step="1" required placeholder="0"><label for="movementDate">Fecha</label><input id="movementDate" type="date" required><button class="primary" type="submit">Guardar movimiento</button></form>
-<form class="stat" id="customerForm"><h3>➕ Registrar cliente</h3><label for="customerName">Nombre del cliente</label><input id="customerName" required maxlength="100" placeholder="Nombre"><label for="customerPhone">Teléfono (opcional)</label><input id="customerPhone" maxlength="25" placeholder="Teléfono"><button class="primary" type="submit">Guardar cliente</button></form>
-</div>
-<div class="stat" style="margin-top:14px"><h3>📦 Productos y catálogo</h3><p class="hint">Crea artículos nuevos o modifica los del catálogo. Los cambios se guardan en tu cuenta.</p><form id="productAdminForm"><input id="adminProductRef" type="hidden"><label for="adminProductName">Nombre del artículo</label><input id="adminProductName" required maxlength="120" placeholder="Ej. Arroz  libra"><div class="grid"><div><label for="adminProductCategory">Categoría</label><input id="adminProductCategory" required maxlength="60" placeholder="Abarrotes"></div><div><label for="adminProductPrice">Precio en pesos</label><input id="adminProductPrice" type="number" min="0" step="1" required placeholder="0"></div></div><button class="primary" type="submit">Guardar artículo</button><button class="secondary hidden" type="button" id="cancelProductEdit" style="margin-top:8px">Cancelar edición</button></form><label for="adminProductSearch">Buscar para editar o desactivar</label><input id="adminProductSearch" placeholder="Nombre del artículo..."><div id="adminProductList"></div></div><div class="stat"><h3>📋 Clientes y saldos</h3><label for="customerSearch">Buscar cliente por nombre o teléfono</label><input id="customerSearch" class="customer-search" placeholder="Escribe para encontrar un cliente..."><div id="customerList" class="muted">Cargando...</div></div>
-<p id="dashboardMessage" aria-live="polite"></p>
-</section>
-</div>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KOLACHO POS</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+:root{--bg:#071329;--p:#10234a;--p2:#17345f;--y:#ffe14b;--g:#16d66b;--m:#b9c9e9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:white;font:15px Arial}.wrap{max-width:1200px;margin:auto;padding:14px}.head,.tabs,.line,.row{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{font-size:25px;font-weight:bold;color:var(--y)}.panel,.stat{background:linear-gradient(145deg,var(--p),#091329);border:1px solid #315b9e;border-radius:15px;padding:15px;margin:10px 0}.tabs{justify-content:flex-start;overflow:auto}.tab,button{border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer}.tab,.secondary{background:#1c3261;color:white}.tab.active,.primary{background:var(--g);color:#062414}.danger{background:#842a3b;color:white}.screen{display:none}.screen.active{display:block}.layout{display:grid;grid-template-columns:1.3fr .8fr;gap:12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat strong{display:block;color:var(--y);font-size:22px;margin-top:6px}input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #4268b7;background:#071329;color:white;font:inherit;margin:5px 0 10px}label{display:block;color:#dce7ff;font-weight:bold;font-size:13px;margin-top:7px}.search{font-size:17px;border:2px solid var(--g)}.products{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:58vh;overflow:auto}.product{background:var(--p2);border:1px solid #4268b7;color:white;text-align:left;min-height:70px}.product small,.muted{display:block;color:var(--m);margin-top:5px}.line{border-bottom:1px solid #263e70;padding:10px 0}.qty{display:flex;align-items:center;gap:6px}.qty button{padding:5px 9px}.total{font-size:22px;color:var(--y);font-weight:bold}.hidden{display:none!important}.good{color:#8df5b0}.bad{color:#ff9ba8}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}td,th{padding:9px;text-align:left;border-bottom:1px solid #263e70}th{color:var(--y)}.full{width:100%}.receipt{background:white;color:#111;padding:18px;max-width:380px;margin:auto;font:14px monospace}.receipt .line{border-color:#ddd}@media(max-width:760px){.layout{grid-template-columns:1fr}.products{grid-template-columns:repeat(2,1fr);max-height:40vh}.grid{grid-template-columns:1fr 1fr}.wrap{padding:9px}}@media print{body{background:white}.wrap{display:none!important}#printArea{display:block!important}.receipt{display:block!important}}
+</style></head><body><div class="wrap"><header class="head"><div><div class="brand">🟡 KOLACHO POS</div><span class="muted">Ventas · Clientes · Fiados · Inventario</span></div><div><a href="./" style="color:var(--y)">Tienda virtual</a> <button id="logout" class="secondary hidden">Salir</button></div></header>
+<section id="login" class="panel" style="max-width:440px;margin:7vh auto"><h2>Ingreso privado</h2><form id="loginForm"><label>Correo</label><input id="email" type="email" required><label>Contraseña</label><input id="password" type="password" required><button class="primary full">Ingresar</button></form><p id="loginMsg"></p></section>
+<main id="app" class="hidden"><nav class="tabs"><button class="tab active" data-tab="venta">🛒 Punto de venta</button><button class="tab" data-tab="clientes">👥 Clientes y fiados</button><button class="tab" data-tab="inventario">📦 Inventario</button><button class="tab" data-tab="historial">🧾 Historial</button><button class="tab" data-tab="reportes">📊 Reportes</button></nav>
+<section id="venta" class="screen active"><div class="layout"><div class="panel"><h2>Productos</h2><input id="productSearch" class="search" placeholder="Buscar por nombre o referencia"><select id="category"><option value="">Todas las categorías</option></select><div id="products" class="products"></div></div><div class="panel"><h3>🛒 Carrito</h3><div id="cart">Agrega productos para comenzar.</div><div class="line"><b>Total</b><b class="total" id="cartTotal">$0</b></div><label>Tipo de venta</label><select id="saleType"><option value="contado">Contado</option><option value="fiado">Fiado</option></select><div id="customerBox" class="hidden"><label>Cliente</label><select id="saleCustomer"></select><button type="button" class="secondary full" id="quickCustomer">＋ Crear cliente</button></div><div id="paymentBox"><label>Medio de pago</label><select id="payment"><option>Efectivo</option><option>Nequi</option><option>Daviplata</option><option>Transferencia</option><option>Otro</option></select></div><label>Observación</label><input id="saleNotes" placeholder="Opcional"><button id="finishSale" class="primary full">Guardar venta y comprobante</button><p id="saleMsg"></p></div></div></section>
+<section id="clientes" class="screen"><div class="layout"><div class="panel"><h2>Clientes y saldos</h2><input id="customerSearch" placeholder="Buscar nombre o teléfono"><div id="customers"></div></div><div class="panel"><h2>Nuevo cliente</h2><form id="customerForm"><label>Nombre</label><input id="newName" required><label>Teléfono</label><input id="newPhone"><button class="primary full">Guardar cliente</button></form><h3>Registrar abono</h3><form id="paymentForm"><label>Cliente</label><select id="payCustomer" required></select><label>Valor recibido</label><input id="payAmount" type="number" min="1" required><label>Fecha</label><input id="payDate" type="date" required><label>Detalle</label><input id="payNote" placeholder="Abono recibido"><button class="primary full">Guardar abono</button></form><p id="customerMsg"></p></div></div></section>
+<section id="inventario" class="screen"><div class="panel"><h2>Inventario y precios</h2><input id="inventorySearch" placeholder="Buscar artículo"><div class="tablewrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Existencias</th><th></th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div><div class="panel"><h3>Crear artículo</h3><form id="newProductForm" class="row"><div><label>Nombre</label><input id="npName" required></div><div><label>Categoría</label><input id="npCategory" value="Otros" required></div><div><label>Precio</label><input id="npPrice" type="number" min="0" required></div><button class="primary">Crear</button></form><p id="inventoryMsg"></p></div></section>
+<section id="historial" class="screen"><div class="panel"><h2>Historial de ventas</h2><input id="historySearch" placeholder="Buscar número o cliente"><div id="salesHistory"></div></div></section>
+<section id="reportes" class="screen"><div class="grid"><div class="stat">Ventas<strong id="reportCount">0</strong></div><div class="stat">Total vendido<strong id="reportSales">$0</strong></div><div class="stat">Cartera pendiente<strong id="reportDebt">$0</strong></div></div><div class="panel"><p id="reportSummary" class="muted">Resumen del negocio.</p></div></section></main></div><div id="printArea" class="hidden"></div>
 <script>
-"use strict";
-const SUPABASE_URL="https://eflveqrxhrwvpnflzvnf.supabase.co";
-const SUPABASE_KEY="sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P";
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);
-const fmt=v=>"$"+Number(v||0).toLocaleString("es-CO")+" COP";
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let customers=[],movements=[],catalog=[],cart=[];
-function msg(id,text,ok=false){$(id).className=ok?"ok":"error";$(id).textContent=text}
-async function loadCatalog(){
- try{
-  const response=await fetch("./fiados-catalogo.json",{cache:"no-store"});
-  if(!response.ok) throw new Error("catalog");
-  const rows=await response.json();
-  const base=rows.map(p=>({ref:String(p[0]),name:String(p[1]),category:String(p[2]||"Otros"),price:p[3]===null||p[3]===""?null:Number(p[3]),active:true,custom:false}));
-  const u=await client.auth.getUser();
-  if(u.data?.user){
-   const saved=await client.from("fiados_products").select("product_ref,name,category,price,active");
-   if(!saved.error){
-    const byRef=new Map(saved.data.map(p=>[p.product_ref,p]));
-    catalog=base.map(p=>byRef.has(p.ref)?({...p,...byRef.get(p.ref),custom:false}):p);
-    saved.data.filter(p=>p.product_ref.startsWith("custom-")).forEach(p=>catalog.push({...p,ref:p.product_ref,custom:true}));
-   }else catalog=base;
-  }else catalog=base;
-  const cats=[...new Set(catalog.filter(p=>p.active!==false).map(p=>p.category||"Otros"))].sort((a,b)=>a.localeCompare(b,"es"));
-  $("productCategory").innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
-  renderProducts();renderPriceResults();
- }catch(e){$("productResults").textContent="No se pudo cargar el catálogo exportado de Loyverse."}
-}
-
-function renderAdminProducts(){
- const q=$("adminProductSearch").value.trim().toLocaleLowerCase("es");
- const list=catalog.filter(p=>!q||p.name.toLocaleLowerCase("es").includes(q)).slice(0,80);
- $("adminProductList").innerHTML=list.map(p=>'<div class="row"><div style="flex:1"><strong>'+esc(p.name)+'</strong><small class="muted" style="display:block">'+esc(p.category)+' · '+(p.active===false?'Inactivo':money(p.price))+'</small></div><button type="button" class="secondary" data-edit-product="'+esc(p.ref)+'">Editar</button><button type="button" class="secondary" data-toggle-product="'+esc(p.ref)+'">'+(p.active===false?'Activar':'Desactivar')+'</button></div>').join("")||"No hay artículos.";
- $("adminProductList").querySelectorAll("[data-edit-product]").forEach(b=>b.addEventListener("click",()=>editProduct(b.dataset.editProduct)));
- $("adminProductList").querySelectorAll("[data-toggle-product]").forEach(b=>b.addEventListener("click",()=>toggleProduct(b.dataset.toggleProduct)));
-}
-function editProduct(ref){
- const p=catalog.find(x=>x.ref===ref);if(!p)return;
- $("adminProductRef").value=p.ref;$("adminProductName").value=p.name;$("adminProductCategory").value=p.category;$("adminProductPrice").value=p.price??"";
- $("cancelProductEdit").classList.remove("hidden");$("productAdminForm").scrollIntoView({behavior:"smooth",block:"center"});
-}
-function resetProductForm(){$("productAdminForm").reset();$("adminProductRef").value="";$("cancelProductEdit").classList.add("hidden")}
-async function persistProduct(p){
- const u=await client.auth.getUser();if(!u.data?.user){msg("dashboardMessage","Inicia sesión para administrar artículos.");return false}
- const r=await client.from("fiados_products").upsert({owner_id:u.data.user.id,product_ref:p.ref,name:p.name,category:p.category,price:p.price,active:p.active!==false});
- if(r.error){msg("dashboardMessage","No se guardó el artículo. Falta configurar la tabla segura de productos en Supabase.");return false}
- return true;
-}
-async function toggleProduct(ref){
- const p=catalog.find(x=>x.ref===ref);if(!p)return;
- p.active=p.active===false;
- if(!await persistProduct(p)){p.active=!p.active;return}
- renderProducts();renderPriceResults();renderAdminProducts();msg("dashboardMessage",p.active?"Artículo activado.":"Artículo desactivado; se conserva el historial.",true);
-}
-\nfunction renderPriceResults(){
- const q=$("priceSearch").value.trim().toLocaleLowerCase("es");
- const found=catalog.filter(p=>p.active!==false&&(!q||p.name.toLocaleLowerCase("es").includes(q))).slice(0,100);
- $("priceResults").innerHTML=found.map(p=>'<div class="row"><div style="flex:1"><strong>'+esc(p.name)+'</strong><small class="muted" style="display:block">'+esc(p.category)+'</small></div><div style="width:125px"><input aria-label="Nuevo precio" type="number" min="0" step="1" value="'+(p.price??"")+'" data-price="'+esc(p.ref)+'" placeholder="Precio"></div><button type="button" class="secondary" data-save-price="'+esc(p.ref)+'">Guardar</button></div>').join("")||"No hay coincidencias.";
- $("priceResults").querySelectorAll("[data-save-price]").forEach(b=>b.addEventListener("click",()=>saveProductPrice(b.dataset.savePrice)));
-}
-async function saveProductPrice(ref){
- const p=catalog.find(x=>x.ref===ref);const field=$("priceResults").querySelector('[data-price="'+CSS.escape(ref)+'"]');
- const price=Number(field.value);
- if(!field.value||!Number.isFinite(price)||price<0){msg("dashboardMessage","Escribe un precio válido.");return}
- const user=await client.auth.getUser();
- const r=await client.from("fiados_products").upsert({owner_id:user.data.user.id,product_ref:ref,name:p.name,category:p.category,price});
- if(r.error){msg("dashboardMessage","No se guardó el precio: falta configurar la tabla segura de precios en Supabase. No se modificó el catálogo original.");return}
- p.price=price;renderProducts();renderPriceResults();renderAdminProducts();msg("dashboardMessage","Precio actualizado y guardado.",true);
-}
-function money(n){return "$"+Number(n||0).toLocaleString("es-CO")+" COP"}
-function renderProducts(){
- const q=$("productSearch").value.trim().toLocaleLowerCase("es");
- const cat=$("productCategory").value;
- const found=catalog.filter(p=>p.active!==false&&(!cat||p.category===cat)&&(!q||p.name.toLocaleLowerCase("es").includes(q))).slice(0,80);
- $("productResults").innerHTML=found.map(p=>'<button type="button" class="product-card" data-ref="'+esc(p.ref)+'"><strong>'+esc(p.name)+'</strong><small>'+esc(p.category)+' · '+(p.price==null?"Precio variable":money(p.price))+'</small></button>').join("")||'<p class="muted">No hay coincidencias.</p>';
- $("productResults").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>addProduct(b.dataset.ref)));
-}
-function addProduct(ref){
- const p=catalog.find(x=>x.ref===ref);if(!p)return;
- let line=cart.find(x=>x.ref===ref);
- if(line)line.qty++;
- else cart.push({ref:p.ref,name:p.name,price:p.price,qty:1});
- renderCart();
-}
-function renderCart(){
- $("cartItems").innerHTML=cart.length?cart.map(x=>'<div class="row"><div style="flex:1"><strong>'+esc(x.name)+'</strong><div class="muted">'+(x.price==null?'Precio por definir':money(x.price))+'</div></div><div class="qty-controls"><button type="button" class="secondary" data-minus="'+esc(x.ref)+'">−</button><strong>'+x.qty+'</strong><button type="button" class="secondary" data-plus="'+esc(x.ref)+'">+</button></div></div>').join(""):"Aún no agregas productos.";
- $("cartTotal").textContent=money(cart.reduce((a,x)=>a+(Number(x.price)||0)*x.qty,0));
- $("cartItems").querySelectorAll("[data-minus]").forEach(b=>b.addEventListener("click",()=>changeQty(b.dataset.minus,-1)));
- $("cartItems").querySelectorAll("[data-plus]").forEach(b=>b.addEventListener("click",()=>changeQty(b.dataset.plus,1)));
- const desc=cart.map(x=>x.name+" x"+x.qty).join(", ");
- const total=cart.reduce((a,x)=>a+(Number(x.price)||0)*x.qty,0);
- if(cart.length){$("movementDescription").value=desc;$("movementAmount").value=total||""}
-}
-function changeQty(ref,delta){const x=cart.find(x=>x.ref===ref);if(!x)return;x.qty+=delta;if(x.qty<=0)cart=cart.filter(y=>y.ref!==ref);renderCart()}
-
-function renderCustomerList(balances){
- const q=$("customerSearch").value.trim().toLocaleLowerCase("es");
- const list=customers.filter(c=>(c.name+" "+(c.phone||"")).toLocaleLowerCase("es").includes(q));
- $("customerList").innerHTML=list.length?list.map(c=>{const b=balances.get(c.id)||0;const h=movements.filter(m=>m.customer_id===c.id);return '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>'+esc(c.name)+'</strong><strong style="color:'+(b>0?"#ffe14b":"#8df5b0")+'">'+fmt(b)+'</strong></div><div class="muted" style="font-size:12px">'+esc(c.phone||"Sin teléfono")+'</div><div class="customer-actions"><button type="button" class="primary" data-new-credit="'+esc(c.id)+'">＋ Agregar otro fiado</button><button type="button" class="secondary" data-edit-customer="'+esc(c.id)+'">✏️ Editar cliente</button></div>'+h.map(m=>'<div class="muted" style="font-size:12px;margin-top:5px">'+(m.kind==="fiado"?"Fiado":"Abono")+' · '+esc(m.description)+' · '+fmt(m.amount)+' · '+esc(m.movement_date)+'</div>').join("")+'</div>'}).join(""):"No se encontraron clientes.";
- $("customerList").querySelectorAll("[data-edit-customer]").forEach(b=>b.addEventListener("click",()=>editCustomer(b.dataset.editCustomer)));
- $("customerList").querySelectorAll("[data-new-credit]").forEach(b=>b.addEventListener("click",()=>startCredit(b.dataset.newCredit)));
-}
-function startCredit(id){
- $("movementCustomer").value=id;
- $("movementType").value="fiado";
- $("saleProducts").classList.remove("hidden");
- cart=[];renderCart();$("movementDescription").value="";$("movementAmount").value="";
- $("movementForm").scrollIntoView({behavior:"smooth",block:"start"});
- $("productSearch").focus();
- msg("dashboardMessage","Cliente seleccionado. Agrega los nuevos productos; este fiado se sumará a su saldo anterior.",true);
-}
-async function editCustomer(id){
- const c=customers.find(x=>x.id===id);if(!c)return;
- const name=prompt("Nombre del cliente:",c.name);if(name===null)return;
- if(!name.trim()){alert("El nombre no puede quedar vacío.");return}
- const phone=prompt("Teléfono del cliente:",c.phone||"");if(phone===null)return;
- const r=await client.from("fiados_customers").update({name:name.trim(),phone:phone.trim()||null}).eq("id",id);
- if(r.error){msg("dashboardMessage","No se pudo editar el cliente. Revisa los permisos de la base de datos.");return}
- msg("dashboardMessage","Cliente actualizado correctamente.",true);await loadDashboard();
-}
-async function loadDashboard(){
- const u=await client.auth.getUser();
- if(!u.data?.user){$("login").classList.remove("hidden");$("dashboard").classList.add("hidden");return}
- $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");
- const r=await Promise.all([client.from("fiados_customers").select("id,name,phone,created_at").order("name"),client.from("fiados_movements").select("id,customer_id,kind,description,amount,movement_date").order("movement_date",{ascending:false})]);
- if(r[0].error||r[1].error){msg("dashboardMessage","La base de datos privada aún no está configurada. No se guardó ningún dato.");$("customerList").textContent="Pendiente de configurar las tablas seguras en Supabase.";return}
- customers=r[0].data||[];movements=r[1].data||[];$("customerCount").textContent=customers.length;
- const balances=new Map(customers.map(c=>[c.id,0]));
- movements.forEach(m=>balances.set(m.customer_id,(balances.get(m.customer_id)||0)+(m.kind==="fiado"?1:-1)*Number(m.amount)));
- $("totalDebt").textContent=fmt([...balances.values()].reduce((a,b)=>a+Math.max(0,b),0));
- $("movementCustomer").innerHTML='<option value="">Seleccionar cliente</option>'+customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("");
- renderCustomerList(balances);
- msg("dashboardMessage","Información cargada desde la base de datos privada.",true)
-}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("loginForm").querySelector("button");b.disabled=true;b.textContent="Ingresando...";const r=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});b.disabled=false;b.textContent="Ingresar de forma segura";if(r.error){msg("loginMessage","No fue posible ingresar. Verifica el correo y la contraseña.");return}msg("loginMessage","Acceso autorizado.",true);await loadCatalog();await loadDashboard()});
-$("logout").addEventListener("click",async()=>{await client.auth.signOut();$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");$("password").value=""});
-$("customerForm").addEventListener("submit",async e=>{e.preventDefault();const u=await client.auth.getUser();const r=await client.from("fiados_customers").insert({owner_id:u.data.user.id,name:$("customerName").value.trim(),phone:$("customerPhone").value.trim()||null});if(r.error){msg("dashboardMessage","No se pudo guardar. Revisa la configuración de Supabase.");return}$("customerForm").reset();await loadDashboard()});
-$("productSearch").addEventListener("input",renderProducts);$("adminProductSearch").addEventListener("input",renderAdminProducts);$("cancelProductEdit").addEventListener("click",resetProductForm);$("productAdminForm").addEventListener("submit",async e=>{e.preventDefault();const ref=$("adminProductRef").value||("custom-"+crypto.randomUUID());const p={ref,name:$("adminProductName").value.trim(),category:$("adminProductCategory").value.trim(),price:Number($("adminProductPrice").value),active:true};if(!p.name||!p.category||!Number.isFinite(p.price)||p.price<0){msg("dashboardMessage","Completa nombre, categoría y precio válido.");return}if(!await persistProduct(p))return;const i=catalog.findIndex(x=>x.ref===ref);if(i>=0)catalog[i]={...catalog[i],...p,custom:ref.startsWith("custom-")};else catalog.push({...p,custom:true});resetProductForm();renderProducts();renderPriceResults();renderAdminProducts();msg("dashboardMessage","Artículo guardado en el catálogo.",true)});$("productCategory").addEventListener("change",renderProducts);$("priceSearch").addEventListener("input",renderPriceResults);
-$("customerSearch").addEventListener("input",()=>{const balances=new Map(customers.map(c=>[c.id,0]));movements.forEach(m=>balances.set(m.customer_id,(balances.get(m.customer_id)||0)+(m.kind==="fiado"?1:-1)*Number(m.amount)));renderCustomerList(balances)});
-$("addManual").addEventListener("click",()=>{const name=$("manualName").value.trim(),price=Number($("manualPrice").value);if(!name||!price||price<=0){msg("dashboardMessage","Escribe el nombre y un precio válido para el producto nuevo.");return}cart.push({ref:"manual-"+Date.now(),name,price,qty:1});renderCart();$("manualName").value="";$("manualPrice").value="";msg("dashboardMessage","Producto agregado al carrito. No se ha guardado en el catálogo permanente.",true)});
-$("movementType").addEventListener("change",()=>{$("saleProducts").classList.toggle("hidden",$("movementType").value==="abono");if($("movementType").value==="abono"){cart=[];renderCart();$("movementDescription").value="";$("movementAmount").value=""}});
-$("movementForm").addEventListener("submit",async e=>{e.preventDefault();const u=await client.auth.getUser();const kind=$("movementType").value;if(kind==="fiado"&&cart.length){const missing=cart.some(x=>x.price==null);if(missing){msg("dashboardMessage","Hay productos con precio variable. Escribe el valor total correcto antes de guardar.");return}}const description=$("movementDescription").value.trim();const amount=Number($("movementAmount").value);if(!description||!amount||amount<=0){msg("dashboardMessage","Completa el detalle y el valor del movimiento.");return}const r=await client.from("fiados_movements").insert({owner_id:u.data.user.id,customer_id:$("movementCustomer").value,kind,description,amount,movement_date:$("movementDate").value});if(r.error){msg("dashboardMessage","No se pudo guardar el movimiento. Verifica la configuración de la base de datos.");return}$("movementForm").reset();cart=[];renderCart();$("saleProducts").classList.remove("hidden");$("movementDate").value=new Date().toISOString().slice(0,10);await loadDashboard()});
-$("movementDate").value=new Date().toISOString().slice(0,10);
-loadCatalog();loadDashboard();
-</script>
-</body>
-</html>
+"use strict";const db=window.supabase.createClient("https://eflveqrxhrwvpnflzvnf.supabase.co","sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P"),$=id=>document.getElementById(id),money=n=>"$"+Number(n||0).toLocaleString("es-CO")+" COP",safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"'" :"&#39;"}[c]));
+let user=null,products=[],customers=[],movements=[],sales=[],cart=[];
+function msg(id,t,ok=false){$(id).className=ok?"good":"bad";$(id).textContent=t}
+function tab(n){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===n));document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===n));if(n==="inventario")renderInventory();if(n==="historial")renderHistory();if(n==="reportes")renderReports()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+async function baseCatalog(){try{let r=await fetch("./fiados-catalogo.json",{cache:"no-store"});return(await r.json()).map(p=>({ref:String(p[0]),name:p[1],category:p[2]||"Otros",price:Number(p[3]||0),stock:0,active:true}))}catch{return[]}}
+async function refresh(){let [c,m,p,s]=await Promise.all([db.from("fiados_customers").select("*").order("name"),db.from("fiados_movements").select("*").order("created_at",{ascending:false}),db.from("fiados_products").select("*"),db.from("fiados_sales").select("*,fiados_customers(name)").order("created_at",{ascending:false}).limit(300)]);if(c.error||m.error){msg("saleMsg","Falta configurar las tablas de KOLACHO POS en Supabase.");return}customers=c.data||[];movements=m.data||[];sales=s.error?[]:s.data||[];let base=await baseCatalog(),saved=p.error?[]:p.data||[],map=new Map(saved.map(x=>[x.product_ref,x]));products=base.map(x=>map.has(x.ref)?{...x,...map.get(x.ref)}:x);saved.filter(x=>x.product_ref.startsWith("custom-")).forEach(x=>products.push({...x,ref:x.product_ref}));renderProducts();renderCart();renderCustomerOptions();renderCustomers();renderInventory()}
+function renderProducts(){let q=$("productSearch").value.toLowerCase(),cat=$("category").value,found=products.filter(p=>p.active!==false&&(!cat||p.category===cat)&&(!q||(p.name+" "+p.ref).toLowerCase().includes(q))).slice(0,120),cats=[...new Set(products.map(p=>p.category||"Otros"))].sort(),old=cat;$("category").innerHTML='<option value="">Todas las categorías</option>'+cats.map(x=>'<option>'+safe(x)+'</option>').join("");$("category").value=cats.includes(old)?old:"";$("products").innerHTML=found.map(p=>'<button class="product" data-product="'+safe(p.ref)+'"><b>'+safe(p.name)+'</b><small>'+safe(p.category)+' · '+money(p.price)+'</small></button>').join("")||"Sin coincidencias";document.querySelectorAll("[data-product]").forEach(b=>b.onclick=()=>add(b.dataset.product))}
+function add(ref){let p=products.find(x=>x.ref===ref),l=cart.find(x=>x.ref===ref);if(l)l.qty++;else cart.push({ref,name:p.name,price:Number(p.price)||0,qty:1});renderCart()}
+function renderCart(){$("cart").innerHTML=cart.length?cart.map(x=>'<div class="line"><div><b>'+safe(x.name)+'</b><small class="muted">'+money(x.price)+' c/u</small></div><div class="qty"><button class="secondary" data-q="'+safe(x.ref)+'" data-d="-1">−</button>'+x.qty+'<button class="secondary" data-q="'+safe(x.ref)+'" data-d="1">+</button><button class="danger" data-rm="'+safe(x.ref)+'">×</button></div></div>').join(""):"Agrega productos para comenzar.";$("cartTotal").textContent=money(cart.reduce((a,x)=>a+x.qty*x.price,0));document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{let x=cart.find(y=>y.ref===b.dataset.q);x.qty+=Number(b.dataset.d);if(x.qty<1)cart=cart.filter(y=>y!==x);renderCart()});document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{cart=cart.filter(x=>x.ref!==b.dataset.rm);renderCart()})}
+function renderCustomerOptions(){let o='<option value="">Seleccionar cliente</option>'+customers.map(c=>'<option value="'+c.id+'">'+safe(c.name)+'</option>').join("");$("saleCustomer").innerHTML=o;$("payCustomer").innerHTML=o}
+function renderCustomers(){let q=$("customerSearch").value.toLowerCase();$("customers").innerHTML=customers.filter(c=>(c.name+" "+(c.phone||"")).toLowerCase().includes(q)).map(c=>{let d=movements.filter(x=>x.customer_id===c.id).reduce((a,x)=>a+(x.kind==="fiado"?1:-1)*Number(x.amount),0);return '<div class="line"><div><b>'+safe(c.name)+'</b><small class="muted">'+safe(c.phone||"Sin teléfono")+'</small></div><b>'+money(d)+'</b><button class="secondary" data-credit="'+c.id+'">Nuevo fiado</button></div>'}).join("")||"No hay clientes";document.querySelectorAll("[data-credit]").forEach(b=>b.onclick=()=>{$("saleType").value="fiado";saleMode();$("saleCustomer").value=b.dataset.credit;tab("venta")})}
+function saleMode(){let f=$("saleType").value==="fiado";$("customerBox").classList.toggle("hidden",!f);$("paymentBox").classList.toggle("hidden",f)}$("saleType").onchange=saleMode;
+async function createCustomer(name,phone){let r=await db.from("fiados_customers").insert({owner_id:user.id,name,phone:phone||null}).select().single();if(r.error)throw r.error;customers.push(r.data);renderCustomerOptions();renderCustomers();return r.data}
+$("quickCustomer").onclick=async()=>{let n=prompt("Nombre del cliente");if(!n?.trim())return;try{let c=await createCustomer(n.trim(),prompt("Teléfono (opcional)")||"");$("saleCustomer").value=c.id}catch{msg("saleMsg","No se pudo crear el cliente.")}};
+$("customerForm").onsubmit=async e=>{e.preventDefault();try{await createCustomer($("newName").value.trim(),$("newPhone").value.trim());e.target.reset();msg("customerMsg","Cliente guardado.",true)}catch{msg("customerMsg","No se pudo guardar el cliente.")}};
+$("paymentForm").onsubmit=async e=>{e.preventDefault();let r=await db.from("fiados_movements").insert({owner_id:user.id,customer_id:$("payCustomer").value,kind:"abono",description:$("payNote").value||"Abono recibido",amount:Number($("payAmount").value),movement_date:$("payDate").value});if(r.error){msg("customerMsg","No se pudo guardar el abono.");return}e.target.reset();$("payDate").value=new Date().toISOString().slice(0,10);msg("customerMsg","Abono registrado.",true);await refresh()};
+$("finishSale").onclick=async()=>{let total=cart.reduce((a,x)=>a+x.qty*x.price,0),type=$("saleType").value,cid=$("saleCustomer").value;if(!cart.length||total<=0){msg("saleMsg","Agrega productos con precio válido.");return}if(type==="fiado"&&!cid){msg("saleMsg","Selecciona el cliente.");return}let r=await db.from("fiados_sales").insert({owner_id:user.id,customer_id:type==="fiado"?cid:null,sale_type:type,payment_method:type==="contado"?$("payment").value:null,total,notes:$("saleNotes").value,created_by:user.id}).select("*,fiados_customers(name)").single();if(r.error){msg("saleMsg","No se guardó la venta. Falta configurar las tablas SQL.");return}let items=cart.map(x=>({owner_id:user.id,sale_id:r.data.id,product_ref:x.ref,product_name:x.name,quantity:x.qty,unit_price:x.price,line_total:x.qty*x.price})),ir=await db.from("fiados_sale_items").insert(items);if(ir.error){msg("saleMsg","Venta creada, pero falló el detalle. No la repitas; revisa la base de datos.");return}if(type==="fiado"){let mr=await db.from("fiados_movements").insert({owner_id:user.id,customer_id:cid,kind:"fiado",description:"Venta #"+r.data.receipt_number,amount:total,movement_date:new Date().toISOString().slice(0,10)});if(mr.error){msg("saleMsg","Venta creada, pero falta reflejarla en cartera.");return}}let rec={...r.data,items,clientName:customers.find(c=>c.id===cid)?.name||"Contado"};cart=[];renderCart();msg("saleMsg","Venta guardada.",true);receipt(rec);await refresh()};
+function receipt(s){let rows=s.items.map(i=>'<div class="line"><span>'+safe(i.product_name)+' x '+i.quantity+'</span><b>'+money(i.line_total)+'</b></div>').join("");$("printArea").innerHTML='<div class="receipt"><h2 style="text-align:center">VARIEDADES KOLACHO</h2><p>Comprobante #'+s.receipt_number+'<br>'+new Date(s.created_at).toLocaleString("es-CO")+'<br>Cliente: '+safe(s.clientName)+'<br>'+s.sale_type.toUpperCase()+'</p>'+rows+'<div class="line"><b>TOTAL</b><b>'+money(s.total)+'</b></div><p style="text-align:center">¡Gracias por su compra!</p></div>';window.print()}
+function renderInventory(){let q=$("inventorySearch").value.toLowerCase();$("inventoryRows").innerHTML=products.filter(p=>(p.name+" "+p.ref).toLowerCase().includes(q)).slice(0,150).map(p=>'<tr><td>'+safe(p.name)+'</td><td><input style="width:100px" type="number" min="0" data-price="'+safe(p.ref)+'" value="'+Number(p.price||0)+'"></td><td><input style="width:80px" type="number" min="0" data-stock="'+safe(p.ref)+'" value="'+Number(p.stock||0)+'"></td><td><button class="secondary" data-save="'+safe(p.ref)+'">Guardar</button></td></tr>').join("");document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>saveProduct(b.dataset.save))}
+async function saveProduct(ref){let p=products.find(x=>x.ref===ref),price=Number(document.querySelector('[data-price="'+CSS.escape(ref)+'"]').value),stock=Number(document.querySelector('[data-stock="'+CSS.escape(ref)+'"]').value),r=await db.from("fiados_products").upsert({owner_id:user.id,product_ref:ref,name:p.name,category:p.category,price,stock,active:p.active!==false});if(r.error){msg("inventoryMsg","No se guardó. Debes ejecutar la configuración SQL actualizada.");return}p.price=price;p.stock=stock;renderProducts();msg("inventoryMsg","Artículo actualizado.",true)}
+$("newProductForm").onsubmit=async e=>{e.preventDefault();let p={owner_id:user.id,product_ref:"custom-"+crypto.randomUUID(),name:$("npName").value,category:$("npCategory").value,price:Number($("npPrice").value),stock:0,active:true},r=await db.from("fiados_products").insert(p);if(r.error){msg("inventoryMsg","No se pudo crear. Revisa la tabla de productos.");return}e.target.reset();await refresh();msg("inventoryMsg","Producto creado.",true)};
+function renderHistory(){let q=$("historySearch").value.toLowerCase();$("salesHistory").innerHTML=sales.filter(s=>String(s.receipt_number).includes(q)||(s.fiados_customers?.name||"").toLowerCase().includes(q)).map(s=>'<div class="line"><div><b>Venta #'+s.receipt_number+'</b><small class="muted">'+new Date(s.created_at).toLocaleString("es-CO")+' · '+safe(s.fiados_customers?.name||"Contado")+' · '+s.sale_type+'</small></div><b>'+money(s.total)+'</b></div>').join("")||"Sin ventas registradas"}
+function renderReports(){let debt=movements.reduce((a,x)=>a+(x.kind==="fiado"?1:-1)*Number(x.amount),0),total=sales.reduce((a,x)=>a+Number(x.total),0);$("reportCount").textContent=sales.length;$("reportSales").textContent=money(total);$("reportDebt").textContent=money(debt);$("reportSummary").textContent="Resumen de las últimas "+sales.length+" ventas cargadas."}
+$("productSearch").oninput=renderProducts;$("category").onchange=renderProducts;$("customerSearch").oninput=renderCustomers;$("inventorySearch").oninput=renderInventory;$("historySearch").oninput=renderHistory;
+$("loginForm").onsubmit=async e=>{e.preventDefault();let r=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(r.error){msg("loginMsg","Correo o contraseña incorrectos.");return}await boot()};
+$("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
+async function boot(){let r=await db.auth.getUser();user=r.data.user;if(!user)return;$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("payDate").value=new Date().toISOString().slice(0,10);await refresh();saleMode()}
+db.auth.getSession().then(({data})=>{if(data.session)boot()});
+</script></body></html>
