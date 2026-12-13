@@ -122,13 +122,13 @@ function ensureNavigation() {
       #kolachoNavigation .kolacho-menu {
         display:grid;
         grid-template-columns:repeat(3,minmax(0,1fr));
-        gap:10px;
-        margin:18px 0;
+        gap:12px;
+        margin:22px 0;
       }
 
       #kolachoNavigation .kolacho-card {
         min-width:0;
-        padding:7px;
+        padding:9px;
         border:2px solid #3156a5;
         border-radius:16px;
         color:#fff;
@@ -180,10 +180,38 @@ function ensureNavigation() {
       }
 
       #kolachoNavigation .kolacho-card.recargas img {
-        height:140px;
+        height:158px;
         object-fit:contain;
         object-position:center top;
         background:#080d25;
+        border:2px solid #ffe23d;
+        animation:sakuraHero 1.8s ease-in-out infinite;
+        filter:drop-shadow(0 0 8px #ffcf26);
+      }
+
+      @keyframes sakuraHero {
+        0%,100% { transform:translateY(0) scale(1); filter:drop-shadow(0 0 5px #ffcf26); }
+        50% { transform:translateY(-5px) scale(1.035); filter:drop-shadow(0 0 13px #ff4d9a); }
+      }
+
+      #kolachoNavigation .kolacho-card.recargas .freefire-label {
+        display:block;
+        margin:1px auto 7px;
+        padding:5px 3px;
+        border-radius:8px;
+        background:linear-gradient(90deg,#ff8a00,#ffdf32,#ff3d68);
+        color:#17102c;
+        font-size:clamp(12px,3vw,16px);
+        font-weight:1000;
+        letter-spacing:1.5px;
+        text-shadow:0 1px #fff8;
+        box-shadow:0 0 12px #ffb52c99;
+        animation:freeFirePulse 1.5s ease-in-out infinite;
+      }
+
+      @keyframes freeFirePulse {
+        0%,100% { transform:scale(1); }
+        50% { transform:scale(1.045); }
       }
 
       #kolachoNavigation .kolacho-card span {
@@ -244,6 +272,7 @@ function ensureNavigation() {
       </button>
 
       <button class="kolacho-card recargas" data-section="recargas">
+        <span class="freefire-label">🔥 FREE FIRE 🔥</span>
         <img src="https://i.pinimg.com/736x/90/08/d9/9008d98d33b4d9481f4bdb76be1e0da7.jpg"
           alt="Skin masculina Sakura de Free Fire">
         <span>💎 RECARGAS FREE FIRE</span>
