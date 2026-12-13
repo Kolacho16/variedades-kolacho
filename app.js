@@ -80,64 +80,11 @@ function ensureNavigation() {
     );
   }
 
-  const catalogArt = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
-      <defs>
-        <linearGradient id="cb" x2="1" y2="1"><stop stop-color="#172cff"/><stop offset="1" stop-color="#a900ff"/></linearGradient>
-        <linearGradient id="bag" x2="1" y2="1"><stop stop-color="#ffed4a"/><stop offset="1" stop-color="#ff7a00"/></linearGradient>
-        <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      </defs>
-      <rect width="480" height="300" rx="28" fill="url(#cb)"/>
-      <path d="M0 235L95 180l58 30 90-90 80 70 90-80 67 45v145H0z" fill="#10134d" opacity=".65"/>
-      <g fill="#fff36b" filter="url(#glow)"><path d="M60 32l10 23 25 3-19 17 5 25-21-13-22 13 5-25-19-17 25-3z"/><path d="M398 28l8 18 20 2-15 14 4 20-17-10-17 10 4-20-15-14 20-2z"/></g>
-      <g transform="translate(150 30)">
-        <path d="M40 78q0-60 65-60t65 60v28H40z" fill="#16152f" stroke="#fff" stroke-width="7"/>
-        <path d="M35 65q65-38 139 0l-7 20H42z" fill="#ffdc2e" stroke="#14142c" stroke-width="6"/>
-        <circle cx="105" cy="116" r="62" fill="#ffd0a0" stroke="#17142e" stroke-width="7"/>
-        <path d="M54 102q10-45 51-45 41 0 52 45-25-16-51-16t-52 16" fill="#17142e"/>
-        <path d="M72 113q12-12 24 0M117 113q12-12 24 0" fill="none" stroke="#17142e" stroke-width="7" stroke-linecap="round"/>
-        <path d="M87 142q19 22 39 0" fill="none" stroke="#d52b58" stroke-width="7" stroke-linecap="round"/>
-        <path d="M43 181q62-37 124 0l19 91H24z" fill="#ff3d91" stroke="#fff" stroke-width="7"/>
-        <path d="M67 184l38 27 38-27" fill="none" stroke="#ffe74c" stroke-width="8"/>
-        <path d="M35 202L0 244l42 23 42-48M175 202l38 42-40 23-42-48" fill="#ffd0a0" stroke="#17142e" stroke-width="7" stroke-linejoin="round"/>
-        <path d="M-7 235h55l-6 57h-43z" fill="#00d8ff" stroke="#fff" stroke-width="5"/>
-        <path d="M168 235h55l-6 57h-43z" fill="url(#bag)" stroke="#fff" stroke-width="5"/>
-        <path d="M7 235q0-20 18-20t18 20M182 235q0-20 18-20t18 20" fill="none" stroke="#fff" stroke-width="5"/>
-      </g>
-      <g transform="translate(20 195) rotate(-12)"><path d="M0 0h75l-9 54H9z" fill="#ffdb29" stroke="#fff" stroke-width="5"/><text x="37" y="35" font-size="22" text-anchor="middle" font-weight="900" fill="#18143c">SALE!</text></g>
-      <text x="240" y="292" font-family="Arial,sans-serif" font-size="24" text-anchor="middle" font-weight="1000" fill="#fff36b" stroke="#19113e" stroke-width="2">¡TODO LO QUE BUSCAS!</text>
-    </svg>`);
-  const streamingArt = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
-      <defs><linearGradient id="sb" x2="1" y2="1"><stop stop-color="#5100a8"/><stop offset=".55" stop-color="#092c88"/><stop offset="1" stop-color="#07132f"/></linearGradient><filter id="sg"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-      <rect width="480" height="300" rx="28" fill="url(#sb)"/>
-      <g fill="#fff36b" filter="url(#sg)"><path d="M40 24l8 18 20 2-15 14 4 20-17-10-17 10 4-20L12 44l20-2z"/><path d="M430 30l7 15 17 2-13 12 3 17-14-9-15 9 3-17-13-12 17-2z"/></g>
-      <g transform="translate(15 72)">
-        <rect x="0" y="0" width="105" height="44" rx="10" fill="#e50914"/><text x="52" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">NETFLIX</text>
-        <rect x="122" y="0" width="105" height="44" rx="10" fill="#fff"/><text x="174" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#129bd7">prime</text>
-        <rect x="244" y="0" width="105" height="44" rx="10" fill="#071b58"/><text x="296" y="29" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">Disney+</text>
-        <rect x="55" y="54" width="112" height="42" rx="10" fill="#fff"/><text x="111" y="82" text-anchor="middle" font-size="18" font-weight="900" fill="#e50914">▶ YouTube</text>
-        <rect x="185" y="54" width="112" height="42" rx="10" fill="#17142e" stroke="#8d6aff" stroke-width="3"/><text x="241" y="82" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">MAX</text>
-      </g>
-      <g transform="translate(315 145)">
-        <path d="M15 34q0-58 63-58t63 58v23H15z" fill="#10152c" stroke="#00d9ff" stroke-width="8"/>
-        <circle cx="78" cy="69" r="57" fill="#ffd0a0" stroke="#fff" stroke-width="6"/>
-        <path d="M30 61q10-42 48-42t49 42q-25-15-49-15T30 61" fill="#251b33"/>
-        <rect x="34" y="60" width="37" height="23" rx="10" fill="#111" stroke="#00d9ff" stroke-width="4"/><rect x="84" y="60" width="37" height="23" rx="10" fill="#111" stroke="#00d9ff" stroke-width="4"/><path d="M71 70h13" stroke="#111" stroke-width="5"/>
-        <path d="M59 99q20 20 40 0" fill="none" stroke="#d52b58" stroke-width="7" stroke-linecap="round"/>
-        <path d="M16 128q62-35 124 0l18 72H0z" fill="#15152f" stroke="#fff" stroke-width="6"/>
-        <path d="M32 141h92l-9 62H41z" fill="#e9e9e9" stroke="#c9d3ff" stroke-width="4"/>
-        <path d="M39 141q4-36 39-36t39 36" fill="none" stroke="#fff" stroke-width="8"/>
-        <g fill="#fff1b0"><circle cx="54" cy="133" r="8"/><circle cx="72" cy="125" r="9"/><circle cx="91" cy="132" r="8"/><circle cx="108" cy="124" r="8"/></g>
-      </g>
-      <text x="170" y="272" font-family="Arial,sans-serif" font-size="26" text-anchor="middle" font-weight="1000" fill="#fff36b" stroke="#1a1240" stroke-width="2">¡MARATÓN ACTIVADO!</text>
-      <path d="M40 218l30-18 30 18-30 18z" fill="#ff4f9a" stroke="#fff" stroke-width="4"/><path d="M70 200v36" stroke="#fff" stroke-width="4"/>
-    </svg>`);
   nav.innerHTML = `
     <style>
       #kolachoNavigation .kolacho-menu {
         display:grid;
-        grid-template-columns:repeat(2,minmax(0,1fr));
+        grid-template-columns:repeat(3,minmax(0,1fr));
         gap:14px;
         margin:22px 0;
       }
@@ -185,18 +132,14 @@ function ensureNavigation() {
 
       #kolachoNavigation .kolacho-card img {
         width:100%;
-        height:190px;
-        object-fit:cover;
+        height:112px;
+        object-fit:contain;
         object-position:center top;
         background:#10163d;
         border-radius:11px;
         display:block;
         margin-bottom:8px;
         border:1px solid #ffffff40;
-      }
-
-      #kolachoNavigation .kolacho-card.recargas {
-        grid-column:1 / -1;
       }
 
       #kolachoNavigation .kolacho-card.recargas img {
@@ -274,24 +217,20 @@ function ensureNavigation() {
       }
 
       @media(max-width:600px) {
-        #kolachoNavigation .kolacho-card.catalogo img,
-        #kolachoNavigation .kolacho-card.streaming img {
-          height:160px;
-        }
-        #kolachoNavigation .kolacho-card.recargas img {
-          height:145px;
+        #kolachoNavigation .kolacho-card img {
+          height:72px;
         }
       }
     </style>
 
     <div class="kolacho-menu">
       <button class="kolacho-card catalogo" data-section="catalogo">
-        <img class="comic-art" src="${catalogArt}" alt="Ilustración cómica de catálogo de Variedades Kolacho">
+        <img class="comic-art" src="assets/catalogo.jpg" alt="Ilustración cómica de catálogo de Variedades Kolacho">
         <span>🛍️ CATÁLOGO</span>
       </button>
 
       <button class="kolacho-card streaming" data-section="streaming">
-        <img class="comic-art" src="${streamingArt}" alt="Logos de Netflix, Prime Video, Disney Plus, YouTube y Max">
+        <img class="comic-art" src="assets/streaming.jpg" alt="Logos de Netflix, Prime Video, Disney Plus, YouTube y Max">
         <span>📺 SERVICIOS DE STREAMING</span>
       </button>
 
