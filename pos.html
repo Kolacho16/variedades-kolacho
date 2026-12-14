@@ -201,6 +201,19 @@ html.embedded-pos .customer-embedded-shortcut{display:block;position:fixed;top:1
 html.embedded-pos .top{display:flex!important;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:#168b45}
 html.embedded-pos .back-fiados{font-size:12px;padding:7px 9px}
 html.embedded-pos .customer-embedded-shortcut{display:none!important}
+
+/* Corrección de alineación y controles del POS */
+.product-panel #products .product strong{
+  text-align:right!important;
+  padding-right:10px!important;
+}
+@media(max-width:650px){
+  .category-panel #categoryNav{display:block!important;overflow:visible!important}
+  .category-panel .category-toolbar{display:flex!important;flex-direction:row!important}
+  .category-panel #categoryOptions.hidden{display:none!important}
+  .category-panel #categoryOptions:not(.hidden){display:flex!important;flex-direction:column!important}
+  .product-panel .catalog-actions{display:grid!important;grid-template-columns:1fr 1fr!important}
+}
 </style></head><body><div class="wrap">
 <header class="top"><div class="right"><button type="button" id="openCustomerTop" class="customer-shortcut" aria-label="Clientes" title="Añadir cliente">＋👤</button></div></header>
 <p id="startupMsg" class="msg" role="status" style="margin:10px 0;color:#b42332">Conectando con KOLACHO POS…</p>
@@ -315,16 +328,3 @@ if(!db){$("startupMsg").textContent="No cargó el servicio de acceso. Recarga la
 
 })();
 </script></body></html>
-
-/* Corrección de alineación y controles del POS */
-.product-panel #products .product strong{
-  text-align:right!important;
-  padding-right:10px!important;
-}
-@media(max-width:650px){
-  .category-panel #categoryNav{display:block!important;overflow:visible!important}
-  .category-panel .category-toolbar{display:flex!important;flex-direction:row!important}
-  .category-panel #categoryOptions.hidden{display:none!important}
-  .category-panel #categoryOptions:not(.hidden){display:flex!important;flex-direction:column!important}
-  .product-panel .catalog-actions{display:grid!important;grid-template-columns:1fr 1fr!important}
-}
