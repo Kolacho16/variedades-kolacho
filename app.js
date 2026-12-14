@@ -1063,10 +1063,27 @@ function renderInterrapidisimo() {
       <h2 style="margin:8px 0;color:#111827;">Agencia Interrapidísimo</h2>
       <p style="font-size:18px;font-weight:800;margin:10px 0;">Puente Cucuana</p>
       <p style="font-size:16px;margin:8px 0;">Código de agencia: <strong>14388</strong></p>
+      <div style="margin:18px auto;padding:16px;max-width:520px;border:2px dashed #dc2626;border-radius:14px;background:#fff7f7;text-align:left;">
+        <p style="margin:0 0 8px;text-align:center;font-weight:900;color:#991b1b;">📦 DIRECCIÓN PARA RECIBIR PAQUETES</p>
+        <p id="interrapidisimoAddress" style="margin:0;font-size:18px;line-height:1.5;font-weight:800;text-align:center;color:#111827;">Kilómetro 20, Puente Cucuana. Reclama en oficina. Código de agencia 14388.</p>
+        <button id="copyInterrapidisimoAddress" type="button" style="display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:10px;background:#b91c1c;color:#fff;font-size:15px;font-weight:900;">📋 Copiar dirección</button>
+        <p id="interrapidisimoCopyStatus" aria-live="polite" style="margin:8px 0 0;text-align:center;font-size:13px;color:#166534;"></p>
+      </div>
       <p style="margin:14px 0;color:#374151;">Servicio de mensajería y envío de paquetes.</p>
       <a href="https://interrapidisimo.com/" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:8px;padding:12px 20px;border-radius:12px;background:#111827;color:#fff;text-decoration:none;font-weight:800;">🌐 Visitar página oficial</a>
     </div>
   `;
+
+  byId("copyInterrapidisimoAddress")?.addEventListener("click", async () => {
+    const address = "Kilómetro 20, Puente Cucuana. Reclama en oficina. Código de agencia 14388.";
+    const status = byId("interrapidisimoCopyStatus");
+    try {
+      await navigator.clipboard.writeText(address);
+      if (status) status.textContent = "¡Dirección copiada! Pégala en los datos de envío.";
+    } catch (_) {
+      if (status) status.textContent = "Selecciona y copia la dirección que aparece arriba.";
+    }
+  });
 }
 
 function initializeStore() {
