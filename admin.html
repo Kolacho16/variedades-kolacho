@@ -79,9 +79,8 @@ async function checkSession() {
   const user = data.session?.user;
 
   if (user && user.id === ADMIN_ID) {
-    $("loginBox").hidden = true;
-    $("adminBox").hidden = false;
-    await loadProducts();
+    window.location.replace("./fiados.html");
+    return;
   } else {
     $("loginBox").hidden = false;
     $("adminBox").hidden = true;
