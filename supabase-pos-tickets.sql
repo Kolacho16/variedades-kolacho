@@ -162,7 +162,7 @@ begin
  if coalesce(cardinality(p_indexes),0)=0 then raise exception 'Selecciona artículos para dividir.'; end if;
  select count(*) into v_count from jsonb_array_elements(v_source.items);
  if v_count<2 then raise exception 'El ticket debe tener al menos dos líneas.'; end if;
- if (select count(distinct x) from unnest(p_indexes) x)<>cardinality(p_indexes) or exists(select 1 from unnest(p_indexes) x where x<0 or x>=v_count) then raise exception 'La selección de artículos no es válida.'; end if;
+ if (select count(distinct idx) from unnest(p_indexes) as u(idx))<>cardinality(p_indexes) or exists(select 1 from unnest(p_indexes) as u(idx) where idx<0 or idx>=v_count) then raise exception 'La selección de artículos no es válida.'; end if;
  select jsonb_agg(value order by ordinality) filter(where (ordinality-1)=any(p_indexes)),jsonb_agg(value order by ordinality) filter(where not ((ordinality-1)=any(p_indexes))) into v_moved,v_remaining from jsonb_array_elements(v_source.items) with ordinality e(value,ordinality);
  if v_moved is null or v_remaining is null then raise exception 'Debes dejar al menos un artículo en el ticket original.'; end if;
  insert into public.fiados_open_tickets(owner_id,customer_id,ticket_name,items,notes,status) values(v_owner,v_source.customer_id,left(coalesce(v_source.ticket_name,'Ticket')||' · dividido',120),v_moved,v_source.notes,'open') returning id into v_new_id;
@@ -198,7 +198,7 @@ begin
  if v_source.customer_id is distinct from v_target.customer_id then raise exception 'Los dos tickets deben pertenecer al mismo cliente.'; end if;
  if coalesce(cardinality(p_indexes),0)=0 then raise exception 'Selecciona artículos para trasladar.'; end if;
  select count(*) into v_count from jsonb_array_elements(v_source.items);
- if (select count(distinct x) from unnest(p_indexes) x)<>cardinality(p_indexes) or exists(select 1 from unnest(p_indexes) x where x<0 or x>=v_count) then raise exception 'La selección de artículos no es válida.'; end if;
+ if (select count(distinct idx) from unnest(p_indexes) as u(idx))<>cardinality(p_indexes) or exists(select 1 from unnest(p_indexes) as u(idx) where idx<0 or idx>=v_count) then raise exception 'La selección de artículos no es válida.'; end if;
  select jsonb_agg(value order by ordinality) filter(where (ordinality-1)=any(p_indexes)),jsonb_agg(value order by ordinality) filter(where not ((ordinality-1)=any(p_indexes))) into v_moved,v_remaining from jsonb_array_elements(v_source.items) with ordinality e(value,ordinality);
  if v_moved is null then raise exception 'No se encontraron los artículos seleccionados.'; end if;
  update public.fiados_open_tickets set items=coalesce(v_remaining,'[]'::jsonb),updated_at=now() where id=v_source.id and owner_id=v_owner;
