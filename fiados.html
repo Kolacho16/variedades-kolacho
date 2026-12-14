@@ -76,28 +76,59 @@ if(movement.error){btn.disabled=false;msg("detailDebtMsg","La venta y sus artíc
 for(const x of items){const p=products.find(z=>z.ref===x.ref);if(p&&Number(p.stock)>0){const next=Number(p.stock)-x.qty;const sr=await db.from("fiados_products").upsert({owner_id:user.id,product_ref:p.ref,name:p.name,category:p.category,price:p.price,stock:next,active:p.active!==false});if(sr.error){btn.disabled=false;msg("detailDebtMsg","La deuda quedó guardada, pero no se pudo actualizar el inventario de "+p.name+". "+sr.error.message);return}p.stock=next}}
 debtCart=[];renderDebtCart();btn.disabled=false;$("detailDebtMsg").textContent="";$("detailDebtDate").value=localDate();activeCustomerId=null;document.body.classList.remove("customer-detail-mode");$("customerDetailView").classList.add("hidden");$("customerDetailView").style.display="none";$("customerListView").classList.remove("hidden");$("customerListView").style.display="block";tab("clientes");await refresh();$("customerListView").classList.remove("hidden");$("customerListView").style.display="block";$("customerDetailView").classList.add("hidden");$("customerDetailView").style.display="none";msg("customerMsg","✓ Deuda guardada como una venta independiente, con sus artículos y saldo. Regresaste al menú de clientes.",true);window.scrollTo({top:0,behavior:"smooth"})
 }
-function renderCustomerTickets(id){
-let rows=movements.filter(x=>x.customer_id===id&&x.kind==="fiado").sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-$("ticketListTitle").textContent=customers.find(x=>x.id===id)?.name||"Compras fiadas";
-$("customerTickets").innerHTML=rows.map((m,index)=>{
-let match=String(m.description||"").match(/^Venta #(.+)$/i);
-let sale=match?sales.find(s=>s.customer_id===id&&String(s.receipt_number)===String(match[1])):null;
-let items=sale?.fiados_sale_items||[];
-let label=items.length?items.map(i=>i.product_name).filter(Boolean).join(", "):(match?"Compra registrada #"+match[1]:"Deuda anterior");
-let time=localDateTime(m.created_at);
-let subtitle=items.length?(items.length+" "+(items.length===1?"producto":"productos")):(sale?"Compra":"Registro anterior");
-return '<button type="button" class="ticket-row full" data-open-ticket="'+index+'"><span class="ticket-check">□</span><span class="ticket-main"><b>'+safe(label)+' · '+safe(time)+'</b><small class="ticket-sub">'+safe(m.movement_date||"")+" · "+safe(subtitle)+'</small></span><span class="ticket-amount">'+money(m.amount)+'</span></button>';
-}).join("")||'<p class="muted" style="padding:18px 0">Este cliente todavía no tiene compras fiadas.</p>';
-$("customerTickets").querySelectorAll("[data-open-ticket]").forEach(b=>b.onclick=()=>{
-const m=rows[Number(b.dataset.openTicket)];
+function getOpenCustomerTickets(id){
+const events=movements.filter(x=>x.customer_id===id&&(x.kind==="fiado"||x.kind==="abono")).slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+const tickets=[];let credit=0;
+function applyToTicket(ticket,amount){
+let left=Math.min(amount,ticket.remaining);
+let toApply=left;
+ticket.itemBalances.forEach(item=>{
+if(toApply<=0)return;
+const used=Math.min(item.remaining,toApply);
+item.remaining-=used;toApply-=used;
+});
+ticket.remaining=Math.max(0,ticket.remaining-left);
+return left;
+}
+events.forEach(m=>{
+if(m.kind==="abono"){
+let left=Number(m.amount)||0;
+for(const ticket of tickets){
+if(left<=0)break;
+if(ticket.remaining>0)left-=applyToTicket(ticket,left);
+}
+credit+=Math.max(0,left);
+return;
+}
 const match=String(m.description||"").match(/^Venta #(.+)$/i);
 const sale=match?sales.find(s=>s.customer_id===id&&String(s.receipt_number)===String(match[1])):null;
-const items=sale?.fiados_sale_items||[];
+const items=(sale?.fiados_sale_items||[]).map(i=>({product_name:i.product_name,quantity:Number(i.quantity||0),unit_price:Number(i.unit_price||0),original:Number(i.line_total||0),remaining:Number(i.line_total||0)}));
+const ticket={movement:m,sale,items,itemBalances:items,remaining:Number(m.amount)||0};
+tickets.push(ticket);
+if(credit>0){const used=applyToTicket(ticket,credit);credit-=used}
+});
+return tickets.filter(t=>t.remaining>0.009).sort((a,b)=>new Date(b.movement.created_at)-new Date(a.movement.created_at));
+}
+function renderCustomerTickets(id){
+const rows=getOpenCustomerTickets(id);
+$("ticketListTitle").textContent=customers.find(x=>x.id===id)?.name||"Compras pendientes";
+$("customerTickets").innerHTML=rows.map((t,index)=>{
+const m=t.movement,items=t.itemBalances.filter(i=>i.remaining>0.009);
+const label=items.length?items.map(i=>i.product_name).filter(Boolean).join(", "):(t.sale?"Compra #"+t.sale.receipt_number:"Deuda pendiente");
+const time=localDateTime(m.created_at);
+const subtitle=items.length?(items.length+" "+(items.length===1?"artículo pendiente":"artículos pendientes")):"Registro pendiente";
+return '<button type="button" class="ticket-row full" data-open-ticket="'+index+'"><span class="ticket-check">□</span><span class="ticket-main"><b>'+safe(label)+' · '+safe(time)+'</b><small class="ticket-sub">'+safe(m.movement_date||"")+" · "+safe(subtitle)+'</small></span><span class="ticket-amount">'+money(t.remaining)+'</span></button>';
+}).join("")||'<p class="muted" style="padding:18px 0">No hay tickets pendientes. Este cliente está al día.</p>';
+$("customerTickets").querySelectorAll("[data-open-ticket]").forEach(b=>b.onclick=()=>{
+const t=rows[Number(b.dataset.openTicket)],m=t.movement;
+const items=t.itemBalances.filter(i=>i.remaining>0.009);
 const productNames=items.map(i=>i.product_name).filter(Boolean).join(", ");
 $("ticketCustomerName").textContent=customers.find(x=>x.id===id)?.name||"Cliente";
-$("ticketDetailMeta").textContent=(productNames?"Compra: "+productNames:(sale?"Compra #"+sale.receipt_number:"Deuda anterior"))+" · "+(m.movement_date||"")+" · "+localDateTime(m.created_at);
-$("ticketDetailItems").innerHTML=items.length?items.map(i=>'<div class="ticket-item"><span class="ticket-item-name">'+safe(i.product_name)+' <span style="color:#bdbdbd">x '+Number(i.quantity||0)+'</span></span><span class="ticket-item-amount">'+money(i.line_total)+'</span></div>').join(""):'<p class="muted">Este registro es anterior al sistema de compras detalladas o no tiene productos asociados.</p>';
-$("ticketDetailTotal").textContent=money(m.amount);
+$("ticketDetailMeta").textContent=(t.sale?"Ticket #"+t.sale.receipt_number:"Deuda anterior")+" · "+(m.movement_date||"")+" · "+localDateTime(m.created_at);
+$("ticketDetailItems").innerHTML=items.length?items.map(i=>'<div class="ticket-item"><span class="ticket-item-name">'+safe(i.product_name)+' <span style="color:#8a978e">x '+Number(i.quantity||0)+'</span><small class="ticket-sub" style="display:block">Saldo pendiente del artículo</small></span><span class="ticket-item-amount">'+money(i.remaining)+'</span></div>').join(""):(t.sale?'<p class="muted">No quedan artículos pendientes en este ticket.</p>':'<p class="muted">Esta deuda anterior no tiene productos detallados.</p>');
+$("ticketDetailTotal").textContent=money(t.remaining);
+const totalLabel=$("ticketDetailTotal").parentElement.querySelector("b:first-child");
+if(totalLabel)totalLabel.textContent="Saldo pendiente";
 const customerPanel=$("customerDetailView").firstElementChild;
 customerPanel.classList.add("hidden");
 $("customerDetailView").appendChild($("ticketDetailView"));
@@ -149,7 +180,7 @@ function updateFinishLabel(){let t=$("saleType").value;if(t==="fiado")$("finishS
 async function createCustomer(name,phone){let r=await db.from("fiados_customers").insert({owner_id:user.id,name,phone:phone||null}).select().single();if(r.error)throw r.error;customers.push(r.data);renderCustomerOptions();renderCustomers();return r.data}
 $("quickCustomer").onclick=async()=>{let n=prompt("Nombre del cliente");if(!n?.trim())return;try{let c=await createCustomer(n.trim(),prompt("Teléfono (opcional)")||"");$("saleCustomer").value=c.id}catch{msg("saleMsg","No se pudo crear el cliente.")}};
 $("customerForm").onsubmit=async e=>{e.preventDefault();try{let c=await createCustomer($("newName").value.trim(),$("newPhone").value.trim());e.target.reset();msg("customerMsg","Cliente guardado.",true);openCustomer(c.id)}catch{msg("customerMsg","No se pudo guardar el cliente.")}};
-$("customerDetailPayment").onsubmit=async e=>{e.preventDefault();if(!activeCustomerId)return;const entry={description:$("detailPayNote").value||"Abono recibido",amount:Number($("detailPayAmount").value),movement_date:$("detailPayDate").value};let r=await db.from("fiados_movements").insert({owner_id:user.id,customer_id:activeCustomerId,kind:"abono",description:entry.description,amount:entry.amount,movement_date:entry.movement_date});if(r.error){msg("detailPayMsg","No se pudo guardar el abono.");return}currentCustomerSession.push(entry);e.target.reset();await refresh();renderCurrentMovementHistory();msg("detailPayMsg","Abono guardado correctamente.",true)};
+$("customerDetailPayment").onsubmit=async e=>{e.preventDefault();if(!activeCustomerId)return;const entry={description:$("detailPayNote").value||"Abono recibido",amount:Number($("detailPayAmount").value),movement_date:$("detailPayDate").value};let r=await db.from("fiados_movements").insert({owner_id:user.id,customer_id:activeCustomerId,kind:"abono",description:entry.description,amount:entry.amount,movement_date:entry.movement_date});if(r.error){msg("detailPayMsg","No se pudo guardar el abono.");return}currentCustomerSession.push(entry);e.target.reset();await refresh();renderCustomerTickets(activeCustomerId);renderCurrentMovementHistory();let currentRows=movements.filter(x=>x.customer_id===activeCustomerId);let currentBalance=currentRows.reduce((a,x)=>a+(x.kind==="fiado"?1:-1)*Number(x.amount),0);$("detailCustomerBalance").className="total "+(currentBalance>0?"balance-debt":currentBalance<0?"balance-credit":"balance-zero");$("detailCustomerBalance").textContent=currentBalance>0?"Debe: "+money(currentBalance):currentBalance<0?"A favor: "+money(Math.abs(currentBalance)):"Al día: $0";msg("detailPayMsg","Abono guardado correctamente. Los tickets se actualizaron con los artículos que siguen pendientes.",true)};
 $("payFullBalance").onclick=async()=>{if(!activeCustomerId)return;let balance=movements.filter(x=>x.customer_id===activeCustomerId).reduce((a,x)=>a+(x.kind==="fiado"?1:-1)*Number(x.amount),0);if(balance<=0){msg("detailPayMsg","Este cliente no tiene saldo pendiente.",true);return}if(!confirm("¿Registrar el pago total de "+money(balance)+" y dejar la cuenta al día?"))return;const paidId=activeCustomerId;$("payFullBalance").disabled=true;const r=await db.from("fiados_movements").insert({owner_id:user.id,customer_id:paidId,kind:"abono",description:"Cancelación total de deuda",amount:balance,movement_date:localDate()});if(r.error){$("payFullBalance").disabled=false;msg("detailPayMsg","No se pudo registrar la cancelación. "+r.error.message);return}paidCustomerForNewSale=paidId;activeCustomerId=null;debtCart=[];$("backCustomers").click();tab("clientes");await refresh();$("customerDetailView").classList.add("hidden");$("customerDetailView").style.display="none";$("customerListView").classList.remove("hidden");$("customerListView").style.display="block";$("clientes").classList.add("active");$("clientes").style.display="block";$("payFullBalance").disabled=false;msg("customerMsg","✓ Pago total registrado. La cuenta quedó al día.",true);window.scrollTo({top:0,behavior:"smooth"})}; $("finishSale").onclick=async()=>{let total=cart.reduce((a,x)=>a+x.qty*x.price,0),type=$("saleType").value,cid=$("saleCustomer").value;if(!cart.length||total<=0){msg("saleMsg","Agrega productos con precio válido.");return}for(const x of cart){const p=products.find(z=>z.ref===x.ref);if(p&&Number(p.stock)>0&&x.qty>Number(p.stock)){msg("saleMsg","Existencias insuficientes para: "+p.name);return}}if(type==="fiado"&&!cid){msg("saleMsg","Selecciona el cliente.");return}let r=await db.from("fiados_sales").insert({owner_id:user.id,customer_id:type==="fiado"?cid:null,sale_type:type,payment_method:type==="contado"?$("payment").value:null,total,notes:$("saleNotes").value,created_by:user.id}).select("*,fiados_customers(name)").single();if(r.error){msg("saleMsg","No se guardó la venta. Falta configurar las tablas SQL.");return}let items=cart.map(x=>({owner_id:user.id,sale_id:r.data.id,product_ref:x.ref,product_name:x.name,quantity:x.qty,unit_price:x.price,line_total:x.qty*x.price})),ir=await db.from("fiados_sale_items").insert(items);if(ir.error){msg("saleMsg","Venta creada, pero falló el detalle. No la repitas; revisa la base de datos.");return}for(const x of cart){const p=products.find(z=>z.ref===x.ref);if(p&&Number(p.stock)>0){const next=Number(p.stock)-x.qty;const sr=await db.from("fiados_products").upsert({owner_id:user.id,product_ref:p.ref,name:p.name,category:p.category,price:p.price,stock:next,active:p.active!==false});if(sr.error){msg("saleMsg","La venta quedó guardada, pero no se pudo actualizar el inventario. Verifica existencias.");return}p.stock=next}}if(type==="fiado"){let mr=await db.from("fiados_movements").insert({owner_id:user.id,customer_id:cid,kind:"fiado",description:"Venta #"+r.data.receipt_number,amount:total,movement_date:new Date().toISOString().slice(0,10)});if(mr.error){msg("saleMsg","Venta creada, pero falta reflejarla en cartera.");return}}let rec={...r.data,items,clientName:customers.find(c=>c.id===cid)?.name||"Contado"};cart=[];renderCart();msg("saleMsg","Venta guardada correctamente. Ya puedes iniciar la siguiente.",true);$("finishSale").classList.add("hidden");$("newSale").classList.remove("hidden");receipt(rec);await refresh()};
 function receipt(s){let rows=s.items.map(i=>'<div class="line"><span>'+safe(i.product_name)+' x '+i.quantity+'</span><b>'+money(i.line_total)+'</b></div>').join("");$("printArea").innerHTML='<div class="receipt"><h2 style="text-align:center">VARIEDADES KOLACHO</h2><p>Comprobante #'+s.receipt_number+'<br>'+localDateTime(s.created_at)+'<br>Cliente: '+safe(s.clientName)+'<br>'+s.sale_type.toUpperCase()+'</p>'+rows+'<div class="line"><b>TOTAL</b><b>'+money(s.total)+'</b></div><p style="text-align:center">¡Gracias por su compra!</p></div>';window.print()}
 function renderInventory(){let q=$("inventorySearch").value.toLowerCase();$("inventoryRows").innerHTML=products.filter(p=>(p.name+" "+p.ref).toLowerCase().includes(q)).slice(0,150).map(p=>'<tr><td><input style="min-width:150px" type="text" data-name="'+safe(p.ref)+'" value="'+safe(p.name)+'"></td><td><input style="min-width:120px" type="text" data-category="'+safe(p.ref)+'" value="'+safe(p.category||"Otros")+'"></td><td><input style="width:110px" type="number" min="0" step="1" data-price="'+safe(p.ref)+'" value="'+Number(p.price||0)+'"></td><td><input style="width:90px" type="number" min="0" step="1" data-stock="'+safe(p.ref)+'" value="'+Number(p.stock||0)+'"></td><td><button class="secondary" data-save="'+safe(p.ref)+'">Guardar cambios</button></td></tr>').join("");document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>saveProduct(b.dataset.save))}
