@@ -149,3 +149,65 @@ $$;
 
 revoke all on function public.kolacho_checkout_ticket(uuid,text,text,numeric) from public, anon;
 grant execute on function public.kolacho_checkout_ticket(uuid,text,text,numeric) to authenticated;
+
+
+-- Operaciones atomicas de tickets: dividir, unir y trasladar lineas.
+create or replace function public.kolacho_split_ticket(p_source_ticket_id uuid,p_indexes integer[])
+returns uuid language plpgsql set search_path=public as $$
+declare v_owner uuid:=auth.uid(); v_source public.fiados_open_tickets%rowtype; v_new_id uuid; v_remaining jsonb; v_moved jsonb; v_count integer;
+begin
+ if v_owner is null then raise exception 'Debes iniciar sesión.'; end if;
+ select * into v_source from public.fiados_open_tickets where id=p_source_ticket_id and owner_id=v_owner and status='open' for update;
+ if not found then raise exception 'El ticket original ya no está abierto.'; end if;
+ if coalesce(cardinality(p_indexes),0)=0 then raise exception 'Selecciona artículos para dividir.'; end if;
+ select count(*) into v_count from jsonb_array_elements(v_source.items);
+ if v_count<2 then raise exception 'El ticket debe tener al menos dos líneas.'; end if;
+ if (select count(distinct x) from unnest(p_indexes) x)<>cardinality(p_indexes) or exists(select 1 from unnest(p_indexes) x where x<0 or x>=v_count) then raise exception 'La selección de artículos no es válida.'; end if;
+ select jsonb_agg(value order by ordinality) filter(where (ordinality-1)=any(p_indexes)),jsonb_agg(value order by ordinality) filter(where not ((ordinality-1)=any(p_indexes))) into v_moved,v_remaining from jsonb_array_elements(v_source.items) with ordinality e(value,ordinality);
+ if v_moved is null or v_remaining is null then raise exception 'Debes dejar al menos un artículo en el ticket original.'; end if;
+ insert into public.fiados_open_tickets(owner_id,customer_id,ticket_name,items,notes,status) values(v_owner,v_source.customer_id,left(coalesce(v_source.ticket_name,'Ticket')||' · dividido',120),v_moved,v_source.notes,'open') returning id into v_new_id;
+ update public.fiados_open_tickets set items=v_remaining,updated_at=now() where id=v_source.id and owner_id=v_owner;
+ return v_new_id;
+end; $$;
+
+create or replace function public.kolacho_merge_tickets(p_target_ticket_id uuid,p_source_ticket_id uuid)
+returns void language plpgsql set search_path=public as $$
+declare v_owner uuid:=auth.uid(); v_target public.fiados_open_tickets%rowtype; v_source public.fiados_open_tickets%rowtype;
+begin
+ if v_owner is null then raise exception 'Debes iniciar sesión.'; end if;
+ if p_target_ticket_id=p_source_ticket_id then raise exception 'Selecciona dos tickets distintos.'; end if;
+ select * into v_target from public.fiados_open_tickets where id=p_target_ticket_id and owner_id=v_owner and status='open' for update;
+ if not found then raise exception 'El ticket que recibe los artículos no está abierto.'; end if;
+ select * into v_source from public.fiados_open_tickets where id=p_source_ticket_id and owner_id=v_owner and status='open' for update;
+ if not found then raise exception 'El ticket que se va a unir no está abierto.'; end if;
+ if v_target.customer_id is distinct from v_source.customer_id then raise exception 'No se pueden unir tickets de clientes diferentes.'; end if;
+ update public.fiados_open_tickets set items=v_target.items||v_source.items,updated_at=now() where id=v_target.id and owner_id=v_owner;
+ update public.fiados_open_tickets set status='closed',updated_at=now() where id=v_source.id and owner_id=v_owner;
+end; $$;
+
+create or replace function public.kolacho_move_ticket_items(p_source_ticket_id uuid,p_target_ticket_id uuid,p_indexes integer[])
+returns void language plpgsql set search_path=public as $$
+declare v_owner uuid:=auth.uid(); v_source public.fiados_open_tickets%rowtype; v_target public.fiados_open_tickets%rowtype; v_remaining jsonb; v_moved jsonb; v_count integer;
+begin
+ if v_owner is null then raise exception 'Debes iniciar sesión.'; end if;
+ if p_source_ticket_id=p_target_ticket_id then raise exception 'Selecciona un ticket de destino diferente.'; end if;
+ select * into v_source from public.fiados_open_tickets where id=p_source_ticket_id and owner_id=v_owner and status='open' for update;
+ if not found then raise exception 'El ticket de origen no está abierto.'; end if;
+ select * into v_target from public.fiados_open_tickets where id=p_target_ticket_id and owner_id=v_owner and status='open' for update;
+ if not found then raise exception 'El ticket de destino no está abierto.'; end if;
+ if v_source.customer_id is distinct from v_target.customer_id then raise exception 'Los dos tickets deben pertenecer al mismo cliente.'; end if;
+ if coalesce(cardinality(p_indexes),0)=0 then raise exception 'Selecciona artículos para trasladar.'; end if;
+ select count(*) into v_count from jsonb_array_elements(v_source.items);
+ if (select count(distinct x) from unnest(p_indexes) x)<>cardinality(p_indexes) or exists(select 1 from unnest(p_indexes) x where x<0 or x>=v_count) then raise exception 'La selección de artículos no es válida.'; end if;
+ select jsonb_agg(value order by ordinality) filter(where (ordinality-1)=any(p_indexes)),jsonb_agg(value order by ordinality) filter(where not ((ordinality-1)=any(p_indexes))) into v_moved,v_remaining from jsonb_array_elements(v_source.items) with ordinality e(value,ordinality);
+ if v_moved is null then raise exception 'No se encontraron los artículos seleccionados.'; end if;
+ update public.fiados_open_tickets set items=coalesce(v_remaining,'[]'::jsonb),updated_at=now() where id=v_source.id and owner_id=v_owner;
+ update public.fiados_open_tickets set items=v_target.items||v_moved,updated_at=now() where id=v_target.id and owner_id=v_owner;
+end; $$;
+
+revoke all on function public.kolacho_split_ticket(uuid,integer[]) from public,anon;
+revoke all on function public.kolacho_merge_tickets(uuid,uuid) from public,anon;
+revoke all on function public.kolacho_move_ticket_items(uuid,uuid,integer[]) from public,anon;
+grant execute on function public.kolacho_split_ticket(uuid,integer[]) to authenticated;
+grant execute on function public.kolacho_merge_tickets(uuid,uuid) to authenticated;
+grant execute on function public.kolacho_move_ticket_items(uuid,uuid,integer[]) to authenticated;
