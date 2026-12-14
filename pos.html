@@ -168,11 +168,11 @@ body{background:#eef2ef;color:#252f29}
 .catalog-actions #catalogCheckout{background:#168b45;border-color:#168b45;color:#fff}
 @media(max-width:650px){.catalog-actions{position:sticky;top:0;z-index:4;background:#fff;padding:7px 0;margin:0 0 8px}}
 
-/* Catálogo en una sola columna vertical en todas las pantallas */
+/* Catálogo en una sola columna; precio alineado bajo la columna COBRAR */
 .product-panel #products{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;grid-auto-flow:row!important;gap:0!important;max-height:none!important;overflow:visible!important;align-items:stretch!important}
-.product-panel #products .product{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;width:100%!important;min-height:0!important;gap:12px!important;padding:13px 10px!important;border:0!important;border-bottom:1px solid #e5ebe6!important;border-radius:0!important;background:#fff!important;text-align:left!important}
-.product-panel #products .product b{font-size:14px!important;line-height:1.35!important}
-.product-panel #products .product strong{white-space:nowrap!important;font-size:14px!important}
+.product-panel #products .product{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;width:100%!important;min-height:0!important;gap:0!important;padding:13px 10px!important;border:0!important;border-bottom:1px solid #e5ebe6!important;border-radius:0!important;background:#fff!important;text-align:left!important}
+.product-panel #products .product b{display:block!important;width:50%!important;font-size:14px!important;line-height:1.35!important}
+.product-panel #products .product strong{display:block!important;width:50%!important;text-align:center!important;white-space:nowrap!important;font-size:14px!important}
 .product-panel #products .product small{display:none!important}
 
 </style></head><body><div class="wrap">
