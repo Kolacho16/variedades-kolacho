@@ -1194,7 +1194,7 @@ function initializeStore() {
       store: "https://play.google.com/store/apps/details?id=co.com.bancolombia.personas.superapp"
     },
     binance: {
-      title: "Binance · ID de usuario",
+      title: "Binance · UID de usuario",
       number: "77376387",
       package: "com.binance.dev",
       store: "https://play.google.com/store/apps/details?id=com.binance.dev",
@@ -1212,8 +1212,8 @@ function initializeStore() {
       selectedPayment = detail;
       byId("paymentDetailTitle").textContent = detail.title;
       const detailDescription = byId("paymentDetailDescription");
-      if (detailDescription) detailDescription.textContent = choice.dataset.paymentSelect === "binance" ? "Comparte este ID para recibir el pago:" : "Envía el pago a este número o cuenta:";
-      byId("copyPaymentNumber").textContent = choice.dataset.paymentSelect === "binance" ? "📋 Copiar ID de Binance" : "📋 Copiar dato";
+      if (detailDescription) detailDescription.textContent = choice.dataset.paymentSelect === "binance" ? "Este es el UID de tu cuenta Binance. No necesariamente es tu identificador de Binance Pay:" : "Envía el pago a este número o cuenta:";
+      byId("copyPaymentNumber").textContent = choice.dataset.paymentSelect === "binance" ? "📋 Copiar UID de Binance" : "📋 Copiar dato";
       byId("paymentDetailNumber").textContent = detail.number;
       byId("paymentDetail").hidden = false;
       const rates = byId("daviplataRates");
