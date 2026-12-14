@@ -131,22 +131,6 @@ customerPanel.classList.add("hidden");
 $("customerDetailView").appendChild($("ticketDetailView"));
 $("ticketDetailView").classList.remove("hidden");
 });
-}).join("")||'<p class="muted" style="padding:18px 0">No hay tickets pendientes. Este cliente está al día.</p>';
-$("customerTickets").querySelectorAll("[data-open-ticket]").forEach(b=>b.onclick=()=>{
-const t=rows[Number(b.dataset.openTicket)],m=t.movement;
-const items=t.itemBalances.filter(i=>i.remaining>0.009);
-const productNames=items.map(i=>i.product_name).filter(Boolean).join(", ");
-$("ticketCustomerName").textContent=customers.find(x=>x.id===id)?.name||"Cliente";
-$("ticketDetailMeta").textContent=(t.sale?"Ticket #"+t.sale.receipt_number:"Deuda anterior")+" · "+(m.movement_date||"")+" · "+localDateTime(m.created_at);
-$("ticketDetailItems").innerHTML=items.length?items.map(i=>'<div class="ticket-item"><span class="ticket-item-name">'+safe(i.product_name)+' <span style="color:#8a978e">x '+Number(i.quantity||0)+'</span><small class="ticket-sub" style="display:block">Saldo pendiente del artículo</small></span><span class="ticket-item-amount">'+money(i.remaining)+'</span></div>').join(""):(t.sale?'<p class="muted">No quedan artículos pendientes en este ticket.</p>':'<p class="muted">Esta deuda anterior no tiene productos detallados.</p>');
-$("ticketDetailTotal").textContent=money(t.remaining);
-const totalLabel=$("ticketDetailTotal").parentElement.querySelector("b:first-child");
-if(totalLabel)totalLabel.textContent="Saldo pendiente";
-const customerPanel=$("customerDetailView").firstElementChild;
-customerPanel.classList.add("hidden");
-$("customerDetailView").appendChild($("ticketDetailView"));
-$("ticketDetailView").classList.remove("hidden");
-});
 }
 function renderCurrentMovementHistory(){
 let html=debtCart.map(x=>'<div class="line"><div><b>'+safe(x.name)+'</b><small class="muted" style="display:block">Agregado ahora · Cantidad: '+x.qty+' · '+money(x.price)+' c/u</small></div><b>'+money(x.qty*x.price)+'</b></div>').join("");
