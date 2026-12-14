@@ -77,47 +77,60 @@ for(const x of items){const p=products.find(z=>z.ref===x.ref);if(p&&Number(p.sto
 debtCart=[];renderDebtCart();btn.disabled=false;$("detailDebtMsg").textContent="";$("detailDebtDate").value=localDate();activeCustomerId=null;document.body.classList.remove("customer-detail-mode");$("customerDetailView").classList.add("hidden");$("customerDetailView").style.display="none";$("customerListView").classList.remove("hidden");$("customerListView").style.display="block";tab("clientes");await refresh();$("customerListView").classList.remove("hidden");$("customerListView").style.display="block";$("customerDetailView").classList.add("hidden");$("customerDetailView").style.display="none";msg("customerMsg","✓ Deuda guardada como una venta independiente, con sus artículos y saldo. Regresaste al menú de clientes.",true);window.scrollTo({top:0,behavior:"smooth"})
 }
 function getOpenCustomerTickets(id){
-const events=movements.filter(x=>x.customer_id===id&&(x.kind==="fiado"||x.kind==="abono")).slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-const tickets=[];let credit=0;
-function applyToTicket(ticket,amount){
-let left=Math.min(amount,ticket.remaining);
-let toApply=left;
-ticket.itemBalances.forEach(item=>{
-if(toApply<=0)return;
-const used=Math.min(item.remaining,toApply);
-item.remaining-=used;toApply-=used;
+const customerSales=sales.filter(s=>s.customer_id===id&&String(s.sale_type||"").toLowerCase()==="fiado").slice();
+const ticketEvents=customerSales.map(s=>{
+const movement=movements.find(m=>m.customer_id===id&&m.kind==="fiado"&&String(m.description||"").trim()==="Venta #"+String(s.receipt_number));
+const items=(s.fiados_sale_items||[]).map(i=>({product_name:i.product_name,quantity:Number(i.quantity||0),unit_price:Number(i.unit_price||0),remaining:Number(i.line_total||0)}));
+return {type:"ticket",date:movement?.created_at||s.created_at,movement,sale:s,items,remaining:movement?Number(movement.amount)||0:Number(s.total)||0};
+}).filter(t=>t.remaining>0.009);
+const payments=movements.filter(m=>m.customer_id===id&&m.kind==="abono").map(m=>({type:"payment",date:m.created_at,amount:Number(m.amount)||0}));
+const events=[...ticketEvents,...payments].sort((a,b)=>new Date(a.date)-new Date(b.date));
+const pending=[];
+events.forEach(event=>{
+if(event.type==="ticket"){pending.push(event);return}
+let left=event.amount;
+for(const ticket of pending){
+if(left<=0||ticket.remaining<=0)continue;
+let used=Math.min(left,ticket.remaining),toApply=used;
+ticket.items.forEach(item=>{
+if(toApply<=0||item.remaining<=0)return;
+const applied=Math.min(item.remaining,toApply);
+item.remaining-=applied;toApply-=applied;
 });
-ticket.remaining=Math.max(0,ticket.remaining-left);
-return left;
+ticket.remaining=Math.max(0,ticket.remaining-used);
+left-=used;
 }
-events.forEach(m=>{
-if(m.kind==="abono"){
-let left=Number(m.amount)||0;
-for(const ticket of tickets){
-if(left<=0)break;
-if(ticket.remaining>0)left-=applyToTicket(ticket,left);
-}
-credit+=Math.max(0,left);
-return;
-}
-const match=String(m.description||"").match(/^Venta #(.+)$/i);
-const sale=match?sales.find(s=>s.customer_id===id&&String(s.receipt_number)===String(match[1])):null;
-const items=(sale?.fiados_sale_items||[]).map(i=>({product_name:i.product_name,quantity:Number(i.quantity||0),unit_price:Number(i.unit_price||0),original:Number(i.line_total||0),remaining:Number(i.line_total||0)}));
-const ticket={movement:m,sale,items,itemBalances:items,remaining:Number(m.amount)||0};
-tickets.push(ticket);
-if(credit>0){const used=applyToTicket(ticket,credit);credit-=used}
 });
-return tickets.filter(t=>t.remaining>0.009).sort((a,b)=>new Date(b.movement.created_at)-new Date(a.movement.created_at));
+return pending.filter(t=>t.remaining>0.009).sort((a,b)=>new Date(b.date)-new Date(a.date));
 }
 function renderCustomerTickets(id){
 const rows=getOpenCustomerTickets(id);
 $("ticketListTitle").textContent=customers.find(x=>x.id===id)?.name||"Compras pendientes";
 $("customerTickets").innerHTML=rows.map((t,index)=>{
-const m=t.movement,items=t.itemBalances.filter(i=>i.remaining>0.009);
-const label=items.length?items.map(i=>i.product_name).filter(Boolean).join(", "):(t.sale?"Compra #"+t.sale.receipt_number:"Deuda pendiente");
-const time=localDateTime(m.created_at);
-const subtitle=items.length?(items.length+" "+(items.length===1?"artículo pendiente":"artículos pendientes")):"Registro pendiente";
-return '<button type="button" class="ticket-row full" data-open-ticket="'+index+'"><span class="ticket-check">□</span><span class="ticket-main"><b>'+safe(label)+' · '+safe(time)+'</b><small class="ticket-sub">'+safe(m.movement_date||"")+" · "+safe(subtitle)+'</small></span><span class="ticket-amount">'+money(t.remaining)+'</span></button>';
+const items=t.items.filter(i=>i.remaining>0.009);
+const label=items.map(i=>i.product_name).filter(Boolean).join(", ")||"Compra pendiente";
+const time=localDateTime(t.date);
+const count=items.length;
+return '<button type="button" class="ticket-row full" data-open-ticket="'+index+'"><span class="ticket-check">□</span><span class="ticket-main"><b>'+safe(label)+' · '+safe(time)+'</b><small class="ticket-sub">'+safe(t.sale.receipt_number?"Ticket #"+t.sale.receipt_number:"Compra")+" · "+count+" "+(count===1?"producto pendiente":"productos pendientes")+'</small></span><span class="ticket-amount">'+money(t.remaining)+'</span></button>';
+}).join("")||'<p class="muted" style="padding:18px 0">No hay compras pendientes. Los tickets pagados y los movimientos antiguos solo están en el historial.</p>';
+$("customerTickets").querySelectorAll("[data-open-ticket]").forEach(button=>button.onclick=()=>{
+const t=rows[Number(button.dataset.openTicket)];
+const items=t.items.filter(i=>i.remaining>0.009);
+$("ticketCustomerName").textContent=customers.find(x=>x.id===id)?.name||"Cliente";
+$("ticketDetailMeta").textContent="Ticket #"+t.sale.receipt_number+" · "+localDateTime(t.date);
+$("ticketDetailItems").innerHTML=items.map(i=>{
+const pendingQty=i.unit_price>0?i.remaining/i.unit_price:0;
+const qtyText=Number.isInteger(pendingQty)?pendingQty:pendingQty.toFixed(2);
+return '<div class="ticket-item"><span class="ticket-item-name">'+safe(i.product_name)+' <span style="color:#8a978e">x '+qtyText+' pendiente(s)</span></span><span class="ticket-item-amount">'+money(i.remaining)+'</span></div>';
+}).join("")||'<p class="muted">Este ticket ya no tiene productos pendientes.</p>';
+$("ticketDetailTotal").textContent=money(t.remaining);
+const totalLabel=$("ticketDetailTotal").parentElement.querySelector("b:first-child");
+if(totalLabel)totalLabel.textContent="Saldo pendiente";
+const customerPanel=$("customerDetailView").firstElementChild;
+customerPanel.classList.add("hidden");
+$("customerDetailView").appendChild($("ticketDetailView"));
+$("ticketDetailView").classList.remove("hidden");
+});
 }).join("")||'<p class="muted" style="padding:18px 0">No hay tickets pendientes. Este cliente está al día.</p>';
 $("customerTickets").querySelectorAll("[data-open-ticket]").forEach(b=>b.onclick=()=>{
 const t=rows[Number(b.dataset.openTicket)],m=t.movement;
