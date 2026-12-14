@@ -194,9 +194,8 @@ const items=t.items.filter(i=>i.remaining>0.009);
 $("ticketCustomerName").textContent=customers.find(x=>x.id===id)?.name||"Cliente";
 $("ticketDetailMeta").textContent="Ticket #"+t.sale.receipt_number+" · "+localDateTime(t.date);
 $("ticketDetailItems").innerHTML=items.map(i=>{
-const pendingQty=i.unit_price>0?i.remaining/i.unit_price:0;
-const qtyText=Number.isInteger(pendingQty)?pendingQty:pendingQty.toFixed(2);
-return '<div class="ticket-item"><span class="ticket-item-name">'+safe(i.product_name)+' <span style="color:#8a978e">x '+qtyText+' pendiente(s)</span></span><span class="ticket-item-amount">'+money(i.remaining)+'</span></div>';
+const qtyText=Number.isInteger(i.quantity)?i.quantity:Number(i.quantity).toFixed(2);
+return '<div class="ticket-item"><span class="ticket-item-name">'+safe(i.product_name)+' <span style="color:#8a978e">· '+qtyText+' unidad(es) · saldo pendiente</span></span><span class="ticket-item-amount">'+money(i.remaining)+'</span></div>';
 }).join("")||'<p class="muted">Este ticket ya no tiene productos pendientes.</p>';
 $("ticketDetailTotal").textContent=money(t.remaining);
 const totalLabel=$("ticketDetailTotal").parentElement.querySelector("b:first-child");
