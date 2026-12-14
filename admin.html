@@ -126,27 +126,49 @@ $("recoveryForm").addEventListener("submit", async event => {
 
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
-  if (!db) { message("No se pudo cargar el servicio de acceso. Revisa tu conexión y recarga la página."); return; }
+
+  const submitButton = $("loginForm").querySelector('button[type="submit"]');
+  if (!db) {
+    message("No se cargó Supabase. Comprueba tu conexión, recarga la página e inténtalo otra vez.");
+    return;
+  }
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || !password) {
+    message("Escribe el correo y la contraseña.");
+    return;
+  }
+
+  submitButton.disabled = true;
   message("Verificando acceso...");
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
+  try {
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
 
-  if (error) {
-    message("Error de acceso: " + error.message);
-    return;
+    if (error) {
+      message("Error de acceso: " + error.message);
+      return;
+    }
+
+    if (!data?.user) {
+      message("Supabase no devolvió una sesión. Inténtalo nuevamente.");
+      return;
+    }
+
+    if (data.user.id !== ADMIN_ID) {
+      await db.auth.signOut();
+      message("Esta cuenta no tiene permisos de administrador.");
+      return;
+    }
+
+    message("Acceso correcto. Abriendo el panel...");
+    await checkSession();
+  } catch (err) {
+    message("No se pudo completar el ingreso: " + (err?.message || "error de conexión inesperado") + ". Revisa internet y vuelve a intentarlo.");
+  } finally {
+    submitButton.disabled = false;
   }
-
-  if (data.user.id !== ADMIN_ID) {
-    await db.auth.signOut();
-    message("Esta cuenta no tiene permisos de administrador.");
-    return;
-  }
-
-  message("Bienvenido al panel.");
-  await checkSession();
 });
 
 $("logout").addEventListener("click", async () => {
