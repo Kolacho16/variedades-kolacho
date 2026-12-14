@@ -19,7 +19,7 @@
 <script>
 "use strict";
 const URL="https://eflveqrxhrwvpnflzvnf.supabase.co",KEY="sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P";
-const db=window.supabase?.createClient(URL,KEY)||null,$=id=>document.getElementById(id),money=n=>"$"+Number(n||0).toLocaleString("es-CO")+" COP",safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const db=window.supabase?.createClient(URL,KEY,{auth:{lock:async(_name,_timeout,fn)=>await fn()}})||null,$=id=>document.getElementById(id),money=n=>"$"+Number(n||0).toLocaleString("es-CO")+" COP",safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user=null,products=[],customers=[],tickets=[],active=null,selectedTicket=null;
 function say(id,t,ok=false){$(id).textContent=t;$(id).style.color=ok?"#168344":"#b42332"}
 function sum(items){return (items||[]).reduce((a,x)=>a+Number(x.qty||0)*Number(x.price||0),0)}
