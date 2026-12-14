@@ -1206,6 +1206,8 @@ function initializeStore() {
       byId("paymentDetailTitle").textContent = detail.title;
       byId("paymentDetailNumber").textContent = detail.number;
       byId("paymentDetail").hidden = false;
+      const rates = byId("daviplataRates");
+      if (rates) rates.hidden = choice.dataset.paymentSelect !== "daviplata";
       byId("paymentCopyStatus").textContent = "";
       byId("copyPaymentNumber").dataset.copy = detail.number;
       const openButton = byId("openPaymentApp");
