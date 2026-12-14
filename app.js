@@ -1210,6 +1210,7 @@ function initializeStore() {
       byId("copyPaymentNumber").dataset.copy = detail.number;
       const openButton = byId("openPaymentApp");
       if (openButton) {
+        openButton.hidden = choice.dataset.paymentSelect === "breb";
         openButton.textContent = detail.appLabel
           ? "📲 Abrir " + detail.appLabel
           : "📲 Abrir aplicación";
