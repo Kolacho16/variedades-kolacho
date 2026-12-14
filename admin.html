@@ -51,7 +51,7 @@
   <p><a href="./">Volver a la tienda</a></p>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('message').textContent='No se pudo cargar el servicio de acceso. Revisa tu conexión e inténtalo de nuevo.'"></script>
 <script>
 "use strict";
 
@@ -59,7 +59,7 @@ const SUPABASE_URL = "https://eflveqrxhrwvpnflzvnf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P";
 const ADMIN_ID = "4bc3e82b-c8d7-41ce-bba2-d2645c7fb227";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY) || null;
 
 const $ = id => document.getElementById(id);
 
@@ -68,6 +68,7 @@ function message(text) {
 }
 
 async function checkSession() {
+  if (!db) { message("No se pudo iniciar el acceso. Recarga la página o revisa tu conexión."); return; }
   const { data } = await db.auth.getSession();
   const user = data.session?.user;
 
@@ -83,6 +84,7 @@ async function checkSession() {
 
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
+  if (!db) { message("No se pudo cargar el servicio de acceso. Revisa tu conexión y recarga la página."); return; }
   message("Verificando acceso...");
 
   const { data, error } = await db.auth.signInWithPassword({
