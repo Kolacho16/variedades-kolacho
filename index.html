@@ -103,6 +103,20 @@
           <strong id="paymentDetailNumber" style="display:block;font-size:clamp(22px,6vw,30px);letter-spacing:1px;margin:8px 0 14px;overflow-wrap:anywhere;"></strong>
           <button id="copyPaymentNumber" type="button" style="width:100%;padding:13px;border:0;border-radius:11px;background:#16a34a;color:#fff;font-size:16px;font-weight:900;cursor:pointer;">📋 Copiar número</button>
           <button id="openPaymentApp" type="button" style="width:100%;margin-top:9px;padding:13px;border:0;border-radius:11px;background:#263b75;color:#fff;font-size:16px;font-weight:900;cursor:pointer;">📲 Abrir aplicación</button>
+          <div id="daviplataRates" hidden style="margin-top:16px;padding:15px;border:1px solid #f2b8b8;border-radius:14px;background:#fff7f7;text-align:left;">
+            <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px;">
+              <span style="display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#e21b2d;color:#fff;font-weight:900;">D</span>
+              <div><strong style="display:block;color:#991b1b;font-size:16px;">Tarifas DaviPlata</strong><small style="color:#64748b;">Enviar y recibir dinero</small></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;font-size:14px;">
+              <span>Menos de $30.000</span><strong style="color:#991b1b;">$1.000</strong>
+              <span>$30.000 a $100.000</span><strong style="color:#991b1b;">$2.000</strong>
+              <span>$100.001 a $200.000</span><strong style="color:#991b1b;">$4.000</strong>
+              <span>$200.001 a $300.000</span><strong style="color:#991b1b;">$6.000</strong>
+              <span>$300.001 a $400.000</span><strong style="color:#991b1b;">$8.000</strong>
+            </div>
+            <p style="margin:11px 0 0;padding-top:9px;border-top:1px solid #fecaca;color:#7f1d1d;font-size:12px;line-height:1.45;">Por cada fracción adicional de $100.000 se suman $2.000. Esta tarifa aplica tanto para enviar como para recibir.</p>
+          </div>
           <p id="paymentCopyStatus" aria-live="polite" style="min-height:20px;margin:10px 0 0;color:#166534;font-size:14px;"></p>
         </div>
         <p class="payment-note">Después de pagar, envía el comprobante por WhatsApp. Verifica siempre el nombre del destinatario antes de confirmar.</p>
@@ -111,6 +125,6 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=20261214-pagos5"></script>
+<script src="app.js?v=20261214-tarifas1"></script>
 </body>
 </html>
