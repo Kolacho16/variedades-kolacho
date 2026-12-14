@@ -193,4 +193,34 @@ $("loginButton").addEventListener("click",async()=>{const btn=$("loginButton"),o
 $("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
 async function boot(){const r=await db.auth.getUser();if(r.error)throw r.error;user=r.data.user;if(!user)throw new Error("No se pudo verificar la sesión.");await refresh();$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");saleMode()}
 db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return boot()}).catch(err=>msg("loginMsg","No se pudo recuperar la sesión. Vuelve a ingresar. ("+(err?.message||"Error de conexión")+")"));
+</script>
+<script>
+/* Respaldo independiente del botón de acceso: evita que un error en el script principal lo deje inactivo. */
+(function(){
+  document.addEventListener("click", async function(event){
+    const button = event.target && event.target.closest ? event.target.closest("#loginButton") : null;
+    if(!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const message = document.getElementById("loginMsg");
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+    const original = button.textContent;
+    const show = text => { if(message){message.className="bad";message.textContent=text;} };
+    button.disabled = true;
+    button.textContent = "Ingresando…";
+    try {
+      if(!window.supabase || !window.supabase.createClient) throw new Error("No cargó el servicio de acceso. Recarga la página y revisa tu conexión.");
+      const client = window.supabase.createClient("https://eflveqrxhrwvpnflzvnf.supabase.co","sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P");
+      const result = await client.auth.signInWithPassword({email:(email.value||"").trim(),password:password.value||""});
+      if(result.error) throw result.error;
+      show("Acceso confirmado. Abriendo KOLACHO FIADOS…");
+      window.location.reload();
+    } catch(error) {
+      show("No se pudo ingresar: "+(error && error.message ? error.message : "Error de conexión"));
+      button.disabled = false;
+      button.textContent = original;
+    }
+  }, true);
+})();
 </script></body></html>
