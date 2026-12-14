@@ -1,6 +1,6 @@
 
 "use strict";
-// Publicación de caché 20261214-pagos1
+// Publicación de caché 20261214-pagos5
 
 const WA = "573154781376";
 
@@ -1168,22 +1168,52 @@ function initializeStore() {
   });
 
   const paymentDetails = {
-    nequi: { title: "Nequi", number: "3154781376" },
-    daviplata: { title: "DaviPlata", number: "3154781376" },
-    breb: { title: "Llave Bre-B", number: "3154781376" },
-    bancolombia: { title: "Bancolombia · Cuenta de ahorros", number: "46799005247" }
+    nequi: {
+      title: "Nequi",
+      number: "3154781376",
+      package: "com.nequi.MobileApp",
+      store: "https://play.google.com/store/apps/details?id=com.nequi.MobileApp"
+    },
+    daviplata: {
+      title: "DaviPlata",
+      number: "3154781376",
+      package: "com.davivienda.daviplataapp",
+      store: "https://play.google.com/store/apps/details?id=com.davivienda.daviplataapp"
+    },
+    breb: {
+      title: "Llave Bre-B",
+      number: "3154781376",
+      package: "co.com.bancolombia.personas.superapp",
+      store: "https://play.google.com/store/apps/details?id=co.com.bancolombia.personas.superapp",
+      appLabel: "Mi Bancolombia"
+    },
+    bancolombia: {
+      title: "Bancolombia · Cuenta de ahorros",
+      number: "46799005247",
+      package: "co.com.bancolombia.personas.superapp",
+      store: "https://play.google.com/store/apps/details?id=co.com.bancolombia.personas.superapp"
+    }
   };
+
+  let selectedPayment = null;
 
   byId("paymentsModal")?.addEventListener("click", async event => {
     const choice = event.target.closest("[data-payment-select]");
     if (choice) {
       const detail = paymentDetails[choice.dataset.paymentSelect];
       if (!detail) return;
+      selectedPayment = detail;
       byId("paymentDetailTitle").textContent = detail.title;
       byId("paymentDetailNumber").textContent = detail.number;
       byId("paymentDetail").hidden = false;
       byId("paymentCopyStatus").textContent = "";
       byId("copyPaymentNumber").dataset.copy = detail.number;
+      const openButton = byId("openPaymentApp");
+      if (openButton) {
+        openButton.textContent = detail.appLabel
+          ? "📲 Abrir " + detail.appLabel
+          : "📲 Abrir aplicación";
+      }
       return;
     }
 
@@ -1197,6 +1227,18 @@ function initializeStore() {
       } catch (_) {
         if (status) status.textContent = "No se pudo copiar automáticamente. Mantén pulsado el número para copiarlo.";
       }
+      return;
+    }
+
+    const openButton = event.target.closest("#openPaymentApp");
+    if (openButton && selectedPayment) {
+      const detail = selectedPayment;
+      const fallback = encodeURIComponent(detail.store);
+      const intentUrl = "intent://launch/#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=" +
+        detail.package + ";S.browser_fallback_url=" + fallback + ";end";
+      byId("paymentCopyStatus").textContent =
+        "Abriendo " + (detail.appLabel || detail.title) + "... Si no está instalada, se abrirá su página oficial en Google Play.";
+      window.location.href = intentUrl;
     }
   });
 
