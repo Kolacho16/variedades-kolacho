@@ -273,6 +273,10 @@ html.embedded-pos .ticket-panel{display:none!important}
 html.embedded-pos body.mobile-ticket-open .ticket-panel{display:block!important;grid-row:4!important;padding:10px!important;border:0!important;border-top:1px solid #ddd!important}
 html.embedded-pos #mobileTicketButton{display:none!important}
 html.embedded-pos .add-customer-row{justify-content:flex-start!important}
+html.embedded-pos .top:before{content:none!important}
+html.embedded-pos .top>.right{margin:0 2px 0 auto!important;gap:3px!important}
+html.embedded-pos #openCustomerTop:after{content:none!important}
+html.embedded-pos #posMore{display:inline-flex!important;align-items:center!important;justify-content:center!important}
 </style></head><body><div class="wrap">
 <header class="top"><div class="mobile-pos-nav"><button type="button" id="posHamburger" aria-label="Abrir menú">☰</button><button type="button" id="posTicketTab" class="active">Ticket <span id="topTicketCount">0</span></button></div><div class="right"><button type="button" id="openCustomerTop" class="customer-shortcut" aria-label="Añadir cliente" title="Añadir cliente">＋👤</button><button type="button" id="posMore" aria-label="Más opciones">⋮</button></div></header>
 <div id="posNavMenu" class="pos-popup hidden"><button type="button" id="navToPOS">🛒 Caja / POS</button><button type="button" id="navToSales">▤ Historial de ventas</button></div>
