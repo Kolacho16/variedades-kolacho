@@ -58,7 +58,8 @@ footer{text-align:center;background:#060b20;color:#eaf2ff;padding:25px;border-to
 .payments-shortcut{display:flex;align-items:center;gap:13px;width:min(100%,390px);margin:13px auto 0;padding:13px 16px;border:2px solid #f0c928;border-radius:14px;background:linear-gradient(135deg,#111827,#26354d);color:#fff;text-align:left;cursor:pointer;box-shadow:0 5px 16px #0003;transition:transform .15s ease,box-shadow .15s ease}
 .payments-shortcut:active{transform:scale(.98)}
 .payments-shortcut:hover,.payments-shortcut:focus-visible{outline:2px solid #f0c928;outline-offset:2px;box-shadow:0 0 16px #f0c92866}
-.payments-shortcut-brands{display:grid;grid-template-columns:repeat(3,27px);grid-template-rows:repeat(2,27px);gap:4px;flex:0 0 89px;width:89px}
+.payments-shortcut-brands{display:flex;align-items:center;justify-content:center;flex:0 0 132px;width:132px}
+.payments-shortcut-brands img{display:block;width:132px;height:auto;max-width:100%;object-fit:contain}
 .shortcut-brand{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;font-size:15px;font-weight:950;box-shadow:0 2px 5px #0003}
 .shortcut-nequi{background:#fff;color:#6c2bb9}
 .shortcut-daviplata{background:#e52535;color:#fff}

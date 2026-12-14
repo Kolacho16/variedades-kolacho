@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="528" height="288" viewBox="0 0 528 288" role="img" aria-label="Nequi, DaviPlata, Bancolombia y Binance">
+<rect width="528" height="288" rx="28" fill="#101827"/>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="700" text-anchor="middle">
+<rect x="12" y="12" width="246" height="120" rx="20" fill="#fff"/>
+<text x="135" y="88" font-size="49" fill="#6C2BB9">Nequi</text>
+<rect x="270" y="12" width="246" height="120" rx="20" fill="#E52535"/>
+<text x="393" y="88" font-size="43" fill="#fff">DaviPlata</text>
+<rect x="12" y="156" width="246" height="120" rx="20" fill="#F9D21B"/>
+<text x="135" y="228" font-size="31" fill="#173B72">Bancolombia</text>
+<rect x="270" y="156" width="246" height="120" rx="20" fill="#F3BA2F"/>
+<path d="M325 193l23-23 23 23-23 23z M348 235l23-23 23 23-23 23z" fill="none" stroke="#181A20" stroke-width="9"/>
+<text x="430" y="224" font-size="31" fill="#181A20">BINANCE</text>
+</g></svg>
