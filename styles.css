@@ -46,3 +46,9 @@ footer{text-align:center;background:#060b20;color:#eaf2ff;padding:25px;border-to
 .breb-logo{background:linear-gradient(135deg,#ef7d00,#e9b500)}
 .bancolombia-logo{background:#f5d51d;color:#161616}
 #paymentStatus{min-height:32px}
+
+
+/* Identificadores de marca junto al número de cada medio de pago */
+.payments-in-cart .payment-number{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:9px!important;width:100%;font-size:17px!important;line-height:1.2}
+.payments-in-cart .payment-number .payment-logo{display:grid!important;flex:0 0 34px;width:34px;height:34px;border-radius:10px;font-size:20px;line-height:1}
+@media(max-width:560px){.payments-in-cart .payment-number{font-size:14px!important;gap:6px!important}.payments-in-cart .payment-number .payment-logo{flex-basis:29px;width:29px;height:29px;font-size:17px}}
