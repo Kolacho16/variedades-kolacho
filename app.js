@@ -1192,6 +1192,13 @@ function initializeStore() {
       number: "46799005247",
       package: "co.com.bancolombia.personas.superapp",
       store: "https://play.google.com/store/apps/details?id=co.com.bancolombia.personas.superapp"
+    },
+    binance: {
+      title: "Binance · ID de usuario",
+      number: "77376387",
+      package: "com.binance.dev",
+      store: "https://play.google.com/store/apps/details?id=com.binance.dev",
+      appLabel: "Binance"
     }
   };
 
@@ -1204,6 +1211,9 @@ function initializeStore() {
       if (!detail) return;
       selectedPayment = detail;
       byId("paymentDetailTitle").textContent = detail.title;
+      const detailDescription = byId("paymentDetailDescription");
+      if (detailDescription) detailDescription.textContent = choice.dataset.paymentSelect === "binance" ? "Comparte este ID para recibir el pago:" : "Envía el pago a este número o cuenta:";
+      byId("copyPaymentNumber").textContent = choice.dataset.paymentSelect === "binance" ? "📋 Copiar ID de Binance" : "📋 Copiar dato";
       byId("paymentDetailNumber").textContent = detail.number;
       byId("paymentDetail").hidden = false;
       const rates = byId("daviplataRates");
@@ -1226,9 +1236,9 @@ function initializeStore() {
       const status = byId("paymentCopyStatus");
       try {
         await navigator.clipboard.writeText(number);
-        if (status) status.textContent = "¡Número copiado! Ya puedes pegarlo en tu banco.";
+        if (status) status.textContent = "¡Dato copiado! Ya puedes pegarlo en la aplicación correspondiente.";
       } catch (_) {
-        if (status) status.textContent = "No se pudo copiar automáticamente. Mantén pulsado el número para copiarlo.";
+        if (status) status.textContent = "No se pudo copiar automáticamente. Mantén pulsado el dato para copiarlo.";
       }
       return;
     }
