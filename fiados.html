@@ -78,22 +78,25 @@ debtCart=[];renderDebtCart();btn.disabled=false;$("detailDebtMsg").textContent="
 }
 function renderCustomerTickets(id){
 let rows=movements.filter(x=>x.customer_id===id&&x.kind==="fiado").sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-$("ticketListTitle").textContent=customers.find(x=>x.id===id)?.name||"Tickets abiertos";
+$("ticketListTitle").textContent=customers.find(x=>x.id===id)?.name||"Compras fiadas";
 $("customerTickets").innerHTML=rows.map((m,index)=>{
 let match=String(m.description||"").match(/^Venta #(.+)$/i);
 let sale=match?sales.find(s=>s.customer_id===id&&String(s.receipt_number)===String(match[1])):null;
-let label=sale?"Ticket #"+sale.receipt_number:(match?"Ticket #"+match[1]:"Deuda anterior");
+let items=sale?.fiados_sale_items||[];
+let label=items.length?items.map(i=>i.product_name).filter(Boolean).join(", "):(match?"Compra registrada #"+match[1]:"Deuda anterior");
 let time=localDateTime(m.created_at);
-return '<button type="button" class="ticket-row full" data-open-ticket="'+index+'"><span class="ticket-check">□</span><span class="ticket-main"><b>'+safe(label)+' · '+safe(time)+'</b><small class="ticket-sub">'+safe(m.movement_date||"")+" · "+(sale?"Propietario":"Registro anterior")+'</small></span><span class="ticket-amount">'+money(m.amount)+'</span></button>';
-}).join("")||'<p class="muted" style="padding:18px 0">Este cliente todavía no tiene tickets de deuda.</p>';
+let subtitle=items.length?(items.length+" "+(items.length===1?"producto":"productos")):(sale?"Compra":"Registro anterior");
+return '<button type="button" class="ticket-row full" data-open-ticket="'+index+'"><span class="ticket-check">□</span><span class="ticket-main"><b>'+safe(label)+' · '+safe(time)+'</b><small class="ticket-sub">'+safe(m.movement_date||"")+" · "+safe(subtitle)+'</small></span><span class="ticket-amount">'+money(m.amount)+'</span></button>';
+}).join("")||'<p class="muted" style="padding:18px 0">Este cliente todavía no tiene compras fiadas.</p>';
 $("customerTickets").querySelectorAll("[data-open-ticket]").forEach(b=>b.onclick=()=>{
 const m=rows[Number(b.dataset.openTicket)];
 const match=String(m.description||"").match(/^Venta #(.+)$/i);
 const sale=match?sales.find(s=>s.customer_id===id&&String(s.receipt_number)===String(match[1])):null;
 const items=sale?.fiados_sale_items||[];
+const productNames=items.map(i=>i.product_name).filter(Boolean).join(", ");
 $("ticketCustomerName").textContent=customers.find(x=>x.id===id)?.name||"Cliente";
-$("ticketDetailMeta").textContent=(sale?"Ticket #"+sale.receipt_number:"Deuda anterior")+" · "+(m.movement_date||"")+" · "+localDateTime(m.created_at);
-$("ticketDetailItems").innerHTML=items.length?items.map(i=>'<div class="ticket-item"><span class="ticket-item-name">'+safe(i.product_name)+' <span style="color:#bdbdbd">x '+Number(i.quantity||0)+'</span></span><span class="ticket-item-amount">'+money(i.line_total)+'</span></div>').join(""):'<p class="muted">Este registro es anterior al sistema de tickets detallados o no tiene productos asociados.</p>';
+$("ticketDetailMeta").textContent=(productNames?"Compra: "+productNames:(sale?"Compra #"+sale.receipt_number:"Deuda anterior"))+" · "+(m.movement_date||"")+" · "+localDateTime(m.created_at);
+$("ticketDetailItems").innerHTML=items.length?items.map(i=>'<div class="ticket-item"><span class="ticket-item-name">'+safe(i.product_name)+' <span style="color:#bdbdbd">x '+Number(i.quantity||0)+'</span></span><span class="ticket-item-amount">'+money(i.line_total)+'</span></div>').join(""):'<p class="muted">Este registro es anterior al sistema de compras detalladas o no tiene productos asociados.</p>';
 $("ticketDetailTotal").textContent=money(m.amount);
 const customerPanel=$("customerDetailView").firstElementChild;
 customerPanel.classList.add("hidden");
