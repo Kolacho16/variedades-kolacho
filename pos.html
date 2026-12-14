@@ -189,12 +189,12 @@ body{background:#eef2ef;color:#252f29}
 .customer-result{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:13px 10px;border:0;border-bottom:1px solid #e8eee9;border-radius:0;background:#fff}
 .customer-result span{display:flex;flex-direction:column;gap:3px}.customer-result small{color:#77827a;font-size:12px}.customer-result strong{font-size:22px;color:#168b45}
 .customer-empty{text-align:center;color:#7b867e;font-size:13px;padding:30px 12px}
-@media(max-width:800px){.top{align-items:center}.top>.right{gap:5px;flex-wrap:wrap;justify-content:flex-end}.customer-shortcut{order:-1}}
+@media(max-width:800px){.top{align-items:center}.top>.right{gap:5px;flex-wrap:wrap;justify-content:flex-end}.account-actions{display:flex;flex-direction:column;align-items:stretch;gap:5px}.account-actions #logout,.account-actions .customer-shortcut{width:100%;min-width:44px;min-height:38px}}
 
 .customer-embedded-shortcut{display:none}
 html.embedded-pos .customer-embedded-shortcut{display:block;position:fixed;top:10px;right:10px;z-index:20;min-width:46px;min-height:44px;padding:7px 9px;border-radius:11px;background:#f0f8f2;border:1px solid #cfe3d4;color:#168344;font-size:20px;font-weight:900;box-shadow:0 2px 8px #183b2420}
 </style></head><body><div class="wrap">
-<header class="top"><div><div class="brand">🟢 KOLACHO · PUNTO DE VENTA</div><div class="muted">Tickets abiertos, ventas y cobros</div></div><div class="right"><button type="button" id="showPOS" class="primary">Punto de venta</button><button type="button" id="showSales">Historial de ventas</button><a href="./fiados.html">Kolacho Fiados</a><button type="button" id="openCustomerTop" class="customer-shortcut" aria-label="Clientes" title="Añadir cliente">＋👤</button><button id="logout">Salir</button></div></header>
+<header class="top"><div><div class="brand">🟢 KOLACHO · PUNTO DE VENTA</div><div class="muted">Tickets abiertos, ventas y cobros</div></div><div class="right"><button type="button" id="showPOS" class="primary">Punto de venta</button><button type="button" id="showSales">Historial de ventas</button><a href="./fiados.html">Kolacho Fiados</a><div class="account-actions"><button id="logout">Salir</button><button type="button" id="openCustomerTop" class="customer-shortcut" aria-label="Clientes" title="Añadir cliente">＋👤</button></div></div></header>
 <p id="startupMsg" class="msg" role="status" style="margin:10px 0;color:#b42332">Conectando con KOLACHO POS…</p>
 <section id="login" class="panel hidden"><p id="loginMsg" class="msg"></p></section>
 <main id="app" class="hidden"><button type="button" id="openCustomerEmbedded" class="customer-embedded-shortcut" aria-label="Añadir cliente" title="Añadir cliente">＋👤</button><div class="layout">
