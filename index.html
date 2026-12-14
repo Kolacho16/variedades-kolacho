@@ -89,29 +89,27 @@
     <button class="close" id="closePayments" type="button" aria-label="Cerrar">×</button>
     <section class="payments payments-in-cart" aria-labelledby="paymentsTitle">
       <div class="payments-panel">
-        <h3 class="payments-heading" id="paymentsTitle">💳 Elige tu medio de pago</h3>
-        <p class="payments-subtitle">Toca el logo para copiar el dato y abrir el canal oficial.</p>
-        <div class="payment-grid">
-          <a class="payment-card" href="https://www.nequi.com.co/" target="_blank" rel="noopener" data-payment="nequi" data-copy="3154781376">
-            <strong>Nequi</strong><span class="payment-number"><span class="payment-logo nequi-logo" aria-hidden="true">N</span>315 478 1376</span><small>Toca para copiar y abrir Nequi</small>
-          </a>
-          <a class="payment-card" href="https://www.daviplata.com/" target="_blank" rel="noopener" data-payment="daviplata" data-copy="3154781376">
-            <strong>DaviPlata</strong><span class="payment-number"><span class="payment-logo daviplata-logo" aria-hidden="true">D</span>315 478 1376</span><small>Toca para copiar y abrir DaviPlata</small>
-          </a>
-          <button class="payment-card" type="button" data-payment="breb" data-copy="3154781376">
-            <strong>Llave Bre-B</strong><span class="payment-number"><span class="payment-logo breb-logo" aria-hidden="true">B</span>315 478 1376</span><small>Copiar llave y abrir tu banco</small>
-          </button>
-          <a class="payment-card" href="https://www.bancolombia.com/personas/app-bancolombia" target="_blank" rel="noopener" data-payment="bancolombia" data-copy="46799005247">
-            <strong>Bancolombia</strong><span class="payment-number"><span class="payment-logo bancolombia-logo" aria-hidden="true">B</span>46799005247</span><small>Toca para copiar y abrir Bancolombia</small>
-          </a>
+        <h3 class="payments-heading" id="paymentsTitle">💳 Medios de pago</h3>
+        <p class="payments-subtitle">Selecciona dónde vas a realizar el pago. Te mostraremos el número y podrás copiarlo.</p>
+        <div class="payment-grid" id="paymentChoices">
+          <button class="payment-card" type="button" data-payment-select="nequi"><strong>Nequi</strong><span class="payment-number"><span class="payment-logo nequi-logo" aria-hidden="true">N</span>Ver número</span><small>Consultar dato de pago</small></button>
+          <button class="payment-card" type="button" data-payment-select="daviplata"><strong>DaviPlata</strong><span class="payment-number"><span class="payment-logo daviplata-logo" aria-hidden="true">D</span>Ver número</span><small>Consultar dato de pago</small></button>
+          <button class="payment-card" type="button" data-payment-select="breb"><strong>Llave Bre-B</strong><span class="payment-number"><span class="payment-logo breb-logo" aria-hidden="true">B</span>Ver llave</span><small>Consultar llave de pago</small></button>
+          <button class="payment-card" type="button" data-payment-select="bancolombia"><strong>Bancolombia</strong><span class="payment-number"><span class="payment-logo bancolombia-logo" aria-hidden="true">B</span>Ver cuenta</span><small>Consultar cuenta de ahorros</small></button>
         </div>
-        <p class="payment-note" id="paymentStatus" aria-live="polite">Después de pagar, envía el comprobante por WhatsApp. Verifica siempre el nombre del destinatario antes de confirmar.</p>
+        <div id="paymentDetail" hidden style="margin-top:18px;padding:18px;border:2px solid #dbe4f0;border-radius:16px;background:#f8fafc;color:#172033;text-align:center;">
+          <h4 id="paymentDetailTitle" style="margin:0 0 10px;font-size:20px;"></h4>
+          <p style="margin:0 0 8px;font-size:13px;color:#475569;">Envía el pago a este número o cuenta:</p>
+          <strong id="paymentDetailNumber" style="display:block;font-size:clamp(22px,6vw,30px);letter-spacing:1px;margin:8px 0 14px;overflow-wrap:anywhere;"></strong>
+          <button id="copyPaymentNumber" type="button" style="width:100%;padding:13px;border:0;border-radius:11px;background:#16a34a;color:#fff;font-size:16px;font-weight:900;cursor:pointer;">📋 Copiar número</button>
+          <p id="paymentCopyStatus" aria-live="polite" style="min-height:20px;margin:10px 0 0;color:#166534;font-size:14px;"></p>
+        </div>
+        <p class="payment-note">Después de pagar, envía el comprobante por WhatsApp. Verifica siempre el nombre del destinatario antes de confirmar.</p>
       </div>
     </section>
   </div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=20261214-pagos3"></script>
+<script src="app.js?v=20261214-pagos4"></script>
 </body>
 </html>
