@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#159447"><script>if(new URLSearchParams(location.search).has("embed"))document.documentElement.classList.add("embedded-pos");</script><title>Kolacho POS</title>
+
+<script>
+window.supabaseReady=new Promise((resolve,reject)=>{const urls=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];let i=0;const load=()=>{const s=document.createElement("script");s.src=urls[i++];s.onload=()=>window.supabase?resolve():i<urls.length?load():reject(new Error("La librería de acceso no respondió."));s.onerror=()=>i<urls.length?load():reject(new Error("No se pudo descargar la librería de acceso. Revisa la conexión."));document.head.appendChild(s)};load()});
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#17251c;font:15px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1250px;margin:auto;padding:14px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #dce8df;border-radius:16px;padding:14px 18px}.brand{font-size:22px;font-weight:950;color:#13833e}.muted{color:#68786d;font-size:13px}.btn,button{border:1px solid #d1e0d5;background:#fff;color:#24432e;border-radius:11px;padding:10px 13px;font-weight:800;cursor:pointer}.primary{background:#159447;color:#fff;border-color:#159447}.danger{background:#fff0f0;color:#b42332;border-color:#efcaca}.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.85fr);gap:14px;margin-top:14px}.panel{background:#fff;border:1px solid #e0e9e3;border-radius:16px;padding:15px;box-shadow:0 3px 14px #163d2508;min-width:0}.tools{display:flex;gap:8px}.tools>*{min-width:0;flex:1}input,select{width:100%;padding:12px;border:1px solid #d5e2d8;border-radius:10px;font:inherit;background:white;color:#17251c;margin:5px 0 10px}.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;max-height:65vh;overflow:auto}.product{text-align:left;min-height:74px;background:#f8fcf9;border:1px solid #dcebe0;border-radius:12px;padding:11px;color:#203b29}.product small{display:block;color:#718075;margin-top:5px}.product{transition:transform .16s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease}.product:active{transform:scale(.96);background:#e4f8e9;border-color:#159447}.product.just-added{animation:productAdded .55s ease}.product.just-added::after{content:' ✓ AGREGADO';display:block;color:#12833e;font-size:11px;font-weight:900;margin-top:5px}.fly-to-cart{position:fixed!important;z-index:99999!important;pointer-events:none!important;margin:0!important;box-shadow:0 12px 30px #15944755!important;border:2px solid #159447!important;border-radius:14px!important;will-change:transform,opacity}@keyframes productAdded{0%{transform:scale(1);background:#f8fcf9;box-shadow:none}35%{transform:scale(1.035);background:#dff8e7;box-shadow:0 0 0 3px #15944722}100%{transform:scale(1);background:#f8fcf9;box-shadow:none}}.row{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #edf1ee}.row:last-child{border-bottom:0}.total{font-size:23px;font-weight:950;color:#159447}.ticket{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;padding:12px;border:1px solid #dce8df;border-radius:12px;background:#fff}.ticket.active{border:2px solid #159447;background:#effaf2}.ticket small{display:block;color:#728075;margin-top:4px}.ticket-tabs{display:flex;gap:7px;overflow-x:auto;padding:8px 0 12px;scrollbar-width:thin}.ticket-tab{flex:0 0 auto;min-width:145px;text-align:left;border:1px solid #dce8df;background:#f8fcf9;border-radius:12px;padding:10px 12px}.ticket-tab.active{border:2px solid #159447;background:#effaf2;color:#126d35}.ticket-tab small{display:block;color:#718075;margin-top:4px}.ticket-columns{display:grid;grid-template-columns:minmax(0,1fr) 58px 92px 100px;gap:7px;padding:9px 0;color:#68786d;font-size:11px;font-weight:900;text-transform:uppercase;border-bottom:1px solid #dce8df}.lineitem{display:grid;grid-template-columns:minmax(0,1fr) 58px 92px 100px;align-items:center;gap:7px;padding:11px 0;border-bottom:1px solid #edf1ee}.lineitem .item-name{min-width:0;font-weight:750}.lineitem .item-qty{text-align:center;font-weight:800}.lineitem .item-price,.lineitem .item-subtotal{text-align:right;font-weight:750;white-space:nowrap}.lineitem .item-subtotal{color:#159447}.lineitem .item-controls{grid-column:1/-1;display:flex;align-items:center;gap:6px}.lineitem .item-controls button{padding:5px 10px}.lineitem .item-controls label{display:flex;align-items:center;gap:5px;margin-right:auto}.lineitem .item-controls input{width:18px;margin:0}@media(max-width:520px){.ticket-columns{grid-template-columns:minmax(0,1fr) 42px 76px 82px;gap:4px;font-size:9px}.lineitem{grid-template-columns:minmax(0,1fr) 42px 76px 82px;gap:4px;font-size:12px}.lineitem .item-name{font-size:12px}.ticket-tab{min-width:125px}}.qty{display:flex;align-items:center;gap:5px}.qty button{padding:5px 10px}.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.actions button{min-height:43px}.pill{display:inline-block;background:#e8f7ec;color:#168344;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:800}.hidden{display:none!important}.msg{padding:10px 0;color:#b42332}.empty{padding:18px;text-align:center;color:#78867d}.lineitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0;border-bottom:1px solid #edf1ee}.lineitem small{display:block;color:#748078}.sum{display:flex;justify-content:space-between;padding:15px 0;font-size:18px;font-weight:900;border-top:2px solid #e5eee7;margin-top:10px}.modal{position:fixed;inset:0;background:#10201888;display:grid;place-items:center;padding:15px;z-index:5}.modalbox{width:min(100%,430px);background:#fff;border-radius:16px;padding:18px}.right{display:flex;gap:6px;align-items:center}.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px}h2,h3{margin:4px 0 12px}.subhead{margin-top:20px;padding-top:12px;border-top:1px solid #e5eee7}.ticketListPanel{max-height:300px;overflow:auto}#ticketListPanel{max-height:340px;overflow:auto;margin-top:8px}.layout>.panel:last-child{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}@media(max-width:800px){.layout>.panel:last-child{position:static;max-height:none;overflow:visible}}@media(max-width:800px){.layout{grid-template-columns:1fr}.products{grid-template-columns:repeat(2,minmax(0,1fr));max-height:42vh}.wrap{padding:9px}.top{padding:12px}.brand{font-size:18px}.ticket-actions{grid-template-columns:1fr 1fr}}html.embedded-pos .top{display:none}html.embedded-pos .wrap{padding:4px}html.embedded-pos .layout{margin-top:0}
+/* Diseño POS inspirado en Loyverse */
+body{background:#f2f5f3;color:#26332b}.wrap{max-width:1600px;padding:12px}.top{border-radius:10px;padding:11px 16px;box-shadow:0 1px 4px #183b2410}.brand{font-size:20px}.layout{grid-template-columns:190px minmax(340px,1fr) minmax(350px,.9fr);gap:12px;margin-top:12px;align-items:start}.panel{border-radius:10px;padding:14px;box-shadow:0 1px 4px #183b2410}.category-panel{position:sticky;top:10px;min-height:calc(100vh - 92px)}.category-caption{font-size:10px;letter-spacing:1.1px;font-weight:900;color:#89958d;margin:14px 0 8px}.category-nav{display:flex;flex-direction:column;gap:4px}.category-btn{width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:11px 10px;font-weight:650;color:#526157}.category-btn:hover{background:#f1f6f2}.category-btn.active{background:#e5f5e9;color:#137b3b;font-weight:900}.category-select-hidden{display:none!important}.product-panel{min-height:calc(100vh - 92px)}.eyebrow-pos{font-size:10px;font-weight:900;letter-spacing:1.2px;color:#159447;margin-bottom:3px}.search-wrap{display:flex;align-items:center;gap:8px;background:#f7f9f7;border:1px solid #dfe7e1;border-radius:9px;padding:0 11px;margin:8px 0 14px;color:#718078}.search-wrap input{border:0;background:transparent;box-shadow:none;outline:none;margin:0;padding:12px 0}.products{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px;max-height:calc(100vh - 220px);padding:2px;align-content:start}.product{min-height:94px;border-radius:9px;background:#fff;border-color:#e1e8e3;padding:12px;display:flex;flex-direction:column;justify-content:space-between}.product b{font-size:14px;line-height:1.3}.product small{font-size:12px}.ticket-panel{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}.ticket-panel h2{font-size:19px}.ticket-panel .sum{background:#f7faf7;padding:14px;border-radius:9px;border:0}.ticket-panel .actions button{border-radius:8px}.ticket-panel #ticketItems{max-height:42vh;overflow:auto}.ticket-panel .subhead{margin-top:14px}.ticket-panel #ticketListPanel{max-height:220px}.ticket-panel .lineitem{grid-template-columns:minmax(0,1fr) 45px 78px 86px}.ticket-panel .lineitem .item-controls{flex-wrap:wrap}.ticket-panel .lineitem .item-controls label:last-child{margin-left:auto}.ticket-panel input,.ticket-panel select{border-radius:8px}@media(max-width:1050px){.layout{grid-template-columns:155px minmax(260px,1fr)}.ticket-panel{position:static;grid-column:1/-1;max-height:none}.ticket-panel #ticketItems{max-height:none}.category-panel{min-height:0}.products{max-height:55vh}}@media(max-width:650px){.wrap{padding:7px}.layout{grid-template-columns:1fr;gap:8px}.category-panel{position:static;min-height:0;padding:10px}.category-panel .section-title{display:none}.category-caption{margin:0 0 7px}.category-nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}.category-btn{width:auto;white-space:nowrap;flex:0 0 auto;background:#f5f8f5;padding:9px 12px}.category-btn.active{background:#e3f5e8}.product-panel{min-height:0}.products{grid-template-columns:repeat(2,minmax(0,1fr));max-height:48vh}.ticket-panel{grid-column:auto;position:static;max-height:none}.ticket-panel #ticketItems{max-height:35vh}.top{border-radius:8px}.top .right{gap:5px}.top .right a{font-size:12px}}
+/* KOLACHO POS: pantalla de venta de dos zonas, flujo tipo Loyverse */
+body{background:#eef2ef;color:#252f29}
+.wrap{max-width:1700px;padding:10px}
+.top{background:#168b45;color:#fff;border:0;border-radius:0;padding:12px 18px;box-shadow:none}
+.top .brand{color:#fff}.top .muted{color:#e1f4e6}.top a{color:#fff;font-weight:800}
+.layout{grid-template-columns:minmax(0,1.35fr) minmax(340px,.85fr);gap:0;margin-top:0;align-items:stretch}
+.panel{border-radius:0;box-shadow:none;border:0;border-right:1px solid #dce4de}
+.product-panel{min-height:calc(100vh - 58px);padding:16px 18px;display:flex;flex-direction:column}
+.product-panel .section-title{padding:2px 0 12px;border-bottom:1px solid #e5ebe6}
+.product-panel .eyebrow-pos{display:none}
+.product-panel h2{font-size:19px;margin:0}
+.search-wrap{background:#fff;border:1px solid #d6e0d9;border-radius:4px;margin:12px 0 14px}
+.products{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-height:none;overflow:auto;align-content:start;flex:1;padding:2px 2px 14px}
+.product{min-height:108px;border:1px solid #e0e7e2;border-radius:4px;background:#fff;padding:10px;box-shadow:none;justify-content:flex-end}
+.product b{font-size:13px;font-weight:650}
+.product small{font-size:12px;color:#168344;font-weight:800}
+.category-footer{border-top:1px solid #dce5de;padding-top:10px;margin-top:8px}
+.category-caption{font-size:10px;letter-spacing:1px;font-weight:900;color:#7a887e;margin:0 0 8px}
+.category-nav{display:flex;flex-direction:row;gap:0;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.category-btn{width:auto;flex:0 0 auto;border:0;border-radius:0;border-bottom:3px solid transparent;background:transparent;padding:12px 16px;color:#58655c;font-weight:750}
+.category-btn:hover{background:#f5f8f5}
+.category-btn.active{background:#f5faf6;color:#168344;border-bottom-color:#ed8c36}
+.category-select-hidden{display:none!important}
+.ticket-panel{position:sticky;top:0;align-self:start;height:calc(100vh - 0px);max-height:100vh;overflow:auto;padding:16px 18px;border-left:1px solid #dce5de}
+.ticket-panel .section-title{border-bottom:1px solid #e5ebe6;padding-bottom:12px}
+.ticket-panel h2{font-size:18px;font-weight:750}
+.ticket-panel .sum{background:#f6f8f6;border-radius:4px;border:0;padding:14px;margin-top:14px}
+.ticket-panel .actions button{border-radius:4px;min-height:46px}
+.ticket-panel .primary{background:#168b45;border-color:#168b45}
+.ticket-panel #ticketItems{max-height:48vh;overflow:auto}
+.ticket-panel .ticket-tabs{padding:8px 0}
+.ticket-panel .ticket-tab{border-radius:4px}
+.ticket-panel input,.ticket-panel select{border-radius:4px}
+@media(max-width:1000px){
+ .layout{grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr)}
+ .products{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ticket-panel{position:static;height:auto;max-height:none}
+ .ticket-panel #ticketItems{max-height:none}
+}
+@media(max-width:650px){
+ .wrap{padding:0}
+ .top{padding:10px 12px}
+ .layout{grid-template-columns:1fr;gap:0}
+ .product-panel{min-height:0;padding:12px}
+ .products{grid-template-columns:repeat(3,minmax(0,1fr));max-height:48vh;overflow:auto;gap:6px}
+ .product{min-height:86px;padding:8px}
+ .product b{font-size:12px}
+ .product small{font-size:11px}
+ .category-btn{padding:10px 12px;font-size:12px}
+ .ticket-panel{grid-column:auto;position:static;height:auto;max-height:none;padding:12px;border-top:8px solid #eef2ef}
+ .ticket-panel #ticketItems{max-height:34vh;overflow:auto}
+ .ticket-panel .lineitem{grid-template-columns:minmax(0,1fr) 38px 68px 76px;gap:4px;font-size:11px}
+ .ticket-panel .lineitem .item-controls{flex-wrap:wrap}
+}
+
+/* Vista de catálogo en lista, inspirada en el ejemplo de Loyverse */
+.products{display:flex;flex-direction:column;gap:0;max-height:calc(100vh - 235px);overflow:auto}
+.product{width:100%;min-height:0;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:0;border-bottom:1px solid #e9eeea;border-radius:0;background:#fff;padding:13px 10px}
+.product b{font-size:14px;font-weight:650;line-height:1.35}
+.product strong{white-space:nowrap;color:#26332b;font-size:14px;font-weight:750}
+.product small{display:none}
+.category-footer{margin:8px 0 4px}
+.category-nav{display:flex;flex-direction:row;overflow-x:auto;gap:5px}
+.category-btn{white-space:nowrap;flex:0 0 auto}
+.ticket-panel .sum{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ticket-panel #checkout{min-width:125px;min-height:48px;font-size:15px}
+@media(max-width:650px){.layout{display:flex;flex-direction:column}.ticket-panel{order:0;width:100%}.product-panel{order:1;width:100%}.products{max-height:none}.product{padding:12px 7px}.ticket-panel .sum{position:sticky;bottom:0;z-index:2;background:#f6f8f6}.ticket-panel #ticketItems{max-height:32vh}}
+
+.debt-client{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;margin:5px 0;border-radius:8px;background:#fff}.debt-client small{display:block;color:#718075;margin-top:4px}.debt-client strong{color:#b42332;white-space:nowrap}
+
+/* Distribución de caja estilo POS: categorías, catálogo y ticket */
+.layout{display:grid;grid-template-columns:190px minmax(320px,1fr) minmax(360px,.88fr);gap:0;align-items:stretch;margin-top:0;min-height:calc(100vh - 58px)}
+.category-panel{display:block!important;position:sticky;top:0;height:calc(100vh - 58px);min-height:0;padding:18px 10px;border-right:1px solid #dce5de;overflow:auto}
+.category-heading{font-size:11px;letter-spacing:1.1px;font-weight:900;color:#7a887e;padding:3px 10px 13px}
+.category-panel .category-nav{display:flex;flex-direction:column;gap:3px;overflow:visible}
+.category-panel .category-btn{width:100%;text-align:left;white-space:normal;border:0;border-radius:6px;border-bottom:0;padding:12px 11px;background:transparent;color:#536157;font-size:13px}
+.category-panel .category-btn.active{background:#e7f5eb;color:#14783b;border-left:3px solid #168b45;font-weight:900}
+.product-panel{min-width:0;min-height:calc(100vh - 58px);padding:17px 20px;display:flex;flex-direction:column;border-right:1px solid #dce5de}
+.product-panel .section-title{padding-bottom:12px;border-bottom:1px solid #e5ebe6}
+.product-panel .search-wrap{margin:13px 0 10px}
+.product-panel .products{max-height:calc(100vh - 190px);flex:1;min-height:180px}
+.ticket-panel{position:sticky;top:0;height:calc(100vh - 58px);max-height:none;min-width:0;overflow:auto;padding:16px 18px}
+.ticket-panel #ticketItems{max-height:38vh}
+.ticket-panel #ticketListPanel{max-height:30vh}
+.ticket-panel .section-title{position:sticky;top:-16px;background:#fff;z-index:3;padding:3px 0 12px}
+.ticket-panel #addTicketCustomer{font-size:13px;letter-spacing:.2px}
+@media(max-width:1050px){.layout{grid-template-columns:155px minmax(260px,1fr)}.ticket-panel{grid-column:1/-1;position:static;height:auto;max-height:none}.category-panel{height:auto;position:static}.product-panel{min-height:0}.product-panel .products{max-height:55vh}}
+@media(max-width:650px){.layout{display:flex;flex-direction:column}.ticket-panel{order:0;width:100%;height:auto;max-height:none}.category-panel{order:1;width:100%;height:auto;padding:10px;border-top:7px solid #eef2ef}.category-heading{padding:2px 4px 7px}.category-panel .category-nav{flex-direction:row;overflow-x:auto;white-space:nowrap}.category-panel .category-btn{width:auto;flex:0 0 auto;white-space:nowrap;padding:9px 12px}.category-panel .category-btn.active{border-left:0;border-bottom:3px solid #168b45}.product-panel{order:2;width:100%;min-height:0;padding:12px}.product-panel .products{max-height:55vh;min-height:0}.ticket-panel .section-title{position:static}.ticket-panel #ticketItems{max-height:32vh}}
+
+#salesScreen{max-width:1600px;margin:12px auto;padding:18px;background:#fff;border:1px solid #dce5de}
+#salesScreen table{width:100%;border-collapse:collapse;min-width:620px}#salesScreen th,#salesScreen td{padding:11px 9px;border-bottom:1px solid #e8eee9;text-align:left;font-size:13px}#salesScreen th{color:#167b3b;background:#f7faf7}#salesScreen .sale-detail-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf1ee}
+@media(max-width:650px){.top .right{flex-wrap:wrap}#salesScreen{padding:12px;margin:8px}}
+
+/* KOLACHO POS Android: experiencia móvil de caja inspirada en POS táctil */
+#mobileCartBar,#mobileCartClose{display:none}
+@media(max-width:650px){
+ html,body{min-height:100%;background:#f5f7f5}
+ body{padding-bottom:env(safe-area-inset-bottom)}
+ .wrap{width:100%;max-width:none;padding:0}
+ .top{position:sticky;top:0;z-index:30;min-height:54px;padding:10px 12px;background:#168b45;color:#fff;border:0;box-shadow:0 2px 8px #102b191c}
+ .top .brand{font-size:17px;letter-spacing:.1px;color:#fff}
+ .top .muted{font-size:11px;color:#e5f5e9}
+ .top .right{gap:5px;flex-wrap:nowrap}
+ .top .right button,.top .right a{font-size:11px;padding:8px 9px;white-space:nowrap}
+ #startupMsg{padding:0 12px}
+ #app .layout{display:flex;flex-direction:column;gap:0;margin:0;min-height:0;padding-bottom:92px}
+ #app .category-panel{order:0;display:block!important;position:sticky;top:54px;z-index:20;width:100%;height:auto;min-height:0;padding:10px 10px 7px;background:#fff;border:0;border-bottom:1px solid #e3e9e4;overflow:hidden}
+ .category-heading{padding:0 4px 7px;font-size:10px}
+ #app .category-panel .category-nav{display:flex;flex-direction:row;gap:7px;overflow-x:auto;overflow-y:hidden;padding:0 1px 5px;white-space:nowrap;scrollbar-width:none}
+ #app .category-panel .category-nav::-webkit-scrollbar{display:none}
+ #app .category-panel .category-btn{width:auto;flex:0 0 auto;white-space:nowrap;padding:9px 13px;border:1px solid #e1e8e3;border-radius:20px;background:#f6f8f6;color:#4f5f54;font-size:12px;font-weight:750}
+ #app .category-panel .category-btn.active{background:#e6f5ea;color:#14783b;border:1px solid #b9dfc4}
+ #app .product-panel{order:1;width:100%;min-width:0;min-height:0;padding:12px 11px 16px;border:0;background:#f5f7f5}
+ #app .product-panel .section-title{padding:2px 2px 9px;border:0}
+ #app .product-panel h2{font-size:18px}
+ #app .product-panel .pill{font-size:11px}
+ #app .product-panel .search-wrap{margin:3px 0 11px;padding:0 12px;border:1px solid #e0e7e2;border-radius:10px;background:#fff}
+ #app .product-panel .search-wrap input{min-height:42px;font-size:14px}
+ #app .product-panel .products{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:none;min-height:0;overflow:visible;align-content:start;padding:0 0 8px}
+ #app .product-panel .product{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;justify-content:initial;gap:4px 9px;width:100%;min-height:82px;padding:10px 9px;text-align:left;white-space:normal;border:1px solid #e3eae4;border-radius:11px;background:#fff;box-shadow:0 1px 3px #173c2410}
+ #app .product-panel .product::before{content:"＋";grid-column:1;grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#e7f5eb;color:#168b45;font-size:21px;font-weight:800}
+ #app .product-panel .product b{grid-column:2;grid-row:1;align-self:end;font-size:12px;line-height:1.3;font-weight:750;overflow-wrap:anywhere}
+ #app .product-panel .product strong{grid-column:2;grid-row:2;justify-self:start;font-size:12px;color:#168344;font-weight:850}
+ #app .product-panel .product:active{transform:scale(.97);background:#eff9f1}
+ #app .ticket-panel{display:none;position:fixed;inset:0;z-index:1100;width:100%;height:100dvh;max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 13px calc(24px + env(safe-area-inset-bottom));border:0;background:#fff}
+ #app.mobile-cart-open .ticket-panel{display:block!important}
+ #app .ticket-panel .section-title{position:sticky;top:-12px;z-index:5;margin:0 -13px;padding:10px 13px;background:#fff;border-bottom:1px solid #e5ebe6}
+ #app .ticket-panel .section-title h2{font-size:19px}
+ #mobileCartClose{display:inline-flex;align-items:center;justify-content:center;padding:8px 11px;border-radius:9px;font-size:13px}
+ #app .ticket-panel #ticketItems{max-height:none;overflow:visible}
+ #app .ticket-panel #ticketListPanel{max-height:none;overflow:visible}
+ #app .ticket-panel .sum{position:sticky;bottom:0;z-index:4;margin:12px -13px 0;padding:13px;background:#fff;border-top:1px solid #dfe7e1;border-radius:0;box-shadow:0 -5px 14px #102b190d}
+ #app .ticket-panel .sum .total{font-size:21px}
+ #app .ticket-panel #checkout{min-width:130px;min-height:48px;border-radius:10px}
+ #app .ticket-panel #addTicketCustomer{min-height:45px;font-size:13px!important}
+ #app .ticket-panel .lineitem{grid-template-columns:minmax(0,1fr) 36px 65px 72px;gap:4px;font-size:11px}
+ #app .ticket-panel .lineitem .item-name{font-size:12px;overflow-wrap:anywhere}
+ #app .ticket-panel .lineitem .item-controls{flex-wrap:wrap;gap:5px}
+ #app .ticket-panel .lineitem .item-controls button{padding:7px 9px}
+ #app .ticket-panel .ticket-tabs{flex-wrap:nowrap}
+ #mobileCartBar{position:fixed;left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));z-index:1000;display:flex;align-items:center;gap:11px;width:calc(100% - 20px);min-height:62px;padding:9px 14px;border:0;border-radius:13px;background:#168b45;color:#fff;box-shadow:0 5px 20px #103b2280;text-align:left}
+ #mobileCartBar .mobile-cart-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#ffffff24;font-size:21px}
+ #mobileCartBar .mobile-cart-meta{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+ #mobileCartBar .mobile-cart-meta b{font-size:13px}
+ #mobileCartBar .mobile-cart-meta small{font-size:11px;color:#e3f4e7;font-weight:500}
+ #mobileCartBar #mobileCartTotal{font-size:15px;white-space:nowrap}
+ #mobileCartBar .mobile-cart-arrow{font-size:25px;line-height:1}
+ #salesScreen{margin:8px!important;padding:12px!important}
+}
+@media(min-width:651px){#mobileCartBar,#mobileCartClose{display:none!important}}
+</style></head><body><div class="wrap">
+<header class="top"><div><div class="brand">🟢 KOLACHO · PUNTO DE VENTA</div><div class="muted">Tickets abiertos, ventas y cobros</div></div><div class="right"><button type="button" id="showPOS" class="primary">Punto de venta</button><button type="button" id="showSales">Historial de ventas</button><a href="./fiados.html">Kolacho Fiados</a><button id="logout">Salir</button></div></header>
+<p id="startupMsg" class="msg" role="status" style="margin:10px 0;color:#b42332">Conectando con KOLACHO POS…</p>
+<section id="login" class="panel hidden"><p id="loginMsg" class="msg"></p></section>
+<main id="app" class="hidden"><div class="layout">
+<section class="panel category-panel"><div class="category-heading">CATEGORÍAS</div><nav id="categoryNav" class="category-nav"><button type="button" class="category-btn active" data-category="">Todos los artículos</button></nav><select id="category" class="category-select-hidden"><option value="">Todos los artículos</option></select></section>
+<section class="panel product-panel"><div class="section-title"><div><div class="eyebrow-pos">CATÁLOGO</div><h2>Artículos</h2></div><span class="pill" id="productCount">0 artículos</span></div><div class="search-wrap"><span>⌕</span><input id="search" placeholder="Buscar artículo..." autocomplete="off"></div><div id="products" class="products"></div></section>
+<section class="panel ticket-panel"><div class="section-title"><h2>Ticket</h2><div class="right"><button type="button" id="mobileCartClose">← Volver</button><button type="button" id="openTicketsToggle">TICKETS ABIERTOS</button><button class="primary" id="newTicket">＋</button></div></div><div style="margin:12px 0 8px"><button type="button" id="addTicketCustomer" style="display:block;width:100%;min-height:48px;background:#e7f6eb;color:#087a35;border:2px solid #159447;border-radius:9px;font-size:15px;font-weight:950">＋ AÑADIR CLIENTE AL TICKET</button></div><label>Cliente asignado</label><select id="customer"><option value="">Cliente: venta mostrador</option></select><input id="ticketName" placeholder="Nombre del ticket"><div id="ticketItems"><div class="empty">Crea un ticket y agrega productos.</div></div><div class="sum"><div><span>Total</span><div class="total" id="total">$0</div></div><button class="primary" id="checkout">COBRAR</button></div><label>Observación</label><input id="notes" placeholder="Opcional"><div class="actions"><button id="saveTicket">Guardar pendiente</button></div><p id="ticketMsg" class="msg"></p>
+<div class="subhead"><div class="section-title"><h3>Tickets abiertos</h3><button id="refresh">↻</button></div><div id="ticketListPanel" class="hidden"><div id="debtClients"></div><div class="subhead"><h3>Ventas pendientes</h3><div id="tickets"></div></div></div></div>
+<div class="actions"><button id="split">Dividir seleccionados</button><button id="merge">Unir con seleccionado</button></div><div class="tools" style="margin-top:8px"><select id="destinationTicket"><option value="">Trasladar artículos al ticket...</option></select><button id="moveSelected">Mover seleccionados</button></div><p class="muted">Marca un ticket de la lista para unirlo al ticket activo. Para dividir, marca los artículos del ticket activo.</p>
+</section></div><button type="button" id="mobileCartBar" aria-label="Ver carrito"><span class="mobile-cart-icon">🛒</span><span class="mobile-cart-meta"><b id="mobileCartCount">0 artículos</b><small>Ver ticket y cobrar</small></span><strong id="mobileCartTotal">$0 COP</strong><span class="mobile-cart-arrow">›</span></button></main><section id="salesScreen" class="panel hidden" style="margin-top:12px"><div class="section-title"><div><h2>Historial de ventas</h2><p class="muted">Consulta las ventas registradas y revisa sus artículos.</p></div><button type="button" id="reloadSales">Actualizar</button></div><div id="salesMessage" class="muted" style="padding:12px 0"></div><div id="salesTable" class="tablewrap"></div><div id="saleDetail" class="subhead hidden"></div></section></div>
+<div id="customerPicker" class="modal hidden"><div class="modalbox"><h2>Añadir cliente al ticket</h2><p class="muted">Busca el cliente por nombre o teléfono y selecciónalo.</p><input id="customerSearch" type="search" placeholder="Buscar cliente..."><div id="customerResults" style="max-height:45vh;overflow:auto"></div><div class="actions"><button id="createCustomerFromPicker">＋ Crear cliente nuevo</button><button id="closeCustomerPicker">Cerrar</button></div></div></div>
+<div id="payModal" class="modal hidden"><div class="modalbox"><h2>Finalizar ticket</h2><p class="muted" id="payTotal"></p><label>Cliente</label><div class="tools"><select id="payCustomer"><option value="">Venta mostrador</option></select><button type="button" id="newPayCustomer">＋ Nuevo</button></div><label>Tipo de venta</label><select id="saleType"><option value="contado">Contado</option><option value="fiado">Fiado</option></select><label>Medio de pago</label><select id="payment"><option>Efectivo</option><option>Nequi</option><option>Daviplata</option><option>Transferencia</option><option>Otro</option></select><label>Valor recibido ahora (dejar total para pago completo)</label><input id="paidNow" type="number" min="0" step="1"><p class="muted">Si el pago es parcial, el saldo restante queda como deuda del cliente.</p><div class="actions"><button id="cancelPay">Cancelar</button><button class="primary" id="confirmPay">Confirmar cobro</button></div><p id="payMsg" class="msg"></p></div></div>
+
+
+<script>
+"use strict";
+(async()=>{
+try{await Promise.race([window.supabaseReady,new Promise((_,reject)=>setTimeout(()=>reject(new Error("La conexión tardó demasiado al cargar el servicio de acceso.")),15000))]);}
+catch(e){document.getElementById("startupMsg").textContent=e?.message||"No se pudo cargar el servicio de acceso.";return;}
+const URL="https://eflveqrxhrwvpnflzvnf.supabase.co",KEY="sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P";
+const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id),money=n=>"$"+Number(n||0).toLocaleString("es-CO")+" COP",safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let user=null,products=[],customers=[],tickets=[],movements=[],active=null,selectedTicket=null;
+function say(id,t,ok=false){$(id).textContent=t;$(id).style.color=ok?"#168344":"#b42332"}
+function sum(items){return (items||[]).reduce((a,x)=>a+Number(x.qty||0)*Number(x.price||0),0)}
+async function loadBase(){const r=await fetch("./fiados-catalogo.json",{cache:"no-store"});const raw=await r.json();return raw.map(p=>({ref:String(p[0]),name:p[1],category:p[2]||"Otros",price:Number(p[3]||0),stock:0,active:true}))}
+async function refresh(){const [c,p,t,m]=await Promise.all([db.from("fiados_customers").select("*").order("name"),db.from("fiados_products").select("*"),db.from("fiados_open_tickets").select("*").eq("status","open").order("updated_at",{ascending:false}),db.from("fiados_movements").select("customer_id,kind,amount")]);if(c.error||p.error||t.error||m.error){say("ticketMsg","No se pudieron cargar datos. Verifica las tablas de KOLACHO FIADOS y POS en Supabase.");return}
+customers=c.data||[];movements=m.data||[];let base=await loadBase(),saved=p.data||[],map=new Map(saved.map(x=>[x.product_ref,x]));products=base.map(x=>map.has(x.ref)?{...x,...map.get(x.ref)}:x);saved.filter(x=>x.product_ref.startsWith("custom-")).forEach(x=>products.push({...x,ref:x.product_ref}));tickets=t.data||[];
+$("customer").innerHTML='<option value="">Cliente: venta mostrador</option>'+customers.map(x=>'<option value="'+x.id+'">'+safe(x.name)+'</option>').join("");
+if(active)active=tickets.find(x=>x.id===active.id)||null;if(!active&&tickets.length)active=tickets[0];renderProducts();renderTickets();renderActive()}
+function renderProducts(){const q=$("search").value.toLowerCase(),cat=$("category").value,cats=[...new Set(products.map(x=>x.category||"Otros"))].sort(),old=cat,found=products.filter(p=>p.active!==false&&(!cat||p.category===cat)&&(!q||(p.name+" "+p.ref).toLowerCase().includes(q))).slice(0,180);$("category").innerHTML='<option value="">Todos los artículos</option>'+cats.map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join("");$("category").value=cats.includes(old)?old:"";$("categoryNav").innerHTML='<button type="button" class="category-btn '+(!old?"active":"")+'" data-category="">Todos los artículos</button>'+cats.map(x=>'<button type="button" class="category-btn '+(old===x?"active":"")+'" data-category="'+safe(x)+'">'+safe(x)+'</button>').join("");document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{$("category").value=b.dataset.category;renderProducts()});$("productCount").textContent=found.length+" artículos";$("products").innerHTML=found.map(p=>'<button class="product" data-add="'+safe(p.ref)+'"><b>'+safe(p.name)+'</b><strong>'+(Number(p.price)>0?money(p.price):"Consultar")+"</strong></button>").join("")||'<div class="empty">No hay coincidencias.</div>';document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{b.classList.remove("just-added");void b.offsetWidth;b.classList.add("just-added");animateProductToCart(b);addProduct(b.dataset.add);setTimeout(()=>b.classList.remove("just-added"),650)})}
+function animateProductToCart(button){
+if(!button)return;
+const from=button.getBoundingClientRect();
+const clone=button.cloneNode(true);
+clone.classList.remove("just-added");
+clone.removeAttribute("data-add");
+clone.style.cssText="position:fixed;left:"+from.left+"px;top:"+from.top+"px;width:"+from.width+"px;height:"+from.height+"px;margin:0;z-index:2147483647;pointer-events:none;opacity:1;transform-origin:center center;box-shadow:0 10px 28px #15944766;border:2px solid #159447;border-radius:14px;background:#fff;will-change:transform,opacity";
+document.body.appendChild(clone);
+const target=document.createElement("div");
+target.textContent="🛒";
+target.setAttribute("aria-label","Carrito");
+target.style.cssText="position:fixed;right:18px;top:14px;width:52px;height:52px;border-radius:50%;background:#159447;color:#fff;display:grid;place-items:center;font-size:28px;z-index:2147483646;box-shadow:0 5px 20px #15944788;pointer-events:none";
+document.body.appendChild(target);
+const rect=target.getBoundingClientRect();
+const dx=rect.left+rect.width/2-(from.left+from.width/2);
+const dy=rect.top+rect.height/2-(from.top+from.height/2);
+if(typeof clone.animate==="function"){
+const animation=clone.animate([
+{transform:"translate(0px,0px) scale(1)",opacity:1,borderRadius:"14px"},
+{transform:"translate("+dx+"px,"+dy+"px) scale(.16)",opacity:.08,borderRadius:"50%"}
+],{duration:850,easing:"cubic-bezier(.18,.72,.25,1)",fill:"forwards"});
+animation.onfinish=()=>clone.remove();
+}else{
+clone.style.transition="transform 850ms cubic-bezier(.18,.72,.25,1),opacity 850ms ease";
+requestAnimationFrame(()=>{clone.style.transform="translate("+dx+"px,"+dy+"px) scale(.16)";clone.style.opacity=".08"});
+setTimeout(()=>clone.remove(),900);
+}
+setTimeout(()=>{
+if(target.isConnected){
+if(typeof target.animate==="function")target.animate([{transform:"scale(1)"},{transform:"scale(1.28)"},{transform:"scale(1)"}],{duration:260});
+setTimeout(()=>target.remove(),300);
+}
+},900);
+}
+async function addProduct(ref){if(!active)await createTicket();if(!active)return;const p=products.find(x=>x.ref===ref);if(!p)return;let item=active.items.find(x=>x.ref===ref);if(item)item.qty++;else{let price=Number(p.price)||0;if(price<=0){let v=prompt("Precio por unidad de "+p.name);if(v===null)return;price=Number(v);if(!Number.isFinite(price)||price<=0)return alert("Escribe un precio válido.");}active.items.push({ref:p.ref,name:p.name,price,qty:1})}renderActive();await persistActive()}
+async function createTicket(){const r=await db.from("fiados_open_tickets").insert({owner_id:user.id,ticket_name:"Ticket nuevo",items:[],status:"open"}).select("*").single();if(r.error){say("ticketMsg","No se pudo crear el ticket: "+r.error.message);return}active=r.data;await refresh();active=tickets.find(x=>x.id===r.data.id)||r.data;renderActive()}
+function updateMobileCartBar(){const count=(active?.items||[]).reduce((n,x)=>n+Number(x.qty||0),0);$("mobileCartCount").textContent=count+" artículos";$("mobileCartTotal").textContent=money(sum(active?.items));$("mobileCartBar").setAttribute("aria-label","Ver carrito, "+count+" artículos, total "+money(sum(active?.items)))}
+function renderActive(){updateMobileCartBar();if(!active){$("customer").value="";$("ticketName").value="";$("notes").value="";$("ticketItems").innerHTML='<div class="empty">Crea un ticket y agrega productos.</div>';$("total").textContent=money(0);return;}$("customer").value=active.customer_id||"";$("ticketName").value=active.ticket_name||"";$("notes").value=active.notes||"";const rows=(active.items||[]).map((x,i)=>'<div class="lineitem"><div class="item-name">'+safe(x.name)+'</div><div class="item-qty">'+Number(x.qty)+'</div><div class="item-price">'+money(x.price)+'</div><div class="item-subtotal">'+money(x.price*x.qty)+'</div><div class="item-controls"><label><input type="checkbox" data-line="'+i+'"> Seleccionar</label><button data-q="'+i+'" data-d="-1">−</button><button data-q="'+i+'" data-d="1">+</button><button class="danger" data-remove="'+i+'">Quitar</button><label>Precio <input type="number" min="0" step="1" data-price="'+i+'" value="'+Number(x.price)+'" style="width:100px;margin:0"></label></div></div>').join("");$("ticketItems").innerHTML=(active.items||[]).length?'<div class="ticket-columns"><span>Producto</span><span style="text-align:center">Cant.</span><span style="text-align:right">Precio</span><span style="text-align:right">Subtotal</span></div>'+rows:'<div class="empty">Este ticket está vacío. Agrega productos.</div>';$("total").textContent=money(sum(active.items));document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{let x=active.items[+b.dataset.q];x.qty+=+b.dataset.d;if(x.qty<=0)active.items.splice(+b.dataset.q,1);renderActive();persistActive()});document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{active.items.splice(+b.dataset.remove,1);renderActive();persistActive()});document.querySelectorAll("[data-price]").forEach(i=>i.onchange=()=>{const v=Number(i.value);if(!Number.isFinite(v)||v<0)return;active.items[+i.dataset.price].price=v;renderActive();persistActive()})}
+async function persistActive(){if(!active)return;active.customer_id=$("customer").value||null;active.ticket_name=$("ticketName").value.trim()||"Ticket";active.notes=$("notes").value;const r=await db.from("fiados_open_tickets").update({customer_id:active.customer_id,ticket_name:active.ticket_name,notes:active.notes,items:active.items,updated_at:new Date().toISOString()}).eq("id",active.id);if(r.error)say("ticketMsg","No se pudo guardar el ticket: "+r.error.message);else{tickets=tickets.map(t=>t.id===active.id?{...active}:t);renderTickets()}}
+function renderTickets(){$("destinationTicket").innerHTML='<option value="">Trasladar artículos al ticket...</option>'+tickets.filter(t=>t.id!==active?.id).map(t=>'<option value="'+t.id+'">'+safe(t.ticket_name)+' · '+safe(customers.find(c=>c.id===t.customer_id)?.name||"Mostrador")+'</option>').join("");const debts=customers.map(c=>({c,balance:movements.filter(x=>x.customer_id===c.id).reduce((a,x)=>a+(x.kind==="fiado"?1:-1)*Number(x.amount||0),0)})).filter(x=>x.balance>0).sort((a,b)=>b.balance-a.balance);$("debtClients").innerHTML='<h3 style="margin:12px 0 6px">Clientes con deuda</h3>'+ (debts.length?debts.map(({c,balance})=>'<button type="button" class="ticket debt-client '+(active?.customer_id===c.id?"active":"")+'" data-debt-customer="'+c.id+'"><span><b>'+safe(c.name)+'</b><small>'+(safe(c.phone||"Cliente"))+'</small></span><strong>'+money(balance)+'</strong></button>').join(""):'<div class="empty">No hay clientes con deuda pendiente.</div>');const tabs=tickets.map(t=>'<button type="button" class="ticket-tab '+(active?.id===t.id?"active":"")+'" data-open="'+t.id+'"><b>'+safe(t.ticket_name)+'</b><small>'+safe(customers.find(c=>c.id===t.customer_id)?.name||"Venta mostrador")+' · '+money(sum(t.items))+'</small></button>').join("");$("tickets").innerHTML='<div class="ticket-tabs">'+tabs+'</div>'+(tickets.length?'<div class="muted">Selecciona una venta pendiente para cambiar de ticket.</div>':'<div class="empty">No hay ventas pendientes.</div>')+tickets.map(t=>'<div class="ticket '+(active?.id===t.id?"active":"")+'"><label style="display:flex;align-items:center;gap:9px;flex:1;margin:0"><input type="checkbox" data-merge="'+t.id+'" style="width:auto;margin:0"><span><b>'+safe(t.ticket_name)+'</b><small>'+(customers.find(c=>c.id===t.customer_id)?.name||"Venta mostrador")+' · '+(t.items||[]).length+' productos</small></span></label><div class="right"><b>'+money(sum(t.items))+'</b><button type="button" data-open="'+t.id+'">Abrir</button></div></div>').join("");document.querySelectorAll('[data-open]').forEach(i=>i.onclick=()=>{active=tickets.find(t=>t.id===i.dataset.open);renderActive();renderTickets()});document.querySelectorAll('[data-debt-customer]').forEach(b=>b.onclick=async()=>{const customerId=b.dataset.debtCustomer;if(!active){await createTicket();}if(!active)return;active.customer_id=customerId;$("customer").value=customerId;await persistActive();renderActive();renderTickets();$("ticketListPanel").classList.add("hidden");$("openTicketsToggle").textContent="TICKETS ABIERTOS";say("ticketMsg","Cliente con deuda asignado al ticket.",true)})}
+$("newTicket").onclick=createTicket;$("mobileCartBar").onclick=()=>{$("app").classList.add("mobile-cart-open")};$("mobileCartClose").onclick=()=>{$("app").classList.remove("mobile-cart-open")};$("saveTicket").onclick=async()=>{if(!active||!active.items?.length)return say("ticketMsg","Agrega productos antes de guardar el ticket.");await persistActive();const savedName=active.ticket_name||"Ticket";active=null;renderActive();renderTickets();say("ticketMsg",savedName+" guardado. Ya puedes iniciar una venta nueva o abrir otro ticket.",true)};$("openTicketsToggle").onclick=()=>{$("ticketListPanel").classList.toggle("hidden");$("openTicketsToggle").textContent=$("ticketListPanel").classList.contains("hidden")?"Tickets abiertos":"Ocultar tickets"};
+$("customer").onchange=persistActive;
+function renderCustomerResults(){const q=$("customerSearch").value.trim().toLowerCase();const matches=customers.filter(c=>(c.name||"").toLowerCase().includes(q)||(c.phone||"").toLowerCase().includes(q));$("customerResults").innerHTML=matches.length?matches.map(c=>'<button type="button" class="ticket" data-pick-customer="'+c.id+'"><span><b>'+safe(c.name)+'</b><small>'+safe(c.phone||"Sin teléfono")+'</small></span><strong>＋</strong></button>').join(""):'<div class="empty">No encontré ese cliente. Puedes crearlo.</div>';document.querySelectorAll("[data-pick-customer]").forEach(b=>b.onclick=async()=>{if(!active)await createTicket();if(!active)return;const id=b.dataset.pickCustomer;$("customer").value=id;active.customer_id=id;await persistActive();renderActive();renderTickets();$("customerPicker").classList.add("hidden");$("customerSearch").value="";say("ticketMsg","Cliente asignado. Ya puedes agregar sus productos.",true)})}
+$("addTicketCustomer").onclick=()=>{$("customerPicker").classList.remove("hidden");$("customerSearch").value="";renderCustomerResults();$("customerSearch").focus()};
+$("customerSearch").oninput=renderCustomerResults;
+$("closeCustomerPicker").onclick=()=>$("customerPicker").classList.add("hidden");
+$("createCustomerFromPicker").onclick=async()=>{const name=prompt("Nombre del nuevo cliente:");if(!name||!name.trim())return;const phone=prompt("Teléfono del cliente (opcional):")||null;const r=await db.from("fiados_customers").insert({owner_id:user.id,name:name.trim(),phone}).select("*").single();if(r.error)return say("ticketMsg","No se pudo crear el cliente: "+r.error.message);customers.push(r.data);$("customer").innerHTML='<option value="">Cliente: venta mostrador</option>'+customers.map(x=>'<option value="'+x.id+'">'+safe(x.name)+'</option>').join("");if(!active)await createTicket();if(!active)return;$("customer").value=r.data.id;active.customer_id=r.data.id;await persistActive();renderActive();renderTickets();$("customerPicker").classList.add("hidden");say("ticketMsg","Cliente creado y asignado. Ya puedes agregar sus productos.",true)};
+$("ticketName").onchange=persistActive;$("notes").onchange=persistActive;
+$("split").onclick=async()=>{if(!active)return;const indexes=[...document.querySelectorAll("[data-line]:checked")].map(x=>+x.dataset.line);if(!indexes.length)return say("ticketMsg","Marca los productos que quieres separar.");const sourceId=active.id;const r=await db.rpc("kolacho_split_ticket",{p_source_ticket_id:sourceId,p_indexes:indexes});if(r.error)return say("ticketMsg","No se pudo dividir el ticket: "+r.error.message);await refresh();active=tickets.find(t=>t.id===sourceId)||null;renderActive();say("ticketMsg","Ticket dividido correctamente.",true)};
+$("merge").onclick=async()=>{if(!active)return say("ticketMsg","Abre primero el ticket que recibirá los artículos.");const picked=[...document.querySelectorAll("[data-merge]:checked")].map(x=>x.dataset.merge).filter(id=>id!==active.id);if(picked.length!==1)return say("ticketMsg","Marca exactamente un ticket distinto al activo para unirlo.");const source=tickets.find(t=>t.id===picked[0]);if(!source)return say("ticketMsg","No encontré el ticket seleccionado.");if((active.customer_id||null)!==(source.customer_id||null))return say("ticketMsg","No puedes unir tickets de clientes diferentes. Asigna primero el mismo cliente a ambos.");if(!confirm("¿Unir "+source.ticket_name+" al ticket activo?"))return;const keepId=active.id;const r=await db.rpc("kolacho_merge_tickets",{p_target_ticket_id:keepId,p_source_ticket_id:source.id});if(r.error)return say("ticketMsg","No se pudieron unir los tickets: "+r.error.message);await refresh();active=tickets.find(t=>t.id===keepId)||null;renderActive();say("ticketMsg","Tickets unidos correctamente.",true)};
+$("moveSelected").onclick=async()=>{if(!active)return say("ticketMsg","Abre primero un ticket.");const indexes=[...document.querySelectorAll("[data-line]:checked")].map(x=>+x.dataset.line);const destination=$("destinationTicket").value;if(!indexes.length)return say("ticketMsg","Marca los artículos que quieres trasladar.");if(!destination)return say("ticketMsg","Selecciona el ticket que recibirá los artículos.");const target=tickets.find(t=>t.id===destination);if(!target)return say("ticketMsg","No encontré el ticket de destino.");if((active.customer_id||null)!==(target.customer_id||null))return say("ticketMsg","Para trasladar artículos, ambos tickets deben tener el mismo cliente.");if(!confirm("¿Trasladar los artículos seleccionados a "+target.ticket_name+"?"))return;const sourceId=active.id;const r=await db.rpc("kolacho_move_ticket_items",{p_source_ticket_id:sourceId,p_target_ticket_id:destination,p_indexes:indexes});if(r.error)return say("ticketMsg","No se pudieron trasladar los artículos: "+r.error.message);await refresh();active=tickets.find(t=>t.id===sourceId)||null;renderActive();say("ticketMsg","Artículos trasladados correctamente.",true)};
+$("refresh").onclick=refresh;
+$("checkout").onclick=async()=>{if(!active||!active.items.length)return say("ticketMsg","Agrega productos antes de cobrar.");await persistActive();$("payCustomer").innerHTML='<option value="">Venta mostrador</option>'+customers.map(x=>'<option value="'+x.id+'">'+safe(x.name)+'</option>').join("");$("payCustomer").value=active.customer_id||"";$("payTotal").textContent="Total del ticket: "+money(sum(active.items));$("paidNow").value=sum(active.items);$("payModal").classList.remove("hidden")};
+$("newPayCustomer").onclick=async()=>{const name=prompt("Nombre del nuevo cliente:");if(!name||!name.trim())return;const phone=prompt("Teléfono del cliente (opcional):")||null;const r=await db.from("fiados_customers").insert({owner_id:user.id,name:name.trim(),phone}).select("*").single();if(r.error)return say("payMsg","No se pudo crear el cliente: "+r.error.message);customers.push(r.data);$("payCustomer").innerHTML='<option value="">Venta mostrador</option>'+customers.map(x=>'<option value="'+x.id+'">'+safe(x.name)+'</option>').join("");$("payCustomer").value=r.data.id;$("customer").value=r.data.id;await persistActive();say("payMsg","Cliente creado y seleccionado.",true)};
+$("cancelPay").onclick=()=>$("payModal").classList.add("hidden");
+$("confirmPay").onclick=async()=>{
+ const type=$("saleType").value,paid=Number($("paidNow").value),total=sum(active?.items);
+ $("customer").value=$("payCustomer").value||"";await persistActive();
+ if(!active||!active.items.length)return say("payMsg","El ticket está vacío.");
+ if(!Number.isFinite(paid)||paid<0||paid>total)return say("payMsg","El valor recibido debe estar entre $0 y el total.");
+ if(type==="fiado"&&!$("customer").value)return say("payMsg","Selecciona un cliente para dejar saldo pendiente.");
+ if(type==="contado"&&paid<total)return say("payMsg","Para una venta de contado, el pago debe cubrir el total. Usa Fiado para un pago parcial.");
+ const btn=$("confirmPay");btn.disabled=true;
+ const result=await db.rpc("kolacho_checkout_ticket",{
+  p_ticket_id:active.id,p_sale_type:type,p_payment_method:$("payment").value,p_paid:paid
+ });
+ btn.disabled=false;
+ if(result.error)return say("payMsg","No se pudo finalizar el cobro. No se cerró el ticket: "+result.error.message);
+ const sale=result.data?.[0];
+ $("payModal").classList.add("hidden");active=null;await refresh();
+ say("ticketMsg","Venta #"+sale.receipt_number+" finalizada correctamente.",true);
+};
+$("search").oninput=renderProducts;$("category").onchange=renderProducts;
+$("logout").onclick=async()=>{await db.auth.signOut();location.href="./fiados.html"};
+async function loadSalesHistory(){const box=$("salesTable"),msg=$("salesMessage");box.innerHTML="";$("saleDetail").classList.add("hidden");msg.textContent="Cargando ventas…";const r=await db.from("fiados_sales").select("id,receipt_number,customer_id,sale_type,payment_method,total,created_at").order("created_at",{ascending:false}).limit(60);if(r.error){msg.textContent="No se pudo cargar el historial: "+r.error.message;return}const rows=r.data||[];if(!rows.length){msg.textContent="Todavía no hay ventas registradas.";return}const names=new Map(customers.map(c=>[c.id,c.name]));msg.textContent=rows.length+" ventas recientes";box.innerHTML='<table><thead><tr><th>Recibo</th><th>Fecha</th><th>Cliente</th><th>Tipo</th><th>Total</th><th></th></tr></thead><tbody>'+rows.map(x=>'<tr><td>#'+x.receipt_number+'</td><td>'+new Date(x.created_at).toLocaleString("es-CO")+'</td><td>'+safe(names.get(x.customer_id)||"Venta mostrador")+'</td><td>'+safe(x.sale_type)+'</td><td><b>'+money(x.total)+'</b></td><td><button type="button" data-sale-detail="'+x.id+'">Ver</button></td></tr>').join("")+'</tbody></table>';document.querySelectorAll("[data-sale-detail]").forEach(b=>b.onclick=async()=>{const d=$("saleDetail");d.classList.remove("hidden");d.innerHTML="<h3>Detalle de venta</h3><p class=muted>Cargando artículos…</p>";const q=await db.from("fiados_sale_items").select("product_name,quantity,unit_price,line_total").eq("sale_id",b.dataset.saleDetail).order("created_at");if(q.error){d.innerHTML='<p class="msg">No se pudo cargar el detalle: '+safe(q.error.message)+'</p>';return}d.innerHTML='<h3>Artículos de la venta</h3>'+(q.data||[]).map(it=>'<div class="sale-detail-line"><span>'+safe(it.product_name)+' × '+Number(it.quantity)+'</span><b>'+money(it.line_total)+'</b></div>').join("")||'<p class="muted">Sin artículos registrados.</p>';d.scrollIntoView({behavior:"smooth",block:"nearest"})})}
+$("showPOS").onclick=()=>{$("salesScreen").classList.add("hidden");$("app").classList.remove("hidden");$("showPOS").classList.add("primary");$("showSales").classList.remove("primary")};
+$("showSales").onclick=async()=>{$("app").classList.add("hidden");$("salesScreen").classList.remove("hidden");$("showSales").classList.add("primary");$("showPOS").classList.remove("primary");await loadSalesHistory()};
+$("reloadSales").onclick=loadSalesHistory;
+async function boot(){const s=await db.auth.getUser();if(s.error)throw s.error;user=s.data.user;if(!user)throw new Error("No se pudo verificar la sesión.");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("startupMsg").textContent="Cargando productos y tickets…";try{await refresh();$("startupMsg").textContent="";}catch(err){$("startupMsg").textContent="El POS abrió, pero no pudo cargar los datos: "+(err?.message||"error de conexión")+". Revisa la conexión y pulsa Actualizar.";}}
+if(!db){$("startupMsg").textContent="No cargó el servicio de acceso. Recarga la página o intenta con otra conexión.";}else{(async()=>{try{const result=await Promise.race([db.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("La verificación de sesión tardó demasiado.")),10000))]);if(result.error)throw result.error;if(result.data.session){await boot();return}location.replace("./admin.html");}catch(err){$("startupMsg").textContent="No se pudo iniciar el POS: "+(err?.message||"error de sesión")+". Vuelve a entrar por KOLACHO VIP y abre el POS otra vez.";}})();}
+
+})();
+</script></body></html>
