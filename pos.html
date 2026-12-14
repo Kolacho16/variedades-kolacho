@@ -36,29 +36,32 @@ const from=button.getBoundingClientRect();
 const clone=button.cloneNode(true);
 clone.classList.remove("just-added");
 clone.removeAttribute("data-add");
-clone.style.cssText="position:fixed!important;left:"+from.left+"px!important;top:"+from.top+"px!important;width:"+from.width+"px!important;height:"+from.height+"px!important;margin:0!important;z-index:2147483647!important;pointer-events:none!important;opacity:1!important;transform:none!important;box-shadow:0 10px 28px #15944766!important;border:2px solid #159447!important;border-radius:14px!important;background:#ffffff!important;transition:none!important;will-change:left,top,width,height,opacity,border-radius";
+clone.style.cssText="position:fixed;left:"+from.left+"px;top:"+from.top+"px;width:"+from.width+"px;height:"+from.height+"px;margin:0;z-index:2147483647;pointer-events:none;opacity:1;transform-origin:center center;box-shadow:0 10px 28px #15944766;border:2px solid #159447;border-radius:14px;background:#fff;will-change:transform,opacity";
 document.body.appendChild(clone);
 const target=document.createElement("div");
 target.textContent="🛒";
 target.setAttribute("aria-label","Carrito");
-target.style.cssText="position:fixed;right:18px;top:14px;width:52px;height:52px;border-radius:50%;background:#159447;color:#fff;display:grid;place-items:center;font-size:28px;z-index:2147483646;box-shadow:0 5px 20px #15944788;pointer-events:none;opacity:1";
+target.style.cssText="position:fixed;right:18px;top:14px;width:52px;height:52px;border-radius:50%;background:#159447;color:#fff;display:grid;place-items:center;font-size:28px;z-index:2147483646;box-shadow:0 5px 20px #15944788;pointer-events:none";
 document.body.appendChild(target);
 const rect=target.getBoundingClientRect();
-const left=rect.left+rect.width/2-17,top=rect.top+rect.height/2-17;
-void clone.offsetWidth;
-requestAnimationFrame(()=>{
-clone.style.transition="left 850ms cubic-bezier(.18,.72,.25,1),top 850ms cubic-bezier(.18,.72,.25,1),width 850ms ease,height 850ms ease,opacity 850ms ease,border-radius 850ms ease";
-clone.style.left=left+"px";
-clone.style.top=top+"px";
-clone.style.width="34px";
-clone.style.height="34px";
-clone.style.borderRadius="50%";
-clone.style.opacity="0.12";
-});
+const dx=rect.left+rect.width/2-(from.left+from.width/2);
+const dy=rect.top+rect.height/2-(from.top+from.height/2);
+if(typeof clone.animate==="function"){
+const animation=clone.animate([
+{transform:"translate(0px,0px) scale(1)",opacity:1,borderRadius:"14px"},
+{transform:"translate("+dx+"px,"+dy+"px) scale(.16)",opacity:.08,borderRadius:"50%"}
+],{duration:850,easing:"cubic-bezier(.18,.72,.25,1)",fill:"forwards"});
+animation.onfinish=()=>clone.remove();
+}else{
+clone.style.transition="transform 850ms cubic-bezier(.18,.72,.25,1),opacity 850ms ease";
+requestAnimationFrame(()=>{clone.style.transform="translate("+dx+"px,"+dy+"px) scale(.16)";clone.style.opacity=".08"});
+setTimeout(()=>clone.remove(),900);
+}
 setTimeout(()=>{
-clone.remove();
-target.animate&&target.animate([{transform:"scale(1)"},{transform:"scale(1.28)"},{transform:"scale(1)"}],{duration:260});
+if(target.isConnected){
+if(typeof target.animate==="function")target.animate([{transform:"scale(1)"},{transform:"scale(1.28)"},{transform:"scale(1)"}],{duration:260});
 setTimeout(()=>target.remove(),300);
+}
 },900);
 }
 function addProduct(ref){if(!active){say("ticketMsg","Primero crea un ticket.");return}const p=products.find(x=>x.ref===ref);if(!p)return;let item=active.items.find(x=>x.ref===ref);if(item)item.qty++;else{let price=Number(p.price)||0;if(price<=0){let v=prompt("Precio por unidad de "+p.name);if(v===null)return;price=Number(v);if(!Number.isFinite(price)||price<=0)return alert("Escribe un precio válido.");}active.items.push({ref:p.ref,name:p.name,price,qty:1})}renderActive();persistActive()}
