@@ -193,7 +193,15 @@ body{background:#eef2ef;color:#252f29}
 
 .customer-embedded-shortcut{display:none}
 html.embedded-pos .customer-embedded-shortcut{display:block;position:fixed;top:10px;right:10px;z-index:20;min-width:46px;min-height:44px;padding:7px 9px;border-radius:11px;background:#f0f8f2;border:1px solid #cfe3d4;color:#168344;font-size:20px;font-weight:900;box-shadow:0 2px 8px #183b2420}
-\n/* Encabezado simplificado: volver a Fiados y acciones de cuenta */\n.back-fiados{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:8px;background:#f1f6f2;color:#176b37!important;text-decoration:none;font-weight:850;white-space:nowrap}\n.account-actions{display:flex;flex-direction:column;align-items:stretch;gap:5px}\n.account-actions #logout,.account-actions .customer-shortcut{width:100%;min-width:48px;min-height:38px}\nhtml.embedded-pos .top{display:flex!important;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:#168b45}\nhtml.embedded-pos .back-fiados{font-size:12px;padding:7px 9px}\nhtml.embedded-pos .customer-embedded-shortcut{display:none!important}\n</style></head><body><div class="wrap">
+
+/* Encabezado simplificado: volver a Fiados y acciones de cuenta */
+.back-fiados{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:8px;background:#f1f6f2;color:#176b37!important;text-decoration:none;font-weight:850;white-space:nowrap}
+.account-actions{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+.account-actions #logout,.account-actions .customer-shortcut{width:100%;min-width:48px;min-height:38px}
+html.embedded-pos .top{display:flex!important;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:#168b45}
+html.embedded-pos .back-fiados{font-size:12px;padding:7px 9px}
+html.embedded-pos .customer-embedded-shortcut{display:none!important}
+</style></head><body><div class="wrap">
 <header class="top"><a class="back-fiados" id="backFiados" href="https://kolacho16.github.io/variedades-kolacho/fiados.html" target="_top">← Volver a KOLACHO FIADOS</a><div class="right"><button type="button" id="showPOS" class="hidden">Punto de venta</button><button type="button" id="showSales" class="hidden">Historial de ventas</button><div class="account-actions"><button id="logout">Salir</button><button type="button" id="openCustomerTop" class="customer-shortcut" aria-label="Clientes" title="Añadir cliente">＋👤</button></div></div></header>
 <p id="startupMsg" class="msg" role="status" style="margin:10px 0;color:#b42332">Conectando con KOLACHO POS…</p>
 <section id="login" class="panel hidden"><p id="loginMsg" class="msg"></p></section>
@@ -307,3 +315,16 @@ if(!db){$("startupMsg").textContent="No cargó el servicio de acceso. Recarga la
 
 })();
 </script></body></html>
+
+/* Corrección de alineación y controles del POS */
+.product-panel #products .product strong{
+  text-align:right!important;
+  padding-right:10px!important;
+}
+@media(max-width:650px){
+  .category-panel #categoryNav{display:block!important;overflow:visible!important}
+  .category-panel .category-toolbar{display:flex!important;flex-direction:row!important}
+  .category-panel #categoryOptions.hidden{display:none!important}
+  .category-panel #categoryOptions:not(.hidden){display:flex!important;flex-direction:column!important}
+  .product-panel .catalog-actions{display:grid!important;grid-template-columns:1fr 1fr!important}
+}
