@@ -31,13 +31,34 @@ $("customer").innerHTML='<option value="">Cliente: venta mostrador</option>'+cus
 if(active)active=tickets.find(x=>x.id===active.id)||null;if(!active&&tickets.length)active=tickets[0];renderProducts();renderTickets();renderActive()}
 function renderProducts(){const q=$("search").value.toLowerCase(),cat=$("category").value,found=products.filter(p=>p.active!==false&&(!cat||p.category===cat)&&(!q||(p.name+" "+p.ref).toLowerCase().includes(q))).slice(0,180),cats=[...new Set(products.map(x=>x.category||"Otros"))].sort(),old=cat;$("category").innerHTML='<option value="">Todas las categorías</option>'+cats.map(x=>'<option>'+safe(x)+'</option>').join("");$("category").value=cats.includes(old)?old:"";$("productCount").textContent=found.length+" artículos";$("products").innerHTML=found.map(p=>'<button class="product" data-add="'+safe(p.ref)+'"><b>'+safe(p.name)+'</b><small>'+safe(p.category)+' · '+(Number(p.price)>0?money(p.price):"Precio variable")+'</small></button>').join("")||'<div class="empty">No hay coincidencias.</div>';document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{b.classList.remove("just-added");void b.offsetWidth;b.classList.add("just-added");animateProductToCart(b);addProduct(b.dataset.add);setTimeout(()=>b.classList.remove("just-added"),650)})}
 function animateProductToCart(button){
-const target=$("ticketItems");if(!target||!button)return;
-const from=button.getBoundingClientRect(),to=target.getBoundingClientRect();
-const clone=button.cloneNode(true);clone.classList.add("fly-to-cart");
-clone.style.left=from.left+"px";clone.style.top=from.top+"px";clone.style.width=from.width+"px";clone.style.height=from.height+"px";document.body.appendChild(clone);
-const dx=(to.left+Math.min(to.width,180)/2)-(from.left+from.width/2),dy=(to.top+Math.min(to.height,90)/2)-(from.top+from.height/2);
-const animation=clone.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx*.55+"px,"+(dy*.55-35)+"px) scale(.78)",opacity:1,offset:.62},{transform:"translate("+dx+"px,"+dy+"px) scale(.18)",opacity:0}],{duration:520,easing:"cubic-bezier(.2,.75,.25,1)"});
-animation.onfinish=()=>clone.remove();animation.oncancel=()=>clone.remove();
+if(!button)return;
+const from=button.getBoundingClientRect();
+const clone=button.cloneNode(true);
+clone.classList.add("fly-to-cart");
+clone.style.left=from.left+"px";
+clone.style.top=from.top+"px";
+clone.style.width=from.width+"px";
+clone.style.height=from.height+"px";
+document.body.appendChild(clone);
+const target=document.createElement("div");
+target.textContent="🛒";
+target.setAttribute("aria-label","Carrito");
+target.style.cssText="position:fixed;right:18px;top:14px;width:48px;height:48px;border-radius:50%;background:#159447;color:white;display:grid;place-items:center;font-size:25px;z-index:100001;box-shadow:0 5px 18px #15944766;pointer-events:none;transform:scale(.8);transition:transform .18s ease";
+document.body.appendChild(target);
+const rect=target.getBoundingClientRect();
+const dx=rect.left+rect.width/2-(from.left+from.width/2);
+const dy=rect.top+rect.height/2-(from.top+from.height/2);
+const frames=[{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx*.58+"px,"+(dy*.58-45)+"px) scale(.72)",opacity:1,offset:.62},{transform:"translate("+dx+"px,"+dy+"px) scale(.16)",opacity:0}];
+const finish=()=>{clone.remove();target.style.transform="scale(1.18)";setTimeout(()=>target.remove(),280)};
+if(typeof clone.animate==="function"){
+const animation=clone.animate(frames,{duration:760,easing:"cubic-bezier(.18,.72,.25,1)"});
+animation.onfinish=finish;
+animation.oncancel=()=>{clone.remove();target.remove()};
+}else{
+clone.style.transition="transform 760ms cubic-bezier(.18,.72,.25,1),opacity 760ms ease";
+requestAnimationFrame(()=>requestAnimationFrame(()=>{clone.style.transform=frames[2].transform;clone.style.opacity="0"}));
+setTimeout(finish,800);
+}
 }
 function addProduct(ref){if(!active){say("ticketMsg","Primero crea un ticket.");return}const p=products.find(x=>x.ref===ref);if(!p)return;let item=active.items.find(x=>x.ref===ref);if(item)item.qty++;else{let price=Number(p.price)||0;if(price<=0){let v=prompt("Precio por unidad de "+p.name);if(v===null)return;price=Number(v);if(!Number.isFinite(price)||price<=0)return alert("Escribe un precio válido.");}active.items.push({ref:p.ref,name:p.name,price,qty:1})}renderActive();persistActive()}
 async function createTicket(){const r=await db.from("fiados_open_tickets").insert({owner_id:user.id,ticket_name:"Ticket nuevo",items:[],status:"open"}).select("*").single();if(r.error){say("ticketMsg","No se pudo crear el ticket: "+r.error.message);return}active=r.data;await refresh();active=tickets.find(x=>x.id===r.data.id)||r.data;renderActive()}
