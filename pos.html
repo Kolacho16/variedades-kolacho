@@ -15,8 +15,9 @@
 </section></div></main></div>
 <div id="payModal" class="modal hidden"><div class="modalbox"><h2>Finalizar ticket</h2><p class="muted" id="payTotal"></p><label>Tipo de venta</label><select id="saleType"><option value="contado">Contado</option><option value="fiado">Fiado</option></select><label>Medio de pago</label><select id="payment"><option>Efectivo</option><option>Nequi</option><option>Daviplata</option><option>Transferencia</option><option>Otro</option></select><label>Valor recibido ahora (dejar total para pago completo)</label><input id="paidNow" type="number" min="0" step="1"><p class="muted">Si el pago es parcial, el saldo restante queda como deuda del cliente.</p><div class="actions"><button id="cancelPay">Cancelar</button><button class="primary" id="confirmPay">Confirmar cobro</button></div><p id="payMsg" class="msg"></p></div></div>
 <script>setTimeout(()=>{const m=document.getElementById("startupMsg");if(m&&m.textContent.includes("Conectando con KOLACHO POS"))m.textContent="El servicio de acceso está tardando en cargar. Recarga esta página; si continúa, revisaremos la conexión con Supabase."},8000);</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('startupMsg').textContent='No se pudo cargar el servicio de acceso. Revisa tu conexión y recarga.'"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('startupMsg').textContent='No se pudo cargar el servicio de acceso. Revisa tu conexión y recarga.'"></script>
 <script>
+window.addEventListener("DOMContentLoaded",()=>{
 "use strict";
 const URL="https://eflveqrxhrwvpnflzvnf.supabase.co",KEY="sb_publishable_2xHvnKnYTBpBgstZs-vfcQ_YsAiqP1P";
 const db=window.supabase?.createClient(URL,KEY,{auth:{lock:async(_name,_timeout,fn)=>await fn()}})||null,$=id=>document.getElementById(id),money=n=>"$"+Number(n||0).toLocaleString("es-CO")+" COP",safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -62,4 +63,6 @@ $("search").oninput=renderProducts;$("category").onchange=renderProducts;
 $("logout").onclick=async()=>{await db.auth.signOut();location.href="./fiados.html"};
 async function boot(){const s=await db.auth.getUser();if(s.error)throw s.error;user=s.data.user;if(!user)throw new Error("No se pudo verificar la sesión.");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("startupMsg").textContent="Cargando productos y tickets…";try{await refresh();$("startupMsg").textContent="";}catch(err){$("startupMsg").textContent="El POS abrió, pero no pudo cargar los datos: "+(err?.message||"error de conexión")+". Revisa la conexión y pulsa Actualizar.";}}
 if(!db){$("startupMsg").textContent="No cargó el servicio de acceso. Recarga la página o intenta con otra conexión.";}else{(async()=>{try{const result=await Promise.race([db.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("La verificación de sesión tardó demasiado.")),10000))]);if(result.error)throw result.error;if(result.data.session){await boot();return}location.replace("./admin.html");}catch(err){$("startupMsg").textContent="No se pudo iniciar el POS: "+(err?.message||"error de sesión")+". Vuelve a entrar por KOLACHO VIP y abre el POS otra vez.";}})();}
+
+});
 </script></body></html>
