@@ -1167,37 +1167,41 @@ function initializeStore() {
     }
   });
 
+  const paymentDetails = {
+    nequi: { title: "Nequi", number: "3154781376" },
+    daviplata: { title: "DaviPlata", number: "3154781376" },
+    breb: { title: "Llave Bre-B", number: "3154781376" },
+    bancolombia: { title: "Bancolombia · Cuenta de ahorros", number: "46799005247" }
+  };
+
   byId("paymentsModal")?.addEventListener("click", async event => {
-    const payment = event.target.closest("[data-payment]");
-    if (!payment) return;
-    const number = payment.dataset.copy || "";
-    const status = byId("paymentStatus");
-    try {
-      await navigator.clipboard.writeText(number);
-      if (status) status.textContent = "Dato copiado: " + number + ". Si no se abrió la app, ábrela manualmente y realiza la transferencia.";
-    } catch (_) {
-      if (status) status.textContent = "Dato para copiar: " + number + ". Mantén pulsado el número si necesitas copiarlo.";
+    const choice = event.target.closest("[data-payment-select]");
+    if (choice) {
+      const detail = paymentDetails[choice.dataset.paymentSelect];
+      if (!detail) return;
+      byId("paymentDetailTitle").textContent = detail.title;
+      byId("paymentDetailNumber").textContent = detail.number;
+      byId("paymentDetail").hidden = false;
+      byId("paymentCopyStatus").textContent = "";
+      byId("copyPaymentNumber").dataset.copy = detail.number;
+      return;
+    }
+
+    const copyButton = event.target.closest("#copyPaymentNumber");
+    if (copyButton) {
+      const number = copyButton.dataset.copy || "";
+      const status = byId("paymentCopyStatus");
+      try {
+        await navigator.clipboard.writeText(number);
+        if (status) status.textContent = "¡Número copiado! Ya puedes pegarlo en tu banco.";
+      } catch (_) {
+        if (status) status.textContent = "No se pudo copiar automáticamente. Mantén pulsado el número para copiarlo.";
+      }
     }
   });
-
 
   modal?.addEventListener("click", event => {
-    if (event.target === modal) {
-      modal.classList.add("hidden");
-    }
-  });
-
-  modal?.addEventListener("click", async event => {
-    const payment = event.target.closest("[data-payment]");
-    if (!payment) return;
-    const number = payment.dataset.copy || "";
-    const status = byId("paymentStatus");
-    try {
-      await navigator.clipboard.writeText(number);
-      if (status) status.textContent = "Dato copiado: " + number + ". Si no se abrió la app, ábrela manualmente y realiza la transferencia.";
-    } catch (_) {
-      if (status) status.textContent = "Dato para copiar: " + number + ". Mantén pulsado el número si necesitas copiarlo.";
-    }
+    if (event.target === modal) modal.classList.add("hidden");
   });
 
   byId("sendOrder")?.addEventListener("click", () => {
