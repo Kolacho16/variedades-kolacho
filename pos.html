@@ -58,5 +58,5 @@ $("confirmPay").onclick=async()=>{
 $("search").oninput=renderProducts;$("category").onchange=renderProducts;
 $("logout").onclick=async()=>{await db.auth.signOut();location.href="./fiados.html"};
 async function boot(){const s=await db.auth.getUser();if(s.error)throw s.error;user=s.data.user;if(!user)throw new Error("No se pudo verificar la sesión.");await refresh();$("login").classList.add("hidden");$("app").classList.remove("hidden")}
-db.auth.getSession().then(async x=>{if(x.error)throw x.error;if(x.data.session){await boot();return}location.replace("./fiados.html");}).catch(err=>{location.replace("./fiados.html");});
+db.auth.getSession().then(async x=>{if(x.error)throw x.error;if(x.data.session){await boot();return}location.replace("./admin.html");}).catch(err=>{location.replace("./admin.html");});
 </script></body></html>
