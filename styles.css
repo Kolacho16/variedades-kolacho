@@ -58,8 +58,14 @@ footer{text-align:center;background:#060b20;color:#eaf2ff;padding:25px;border-to
 .payments-shortcut{display:flex;align-items:center;gap:13px;width:min(100%,390px);margin:13px auto 0;padding:13px 16px;border:2px solid #f0c928;border-radius:14px;background:linear-gradient(135deg,#111827,#26354d);color:#fff;text-align:left;cursor:pointer;box-shadow:0 5px 16px #0003;transition:transform .15s ease,box-shadow .15s ease}
 .payments-shortcut:active{transform:scale(.98)}
 .payments-shortcut:hover,.payments-shortcut:focus-visible{outline:2px solid #f0c928;outline-offset:2px;box-shadow:0 0 16px #f0c92866}
-.payments-shortcut-icon{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:12px;background:#f0c928;color:#172033;font-size:25px}
+.payments-shortcut-brands{display:grid;grid-template-columns:repeat(2,29px);grid-template-rows:repeat(2,29px);gap:4px;flex:0 0 62px;width:62px}
+.shortcut-brand{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;font-size:16px;font-weight:950;box-shadow:0 2px 5px #0003}
+.shortcut-nequi{background:#fff;color:#6c2bb9}
+.shortcut-daviplata{background:#e52535;color:#fff}
+.shortcut-breb{background:#fff;color:#16834a}
+.shortcut-bancolombia{background:#f9d21b;color:#173b72}
+.payments-shortcut-label{min-width:0;flex:1}
 .payments-shortcut strong,.payments-shortcut small{display:block}
 .payments-shortcut strong{font-size:15px;letter-spacing:.5px}
-.payments-shortcut small{margin-top:3px;color:#dbe4f5;font-size:11px}
+.payments-shortcut small{margin-top:3px;color:#dbe4f5;font-size:11px;line-height:1.35}
 .payments-shortcut-arrow{margin-left:auto;font-size:30px;color:#f0c928;line-height:1}
