@@ -152,7 +152,7 @@ if(allocation&&Array.isArray(allocation.items)){
 let left=event.amount;
 allocation.items.forEach(part=>{
 if(left<=0)return;
-const ticket=pending.find(t=>String(t.sale.id)===String(allocation.sale_id));
+const ticket=pending.find(t=>String(t.sale.id)===String(part.sale_id??allocation.sale_id));
 const item=ticket?.items.find(i=>i.item_index===Number(part.item_index));
 if(!item||item.remaining<=0)return;
 const used=Math.min(left,item.remaining,Number(part.amount)||0);
@@ -224,7 +224,7 @@ items.forEach((entry,index)=>{const check=container.querySelector('[data-item-pa
 if(!selected.length){msg("itemPaymentMsg","Selecciona al menos un artículo e indica un valor válido.");return}
 const total=selected.reduce((sum,x)=>sum+x.amount,0);
 const button=container.querySelector("#saveSelectedItemPayment");button.disabled=true;
-const description="KOLACHO_ITEM_PAYMENT:"+JSON.stringify({sale_id:selected[0].sale_id,items:selected.map(x=>({item_index:x.item_index,amount:x.amount}))});
+const description="KOLACHO_ITEM_PAYMENT:"+JSON.stringify({items:selected.map(x=>({sale_id:x.sale_id,item_index:x.item_index,amount:x.amount}))});
 const result=await db.from("fiados_movements").insert({owner_id:user.id,customer_id:id,kind:"abono",description,amount:total,movement_date:localDate()});
 if(result.error){button.disabled=false;msg("itemPaymentMsg","No se pudo registrar el pago. "+result.error.message);return}
 currentCustomerSession.push({description:"Pago de artículos seleccionados",amount:total,movement_date:localDate()});
