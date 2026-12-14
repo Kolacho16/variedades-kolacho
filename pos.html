@@ -31,8 +31,7 @@ $("customer").innerHTML='<option value="">Cliente: venta mostrador</option>'+cus
 if(active)active=tickets.find(x=>x.id===active.id)||null;if(!active&&tickets.length)active=tickets[0];renderProducts();renderTickets();renderActive()}
 function renderProducts(){const q=$("search").value.toLowerCase(),cat=$("category").value,found=products.filter(p=>p.active!==false&&(!cat||p.category===cat)&&(!q||(p.name+" "+p.ref).toLowerCase().includes(q))).slice(0,180),cats=[...new Set(products.map(x=>x.category||"Otros"))].sort(),old=cat;$("category").innerHTML='<option value="">Todas las categorías</option>'+cats.map(x=>'<option>'+safe(x)+'</option>').join("");$("category").value=cats.includes(old)?old:"";$("productCount").textContent=found.length+" artículos";$("products").innerHTML=found.map(p=>'<button class="product" data-add="'+safe(p.ref)+'"><b>'+safe(p.name)+'</b><small>'+safe(p.category)+' · '+(Number(p.price)>0?money(p.price):"Precio variable")+'</small></button>').join("")||'<div class="empty">No hay coincidencias.</div>';document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{b.classList.remove("just-added");void b.offsetWidth;b.classList.add("just-added");animateProductToCart(b);addProduct(b.dataset.add);setTimeout(()=>b.classList.remove("just-added"),650)})}
 function animateProductToCart(button){
-if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-const target=$("ticketItems");if(!target)return;
+const target=$("ticketItems");if(!target||!button)return;
 const from=button.getBoundingClientRect(),to=target.getBoundingClientRect();
 const clone=button.cloneNode(true);clone.classList.add("fly-to-cart");
 clone.style.left=from.left+"px";clone.style.top=from.top+"px";clone.style.width=from.width+"px";clone.style.height=from.height+"px";document.body.appendChild(clone);
