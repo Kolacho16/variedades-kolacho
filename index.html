@@ -18,6 +18,7 @@
     </span>
   </a>
   <a href="./fiados.html" class="cart-button" style="text-decoration:none;margin-left:auto;margin-right:8px;background:#159447;color:#fff;border:0">🔐 KOLACHO ACCESO VIP</a>
+  <button class="cart-button" id="paymentsButton" type="button">💳 Medios de pago</button>
   <button class="cart-button" id="cartButton" type="button">
     🛒 Carrito <span id="cartCount">0</span>
   </button>
@@ -77,6 +78,13 @@
     <div class="total" id="cartTotal"></div>
     <button class="primary" id="sendOrder" type="button">Enviar pedido por WhatsApp</button>
 
+ion>
+  </div>
+</div>
+
+<div class="modal hidden" id="paymentsModal" role="dialog" aria-modal="true" aria-labelledby="paymentsTitle">
+  <div class="modal-card payments-modal-card">
+    <button class="close" id="closePayments" type="button" aria-label="Cerrar">×</button>
     <section class="payments payments-in-cart" aria-labelledby="paymentsTitle">
       <div class="payments-panel">
         <h3 class="payments-heading" id="paymentsTitle">💳 Elige tu medio de pago</h3>
@@ -101,11 +109,11 @@
         </div>
         <p class="payment-note" id="paymentStatus" aria-live="polite">Después de pagar, envía el comprobante por WhatsApp. Verifica siempre el nombre del destinatario antes de confirmar.</p>
       </div>
-    </section>
+    </sect
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=20261214-34"></script>
+<script src="app.js?v=20261214-pagos1"></script>
 </body>
 </html>
