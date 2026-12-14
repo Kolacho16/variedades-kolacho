@@ -39,9 +39,22 @@ $("merge").onclick=async()=>{const picked=[...document.querySelectorAll("[data-m
 $("refresh").onclick=refresh;
 $("checkout").onclick=()=>{if(!active||!active.items.length)return say("ticketMsg","Agrega productos antes de cobrar.");$("payTotal").textContent="Total del ticket: "+money(sum(active.items));$("paidNow").value=sum(active.items);$("payModal").classList.remove("hidden")};
 $("cancelPay").onclick=()=>$("payModal").classList.add("hidden");
-$("confirmPay").onclick=async()=>{const total=sum(active.items),type=$("saleType").value,cid=$("customer").value||null,paid=Number($("paidNow").value);if(!Number.isFinite(paid)||paid<0||paid>total)return say("payMsg","El valor recibido debe estar entre $0 y el total.");if(type==="fiado"&&!cid)return say("payMsg","Selecciona un cliente para dejar saldo pendiente.");if(type==="contado"&&paid<total)return say("payMsg","Para una venta de contado, el pago debe cubrir el total. Usa Fiado para un pago parcial.");if(type==="fiado"&&paid<total&&!cid)return say("payMsg","Selecciona el cliente.");const btn=$("confirmPay");btn.disabled=true;const sale=await db.from("fiados_sales").insert({owner_id:user.id,customer_id:cid,sale_type:type,payment_method:type==="contado"?$("payment").value:null,total,notes:active.notes,created_by:user.id}).select("*,fiados_customers(name)").single();if(sale.error){btn.disabled=false;return say("payMsg","No se pudo guardar la venta: "+sale.error.message)}const rows=active.items.map(x=>({owner_id:user.id,sale_id:sale.data.id,product_ref:x.ref,product_name:x.name,quantity:x.qty,unit_price:x.price,line_total:x.qty*x.price}));const ir=await db.from("fiados_sale_items").insert(rows);if(ir.error){btn.disabled=false;return say("payMsg","La venta se creó, pero falló el detalle. No repitas el cobro; revisa Supabase.")}if(type==="fiado"){const debt=total-paid;if(debt>0){const m=await db.from("fiados_movements").insert({owner_id:user.id,customer_id:cid,kind:"fiado",description:"Venta #"+sale.data.receipt_number,amount:total,movement_date:new Date().toISOString().slice(0,10)});if(m.error){btn.disabled=false;return say("payMsg","La venta quedó guardada, pero falló el saldo de cartera. No repitas el cobro.")}}if(paid>0){const p=await db.from("fiados_movements").insert({owner_id:user.id,customer_id:cid,kind:"abono",description:"Abono inicial venta #"+sale.data.receipt_number,amount:paid,movement_date:new Date().toISOString().slice(0,10)});if(p.error){btn.disabled=false;return say("payMsg","Venta guardada, pero no se pudo guardar el abono inicial.")}}}
-for(const x of active.items){const p=products.find(z=>z.ref===x.ref);if(p&&Number(p.stock)>0){const upd=await db.from("fiados_products").upsert({owner_id:user.id,product_ref:p.ref,name:p.name,category:p.category,price:p.price,stock:Math.max(0,Number(p.stock)-x.qty),active:p.active!==false});if(upd.error){btn.disabled=false;return say("payMsg","Venta guardada, pero no se actualizó el inventario.")}}}
-await db.from("fiados_open_tickets").update({status:"closed"}).eq("id",active.id);$("payModal").classList.add("hidden");btn.disabled=false;active=null;await refresh();say("ticketMsg","Venta #"+sale.data.receipt_number+" finalizada correctamente.",true)};
+$("confirmPay").onclick=async()=>{
+ const type=$("saleType").value,paid=Number($("paidNow").value),total=sum(active?.items);
+ if(!active||!active.items.length)return say("payMsg","El ticket está vacío.");
+ if(!Number.isFinite(paid)||paid<0||paid>total)return say("payMsg","El valor recibido debe estar entre $0 y el total.");
+ if(type==="fiado"&&!$("customer").value)return say("payMsg","Selecciona un cliente para dejar saldo pendiente.");
+ if(type==="contado"&&paid<total)return say("payMsg","Para una venta de contado, el pago debe cubrir el total. Usa Fiado para un pago parcial.");
+ const btn=$("confirmPay");btn.disabled=true;
+ const result=await db.rpc("kolacho_checkout_ticket",{
+  p_ticket_id:active.id,p_sale_type:type,p_payment_method:$("payment").value,p_paid:paid
+ });
+ btn.disabled=false;
+ if(result.error)return say("payMsg","No se pudo finalizar el cobro. No se cerró el ticket: "+result.error.message);
+ const sale=result.data?.[0];
+ $("payModal").classList.add("hidden");active=null;await refresh();
+ say("ticketMsg","Venta #"+sale.receipt_number+" finalizada correctamente.",true);
+};
 $("search").oninput=renderProducts;$("category").onchange=renderProducts;
 $("loginForm").onsubmit=async e=>{e.preventDefault();const r=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(r.error)return say("loginMsg","Correo o contraseña incorrectos.");await boot()};
 $("logout").onclick=async()=>{await db.auth.signOut();location.href="./fiados.html"};
