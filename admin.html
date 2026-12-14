@@ -16,6 +16,12 @@
       <input id="email" type="email" placeholder="Correo electrónico" required>
       <input id="password" type="password" placeholder="Contraseña" required>
       <button class="primary" type="submit">Iniciar sesión</button>
+      <button id="forgotPassword" type="button">¿Olvidaste tu contraseña?</button>
+    </form>
+    <form id="recoveryForm" hidden style="margin-top:16px;">
+      <p>Escribe una contraseña nueva para KOLACHO VIP.</p>
+      <input id="newPassword" type="password" minlength="6" placeholder="Nueva contraseña (mínimo 6 caracteres)" required>
+      <button class="primary" type="submit">Guardar nueva contraseña</button>
     </form>
   </section>
 
@@ -81,6 +87,42 @@ async function checkSession() {
     $("adminBox").hidden = true;
   }
 }
+
+$("forgotPassword").addEventListener("click", async () => {
+  if (!db) { message("No se pudo cargar el servicio de acceso. Recarga la página."); return; }
+  const email = $("email").value.trim();
+  if (!email) { message("Escribe primero el correo de KOLACHO VIP y luego pulsa recuperar contraseña."); $("email").focus(); return; }
+  message("Enviando enlace de recuperación...");
+  const redirectTo = window.location.origin + window.location.pathname;
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo });
+  if (error) {
+    message("No se pudo enviar el enlace: " + error.message + ". Puede faltar autorizar la URL de recuperación en Supabase.");
+    return;
+  }
+  message("Si el correo está registrado, recibirás un enlace para cambiar la contraseña. Revisa también spam.");
+});
+
+db?.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") {
+    $("loginBox").hidden = false;
+    $("loginForm").hidden = true;
+    $("recoveryForm").hidden = false;
+    message("Enlace válido. Escribe tu nueva contraseña.");
+  }
+});
+
+$("recoveryForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const password = $("newPassword").value;
+  if (password.length < 6) { message("La contraseña debe tener al menos 6 caracteres."); return; }
+  const { error } = await db.auth.updateUser({ password });
+  if (error) { message("No se pudo cambiar la contraseña: " + error.message); return; }
+  $("recoveryForm").reset();
+  $("recoveryForm").hidden = true;
+  $("loginForm").hidden = false;
+  message("Contraseña actualizada. Ya puedes iniciar sesión con la nueva contraseña.");
+  await db.auth.signOut();
+});
 
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
