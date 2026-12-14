@@ -217,7 +217,12 @@ html.embedded-pos .customer-embedded-shortcut{display:none!important}
   .category-panel #categoryOptions:not(.hidden){display:flex!important;flex-direction:column!important}
   .product-panel .catalog-actions{display:grid!important;grid-template-columns:1fr 1fr!important}
 }
-.add-customer-row{display:flex!important;width:100%!important;justify-content:flex-end!important;align-items:center!important;margin:12px 0 8px!important}.add-customer-row #addTicketCustomer{display:inline-flex!important;width:auto!important;margin-left:auto!important;float:none!important}@media(max-width:650px){.add-customer-row{justify-content:flex-end!important}}\n</style></head><body><div class="wrap">
+.add-customer-row{display:flex!important;width:100%!important;justify-content:flex-end!important;align-items:center!important;margin:12px 0 8px!important}.add-customer-row #addTicketCustomer{display:inline-flex!important;width:auto!important;margin-left:auto!important;float:none!important}@media(max-width:650px){.add-customer-row{justify-content:flex-end!important}}\n
+/* Android integrado: dejar el botón de agregar clientes al extremo izquierdo de la franja verde, sin alterar el resto del POS */
+html.embedded-pos .top{justify-content:flex-start!important}
+html.embedded-pos .top>.right{margin-right:auto!important;margin-left:0!important;justify-content:flex-start!important}
+html.embedded-pos #openCustomerTop{margin-left:0!important;margin-right:auto!important}
+</style></head><body><div class="wrap">
 <header class="top"><div class="right"><button type="button" id="openCustomerTop" class="customer-shortcut" aria-label="Clientes" title="Añadir cliente">＋👤</button></div></header>
 <p id="startupMsg" class="msg" role="status" style="margin:10px 0;color:#b42332">Conectando con KOLACHO POS…</p>
 <section id="login" class="panel hidden"><p id="loginMsg" class="msg"></p></section>
