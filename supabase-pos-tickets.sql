@@ -76,10 +76,10 @@ begin
   end if;
 
   select coalesce(sum(
-    (greatest(0, (x->>'qty')::numeric) * greatest(0, (x->>'price')::numeric))
+    (greatest(0, (value->>'qty')::numeric) * greatest(0, (value->>'price')::numeric))
   ),0)::numeric(12,2)
   into v_total
-  from jsonb_array_elements(v_ticket.items) x;
+  from jsonb_array_elements(v_ticket.items) as e(value);
 
   if v_total <= 0 then
     raise exception 'El total del ticket debe ser mayor que cero.';
