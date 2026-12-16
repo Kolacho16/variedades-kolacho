@@ -151,7 +151,10 @@
   if (window.__kolachoBackHandlerInstalled) return;
   window.__kolachoBackHandlerInstalled = true;
   function addBackEntry(){ history.pushState({kolachoBackGuard:true,stamp:Date.now()}, "", location.href); }
+  var cameFromStore = false;
+  try { cameFromStore = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch(e) {}
   addBackEntry();
+  if (!cameFromStore) addBackEntry();
   window.addEventListener("popstate", function(){
     var overlays = Array.from(document.querySelectorAll(".modal,[role=dialog],.overlay,.drawer"));
     var active = overlays.reverse().find(function(el){
