@@ -308,4 +308,26 @@ const ADMIN_ID="4bc3e82b-c8d7-41ce-bba2-d2645c7fb227";
 async function boot(){const r=await db.auth.getUser();if(r.error)throw r.error;user=r.data.user;if(!user||user.id!==ADMIN_ID){location.replace("./admin.html");return}await refresh();$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");saleMode();tab("tickets")}
 db.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session){await boot();return}location.replace("./admin.html")}).catch(()=>location.replace("./admin.html"));
 </script>
+
+<script>
+(function(){
+  if (window.__kolachoBackHandlerInstalled) return;
+  window.__kolachoBackHandlerInstalled = true;
+  function addBackEntry(){ history.pushState({kolachoBackGuard:true,stamp:Date.now()}, "", location.href); }
+  addBackEntry();
+  window.addEventListener("popstate", function(){
+    var overlays = Array.from(document.querySelectorAll(".modal,[role=dialog],.overlay,.drawer"));
+    var active = overlays.reverse().find(function(el){
+      var s = getComputedStyle(el);
+      return !el.hidden && !el.classList.contains("hidden") && s.display !== "none" && s.visibility !== "hidden" && (el.getAttribute("aria-hidden") !== "true");
+    });
+    if (active) {
+      var close = active.querySelector(".close,[data-close],.modal-close,[aria-label*=Cerrar],button.close");
+      if (close) close.click();
+      else { active.classList.add("hidden"); active.hidden = true; active.setAttribute("aria-hidden","true"); }
+    }
+    addBackEntry();
+  });
+})();
+</script>
 </body></html>
