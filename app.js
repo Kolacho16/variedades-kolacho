@@ -1272,33 +1272,36 @@ function initializeStore() {
     document.head.appendChild(paymentStyle);
   }
 
-  // Eventos directos: cada medio despliega su información debajo de su propio botón.
+  // Eventos directos: los cinco medios despliegan su información y suenan al tocarlos.
   document.querySelectorAll("#paymentChoices [data-payment-select]").forEach(choice => {
-    choice.addEventListener("click", () => {
+    choice.addEventListener("click", async () => {
       const detail = paymentDetails[choice.dataset.paymentSelect];
       if (!detail) return;
 
-      // Sonido breve al seleccionar cada medio de pago.
+      // Reanudar el audio dentro del gesto del usuario evita que Android lo deje suspendido.
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (AudioCtx) {
           const audio = new AudioCtx();
+          if (audio.state === "suspended") await audio.resume();
           const oscillator = audio.createOscillator();
           const gain = audio.createGain();
           const now = audio.currentTime;
           oscillator.type = "sine";
-          oscillator.frequency.setValueAtTime(660, now);
-          oscillator.frequency.setValueAtTime(880, now + 0.07);
+          oscillator.frequency.setValueAtTime(740, now);
+          oscillator.frequency.setValueAtTime(990, now + 0.075);
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.2, now + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
           oscillator.connect(gain);
           gain.connect(audio.destination);
           oscillator.start(now);
-          oscillator.stop(now + 0.17);
+          oscillator.stop(now + 0.23);
           oscillator.onended = () => audio.close();
         }
-      } catch (_) {}
+      } catch (error) {
+        console.warn("No se pudo reproducir el sonido del medio de pago:", error);
+      }
 
       selectedPayment = detail;
       byId("paymentDetailTitle").textContent = detail.title;
