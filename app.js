@@ -1204,6 +1204,13 @@ function initializeStore() {
 
   let selectedPayment = null;
 
+  if (!byId("kolachoPaymentRevealStyle")) {
+    const paymentStyle = document.createElement("style");
+    paymentStyle.id = "kolachoPaymentRevealStyle";
+    paymentStyle.textContent = "@keyframes kolachoPaymentReveal{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}#paymentDetail{width:100%;box-sizing:border-box;margin-top:12px}";
+    document.head.appendChild(paymentStyle);
+  }
+
   byId("paymentsModal")?.addEventListener("click", async event => {
     const choice = event.target.closest("[data-payment-select]");
     if (choice) {
@@ -1215,7 +1222,13 @@ function initializeStore() {
       if (detailDescription) detailDescription.textContent = choice.dataset.paymentSelect === "binance" ? "Este es el UID de tu cuenta Binance. No necesariamente es tu identificador de Binance Pay:" : "Envía el pago a este número o cuenta:";
       byId("copyPaymentNumber").textContent = choice.dataset.paymentSelect === "binance" ? "📋 Copiar UID de Binance" : "📋 Copiar dato";
       byId("paymentDetailNumber").textContent = detail.number;
-      byId("paymentDetail").hidden = false;
+      const paymentDetail = byId("paymentDetail");
+      paymentDetail.hidden = false;
+      // Despliega los datos justo debajo del medio de pago seleccionado.
+      choice.insertAdjacentElement("afterend", paymentDetail);
+      paymentDetail.style.display = "block";
+      paymentDetail.style.animation = "kolachoPaymentReveal .28s ease-out";
+      paymentDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
       const rates = byId("daviplataRates");
       if (rates) rates.hidden = false;
       byId("paymentCopyStatus").textContent = "";
