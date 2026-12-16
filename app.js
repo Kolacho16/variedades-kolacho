@@ -1179,7 +1179,12 @@ function initializeStore() {
     const close = byId("closePayments");
     if (close) close.hidden = false;
     const choices = byId("paymentChoices");
-    if (choices) choices.style.gridTemplateColumns = "1fr";
+    if (choices) {
+      choices.style.display = "flex";
+      choices.style.flexDirection = "column";
+      choices.style.width = "100%";
+      choices.style.gap = "12px";
+    }
     const detail = byId("paymentDetail");
     if (detail && choices && detail.parentElement !== choices.parentElement) {
       choices.insertAdjacentElement("afterend", detail);
@@ -1279,8 +1284,13 @@ function initializeStore() {
       byId("copyPaymentNumber").textContent = choice.dataset.paymentSelect === "binance" ? "📋 Copiar UID de Binance" : "📋 Copiar dato";
       byId("paymentDetailNumber").textContent = detail.number;
       const paymentDetail = byId("paymentDetail");
-      paymentDetail.hidden = false;
-      // Despliega el número y las tarifas justo debajo del medio elegido.
+      // La lista funciona como columna vertical para que el detalle quede pegado al medio elegido.
+      const choices = byId("paymentChoices");
+      if (choices) {
+        choices.style.display = "flex";
+        choices.style.flexDirection = "column";
+        choices.style.width = "100%";
+      }
       choice.insertAdjacentElement("afterend", paymentDetail);
       paymentDetail.hidden = false;
       paymentDetail.style.display = "block";
