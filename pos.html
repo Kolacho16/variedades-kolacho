@@ -404,4 +404,26 @@ async function boot(){const s=await db.auth.getUser();if(s.error)throw s.error;u
 if(!db){$("startupMsg").textContent="No cargó el servicio de acceso. Recarga la página o intenta con otra conexión.";}else{(async()=>{try{const result=await Promise.race([db.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("La verificación de sesión tardó demasiado.")),10000))]);if(result.error)throw result.error;if(result.data.session){await boot();return}location.replace("./admin.html");}catch(err){$("startupMsg").textContent="No se pudo iniciar el POS: "+(err?.message||"error de sesión")+". Vuelve a entrar por KOLACHO VIP y abre el POS otra vez.";}})();}
 
 })();
-</script></body></html>
+</script>
+<script>
+(function(){
+  if (window.__kolachoBackHandlerInstalled) return;
+  window.__kolachoBackHandlerInstalled = true;
+  function addBackEntry(){ history.pushState({kolachoBackGuard:true,stamp:Date.now()}, "", location.href); }
+  addBackEntry();
+  window.addEventListener("popstate", function(){
+    var overlays = Array.from(document.querySelectorAll(".modal,[role=dialog],.overlay,.drawer"));
+    var active = overlays.reverse().find(function(el){
+      var s = getComputedStyle(el);
+      return !el.hidden && !el.classList.contains("hidden") && s.display !== "none" && s.visibility !== "hidden" && (el.getAttribute("aria-hidden") !== "true");
+    });
+    if (active) {
+      var close = active.querySelector(".close,[data-close],.modal-close,[aria-label*=Cerrar],button.close");
+      if (close) close.click();
+      else { active.classList.add("hidden"); active.hidden = true; active.setAttribute("aria-hidden","true"); }
+    }
+    addBackEntry();
+  });
+})();
+</script>
+</body></html>
