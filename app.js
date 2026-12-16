@@ -1277,6 +1277,29 @@ function initializeStore() {
     choice.addEventListener("click", () => {
       const detail = paymentDetails[choice.dataset.paymentSelect];
       if (!detail) return;
+
+      // Sonido breve al seleccionar cada medio de pago.
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const audio = new AudioCtx();
+          const oscillator = audio.createOscillator();
+          const gain = audio.createGain();
+          const now = audio.currentTime;
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(660, now);
+          oscillator.frequency.setValueAtTime(880, now + 0.07);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          oscillator.connect(gain);
+          gain.connect(audio.destination);
+          oscillator.start(now);
+          oscillator.stop(now + 0.17);
+          oscillator.onended = () => audio.close();
+        }
+      } catch (_) {}
+
       selectedPayment = detail;
       byId("paymentDetailTitle").textContent = detail.title;
       const detailDescription = byId("paymentDetailDescription");
