@@ -1280,13 +1280,12 @@ function initializeStore() {
       byId("paymentDetailNumber").textContent = detail.number;
       const paymentDetail = byId("paymentDetail");
       paymentDetail.hidden = false;
-      // Los datos aparecen debajo de la lista, conservando el orden original.
-      const choices = byId("paymentChoices");
-      if (choices && paymentDetail.parentElement !== choices.parentElement) {
-        choices.insertAdjacentElement("afterend", paymentDetail);
-      }
+      // Despliega el número y las tarifas justo debajo del medio elegido.
+      choice.insertAdjacentElement("afterend", paymentDetail);
       paymentDetail.hidden = false;
       paymentDetail.style.display = "block";
+      paymentDetail.style.animation = "kolachoPaymentReveal .28s ease-out";
+      paymentDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
       const rates = byId("daviplataRates");
       if (rates) rates.hidden = false;
       byId("paymentCopyStatus").textContent = "";
