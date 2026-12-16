@@ -145,5 +145,27 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js?v=20261215-pagos-sonido2"></script>
+
+<script>
+(function(){
+  if (window.__kolachoBackHandlerInstalled) return;
+  window.__kolachoBackHandlerInstalled = true;
+  function addBackEntry(){ history.pushState({kolachoBackGuard:true,stamp:Date.now()}, "", location.href); }
+  addBackEntry();
+  window.addEventListener("popstate", function(){
+    var overlays = Array.from(document.querySelectorAll(".modal,[role=dialog],.overlay,.drawer"));
+    var active = overlays.reverse().find(function(el){
+      var s = getComputedStyle(el);
+      return !el.hidden && !el.classList.contains("hidden") && s.display !== "none" && s.visibility !== "hidden" && (el.getAttribute("aria-hidden") !== "true");
+    });
+    if (active) {
+      var close = active.querySelector(".close,[data-close],.modal-close,[aria-label*=Cerrar],button.close");
+      if (close) close.click();
+      else { active.classList.add("hidden"); active.hidden = true; active.setAttribute("aria-hidden","true"); }
+    }
+    addBackEntry();
+  });
+})();
+</script>
 </body>
 </html>
