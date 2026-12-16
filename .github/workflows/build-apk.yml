@@ -4,7 +4,12 @@ name: Build Variedades KOLACHO APK
   push:
     branches:
       - main
+    paths-ignore:
+      - 'downloads/**'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -60,3 +65,16 @@ jobs:
         with:
           name: VARIEDADES-KOLACHO-debug
           path: android-app/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish APK to the store website
+        shell: bash
+        run: |
+          mkdir -p downloads
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk downloads/variedades-kolacho.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/variedades-kolacho.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Variedades KOLACHO APK"
+            git push
+          fi
