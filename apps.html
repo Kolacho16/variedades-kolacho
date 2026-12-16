@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b46">
+  <meta name="description" content="KOLACHO APPS: aplicaciones Android de Variedades KOLACHO.">
+  <title>KOLACHO APPS | Variedades KOLACHO</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20245b,#080d20 58%,#030611);color:#f8faff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    header{padding:16px max(18px,calc((100% - 1050px)/2));display:flex;align-items:center;gap:12px;background:#08132beF;border-bottom:1px solid #3978ff}
+    .logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#ffe76a,#ff9c00);display:grid;place-items:center;color:#24103f;font-weight:1000;font-size:27px;box-shadow:0 0 18px #ffbd26}
+    header strong{display:block;color:#ffe14b;letter-spacing:1px}header small{color:#c5d5ff}
+    .back{margin-left:auto;color:#fff;text-decoration:none;border:1px solid #5478cb;border-radius:20px;padding:9px 13px;font-weight:800}
+    main{max-width:1050px;margin:auto;padding:26px 18px 48px}
+    .hero{text-align:center;padding:30px 18px 28px;background:linear-gradient(145deg,#211650,#101d48);border:1px solid #6b49d8;border-radius:24px;box-shadow:0 0 25px #693cff33}
+    .hero .icon{font-size:48px}.eyebrow{color:#ffe14b;font-size:12px;font-weight:900;letter-spacing:2px}.hero h1{font-size:clamp(30px,6vw,48px);margin:7px 0;text-shadow:0 0 16px #387dff}.hero p{color:#d5defa;max-width:650px;margin:0 auto;line-height:1.55}
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin:28px 0 14px}.section-title h2{margin:0}.section-title span{color:#b9c8ed;font-size:13px}
+    .apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+    .app{background:linear-gradient(155deg,#121f43,#090f23);border:1px solid #315fba;border-radius:18px;padding:18px;box-shadow:0 0 15px #1265ff22;display:flex;flex-direction:column;min-height:265px}
+    .app-head{display:flex;gap:13px;align-items:center}.app-icon{width:58px;height:58px;border-radius:16px;background:linear-gradient(145deg,#1c4a9b,#101a40);display:grid;place-items:center;font-size:30px;border:1px solid #5e8fff}
+    .app h3{margin:0 0 4px;font-size:18px}.version{font-size:12px;color:#aebfe9}.app p{color:#c8d5f2;font-size:14px;line-height:1.5;flex:1}
+    .status{display:inline-block;align-self:flex-start;padding:5px 9px;border-radius:20px;background:#463514;color:#ffe08a;font-size:11px;font-weight:900;margin:8px 0 12px}
+    .status.ready{background:#123c2c;color:#8af3b3}
+    .download{display:block;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:12px;background:linear-gradient(90deg,#00bd45,#1aff72);color:#062414;font-weight:900}
+    .download.disabled{background:#293550;color:#aab7d3;pointer-events:none}
+    .note{margin-top:22px;padding:17px;border:1px solid #435d9c;border-radius:15px;background:#0b1530;color:#cbd8f6;font-size:13px;line-height:1.55}
+    .note strong{color:#ffe14b}footer{text-align:center;padding:22px;color:#b9c8ed;border-top:1px solid #263d76}footer a{color:#ffe14b}
+    @media(max-width:560px){header{padding:12px}.back{font-size:12px;padding:8px 10px}main{padding:18px 12px 35px}.hero{padding:25px 14px}.apps{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">K</div>
+  <div><strong>KOLACHO APPS</strong><small>Aplicaciones Android · Puente Cucuana</small></div>
+  <a class="back" href="./">← Volver a la tienda</a>
+</header>
+<main>
+  <section class="hero">
+    <div class="icon">📲</div>
+    <div class="eyebrow">CENTRO DE APLICACIONES</div>
+    <h1>KOLACHO APPS</h1>
+    <p>Aplicaciones Android seleccionadas por Variedades KOLACHO. Consulta su descripción y descarga únicamente las versiones oficiales publicadas aquí.</p>
+  </section>
+  <div class="section-title"><h2>Aplicaciones</h2><span>Catálogo oficial</span></div>
+  <section class="apps" aria-label="Aplicaciones Android">
+    <article class="app">
+      <div class="app-head"><div class="app-icon">⏰</div><div><h3>KOLACHO ALARM</h3><div class="version">Android · Versión en validación</div></div></div>
+      <p>Alarma programable con emisoras de radio y opciones de repetición. Estamos preparando el enlace de descarga de la versión verificada.</p>
+      <span class="status">DESCARGA EN PREPARACIÓN</span>
+      <a class="download disabled" aria-disabled="true">APK próximamente</a>
+    </article>
+    <article class="app">
+      <div class="app-head"><div class="app-icon">🛍️</div><div><h3>VARIEDADES KOLACHO</h3><div class="version">Android · Aplicación de la tienda</div></div></div>
+      <p>La tienda de Variedades KOLACHO en tu celular. Estamos preparando su paquete Android instalable (APK), independiente de la versión web.</p>
+      <span class="status">APK EN DESARROLLO</span>
+      <a class="download disabled" aria-disabled="true">APK próximamente</a>
+    </article>
+    <article class="app">
+      <div class="app-head"><div class="app-icon">📦</div><div><h3>NUEVAS APLICACIONES</h3><div class="version">Próximos lanzamientos</div></div></div>
+      <p>Este espacio se actualizará cuando haya nuevas herramientas Android disponibles y revisadas para descarga.</p>
+      <span class="status">PRÓXIMAMENTE</span>
+      <a class="download disabled" aria-disabled="true">Próximamente</a>
+    </article>
+  </section>
+  <aside class="note"><strong>Importante:</strong> Android puede pedir autorización para instalar aplicaciones descargadas desde el navegador. Instala únicamente APK publicadas por Variedades KOLACHO y revisa el nombre de la aplicación y su versión antes de continuar. No publiques aquí APK de terceros sin autorización de distribución.</aside>
+</main>
+<footer><strong>VARIEDADES KOLACHO</strong><br>Puente Cucuana · Tolima<br><a href="https://wa.me/573154781376">Ayuda por WhatsApp</a></footer>
+</body>
+</html>
