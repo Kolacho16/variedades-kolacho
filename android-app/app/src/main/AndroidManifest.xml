@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <application
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:label="Variedades KOLACHO"
+        android:label="VARIEDADES KOLACHO"
         android:usesCleartextTraffic="false"
         android:allowBackup="false"
         android:supportsRtl="true">
