@@ -1153,8 +1153,53 @@ function initializeStore() {
     modal?.classList.add("hidden");
   });
 
-  byId("paymentsButton")?.addEventListener("click", () => {
-    byId("paymentsModal")?.classList.remove("hidden");
+  byId("paymentsButton")?.addEventListener("click", async () => {
+    const button = byId("paymentsButton");
+    const panel = byId("paymentsModal");
+    if (!button || !panel) return;
+
+    // El panel queda incrustado debajo del botón, no como ventana flotante.
+    if (panel.parentElement !== button.parentElement || panel.previousElementSibling !== button) {
+      button.insertAdjacentElement("afterend", panel);
+    }
+    panel.classList.remove("modal", "hidden");
+    panel.style.cssText = "display:block;position:static;inset:auto;background:transparent;padding:0;margin:14px 0 0;z-index:auto;";
+    const card = panel.querySelector(".payments-modal-card");
+    if (card) card.classList.remove("modal-card", "payments-modal-card");
+    const close = byId("closePayments");
+    if (close) close.hidden = true;
+
+    const expanded = button.getAttribute("aria-expanded") === "true";
+    if (expanded) {
+      panel.classList.add("hidden");
+      button.setAttribute("aria-expanded", "false");
+      return;
+    }
+    button.setAttribute("aria-expanded", "true");
+
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        const audio = new AudioCtx();
+        if (audio.state === "suspended") await audio.resume();
+        const now = audio.currentTime;
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(660, now);
+        oscillator.frequency.setValueAtTime(880, now + 0.07);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+        oscillator.start(now);
+        oscillator.stop(now + 0.17);
+        oscillator.onended = () => audio.close();
+      }
+    } catch (_) {}
+
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   byId("closePayments")?.addEventListener("click", () => {
