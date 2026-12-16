@@ -1272,30 +1272,35 @@ function initializeStore() {
     document.head.appendChild(paymentStyle);
   }
 
-  byId("paymentsModal")?.addEventListener("click", async event => {
-    const choice = event.target.closest("[data-payment-select]");
-    if (choice) {
+  // Eventos directos: cada medio despliega su información debajo de su propio botón.
+  document.querySelectorAll("#paymentChoices [data-payment-select]").forEach(choice => {
+    choice.addEventListener("click", () => {
       const detail = paymentDetails[choice.dataset.paymentSelect];
       if (!detail) return;
       selectedPayment = detail;
       byId("paymentDetailTitle").textContent = detail.title;
       const detailDescription = byId("paymentDetailDescription");
-      if (detailDescription) detailDescription.textContent = choice.dataset.paymentSelect === "binance" ? "Este es el UID de tu cuenta Binance. No necesariamente es tu identificador de Binance Pay:" : "Envía el pago a este número o cuenta:";
-      byId("copyPaymentNumber").textContent = choice.dataset.paymentSelect === "binance" ? "📋 Copiar UID de Binance" : "📋 Copiar dato";
-      byId("paymentDetailNumber").textContent = detail.number;
-      const paymentDetail = byId("paymentDetail");
-      // La lista funciona como columna vertical para que el detalle quede pegado al medio elegido.
-      const choices = byId("paymentChoices");
-      if (choices) {
-        choices.style.display = "flex";
-        choices.style.flexDirection = "column";
-        choices.style.width = "100%";
+      if (detailDescription) {
+        detailDescription.textContent = choice.dataset.paymentSelect === "binance"
+          ? "Este es el UID de tu cuenta Binance. No necesariamente es tu identificador de Binance Pay:"
+          : "Envía el pago a este número o cuenta:";
       }
+      byId("copyPaymentNumber").textContent =
+        choice.dataset.paymentSelect === "binance" ? "📋 Copiar UID de Binance" : "📋 Copiar dato";
+      byId("paymentDetailNumber").textContent = detail.number;
+
+      const paymentDetail = byId("paymentDetail");
+      const choices = byId("paymentChoices");
+      if (!paymentDetail || !choices) return;
+      choices.style.display = "flex";
+      choices.style.flexDirection = "column";
+      choices.style.width = "100%";
+      choices.style.gap = "12px";
       choice.insertAdjacentElement("afterend", paymentDetail);
       paymentDetail.hidden = false;
       paymentDetail.style.display = "block";
       paymentDetail.style.animation = "kolachoPaymentReveal .28s ease-out";
-      paymentDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
       const rates = byId("daviplataRates");
       if (rates) rates.hidden = false;
       byId("paymentCopyStatus").textContent = "";
@@ -1307,32 +1312,30 @@ function initializeStore() {
           ? "📲 Abrir " + detail.appLabel
           : "📲 Abrir aplicación";
       }
-      return;
-    }
+      paymentDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
 
-    const copyButton = event.target.closest("#copyPaymentNumber");
-    if (copyButton) {
-      const number = copyButton.dataset.copy || "";
-      const status = byId("paymentCopyStatus");
-      try {
-        await navigator.clipboard.writeText(number);
-        if (status) status.textContent = "¡Dato copiado! Ya puedes pegarlo en la aplicación correspondiente.";
-      } catch (_) {
-        if (status) status.textContent = "No se pudo copiar automáticamente. Mantén pulsado el dato para copiarlo.";
-      }
-      return;
+  byId("copyPaymentNumber")?.addEventListener("click", async () => {
+    const number = byId("copyPaymentNumber").dataset.copy || "";
+    const status = byId("paymentCopyStatus");
+    try {
+      await navigator.clipboard.writeText(number);
+      if (status) status.textContent = "¡Dato copiado! Ya puedes pegarlo en la aplicación correspondiente.";
+    } catch (_) {
+      if (status) status.textContent = "No se pudo copiar automáticamente. Mantén pulsado el dato para copiarlo.";
     }
+  });
 
-    const openButton = event.target.closest("#openPaymentApp");
-    if (openButton && selectedPayment) {
-      const detail = selectedPayment;
-      const fallback = encodeURIComponent(detail.store);
-      const intentUrl = "intent://launch/#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=" +
-        detail.package + ";S.browser_fallback_url=" + fallback + ";end";
-      byId("paymentCopyStatus").textContent =
-        "Abriendo " + (detail.appLabel || detail.title) + "... Si no está instalada, se abrirá su página oficial en Google Play.";
-      window.location.href = intentUrl;
-    }
+  byId("openPaymentApp")?.addEventListener("click", () => {
+    if (!selectedPayment) return;
+    const detail = selectedPayment;
+    const fallback = encodeURIComponent(detail.store);
+    const intentUrl = "intent://launch/#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=" +
+      detail.package + ";S.browser_fallback_url=" + fallback + ";end";
+    byId("paymentCopyStatus").textContent =
+      "Abriendo " + (detail.appLabel || detail.title) + "... Si no está instalada, se abrirá su página oficial en Google Play.";
+    window.location.href = intentUrl;
   });
 
   modal?.addEventListener("click", event => {
