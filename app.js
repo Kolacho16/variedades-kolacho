@@ -1158,23 +1158,33 @@ function initializeStore() {
     const panel = byId("paymentsModal");
     if (!button || !panel) return;
 
-    // El panel queda incrustado debajo del botón, no como ventana flotante.
-    if (panel.parentElement !== button.parentElement || panel.previousElementSibling !== button) {
-      button.insertAdjacentElement("afterend", panel);
-    }
-    panel.classList.remove("modal", "hidden");
-    panel.style.cssText = "display:block;position:static;inset:auto;background:transparent;padding:0;margin:14px 0 0;z-index:auto;";
-    const card = panel.querySelector(".payments-modal-card");
-    if (card) card.classList.remove("modal-card", "payments-modal-card");
-    const close = byId("closePayments");
-    if (close) close.hidden = true;
-
     const expanded = button.getAttribute("aria-expanded") === "true";
     if (expanded) {
       panel.classList.add("hidden");
       button.setAttribute("aria-expanded", "false");
       return;
     }
+
+    // Despliegue vertical debajo del botón, conservando la tarjeta original.
+    if (panel.parentElement !== button.parentElement || panel.previousElementSibling !== button) {
+      button.insertAdjacentElement("afterend", panel);
+    }
+    panel.classList.remove("modal", "hidden");
+    panel.style.cssText = "display:block;position:static;inset:auto;background:transparent;padding:0;margin:14px auto 0;z-index:auto;width:100%;";
+    const card = panel.querySelector(".payments-modal-card");
+    if (card) {
+      card.classList.add("modal-card", "payments-modal-card");
+      card.style.cssText = "position:relative;width:min(100%,480px);max-height:none;overflow:visible;margin:0 auto;box-sizing:border-box;";
+    }
+    const close = byId("closePayments");
+    if (close) close.hidden = false;
+    const choices = byId("paymentChoices");
+    if (choices) choices.style.gridTemplateColumns = "1fr";
+    const detail = byId("paymentDetail");
+    if (detail && choices && detail.parentElement !== choices.parentElement) {
+      choices.insertAdjacentElement("afterend", detail);
+    }
+
     button.setAttribute("aria-expanded", "true");
 
     try {
@@ -1199,7 +1209,7 @@ function initializeStore() {
       }
     } catch (_) {}
 
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 
   byId("closePayments")?.addEventListener("click", () => {
@@ -1269,11 +1279,13 @@ function initializeStore() {
       byId("paymentDetailNumber").textContent = detail.number;
       const paymentDetail = byId("paymentDetail");
       paymentDetail.hidden = false;
-      // Despliega los datos justo debajo del medio de pago seleccionado.
-      choice.insertAdjacentElement("afterend", paymentDetail);
+      // Los datos aparecen debajo de la lista, conservando el orden original.
+      const choices = byId("paymentChoices");
+      if (choices && paymentDetail.parentElement !== choices.parentElement) {
+        choices.insertAdjacentElement("afterend", paymentDetail);
+      }
+      paymentDetail.hidden = false;
       paymentDetail.style.display = "block";
-      paymentDetail.style.animation = "kolachoPaymentReveal .28s ease-out";
-      paymentDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
       const rates = byId("daviplataRates");
       if (rates) rates.hidden = false;
       byId("paymentCopyStatus").textContent = "";
