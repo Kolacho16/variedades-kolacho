@@ -1214,6 +1214,7 @@ function initializeStore() {
 
   byId("closePayments")?.addEventListener("click", () => {
     byId("paymentsModal")?.classList.add("hidden");
+    byId("paymentsButton")?.setAttribute("aria-expanded", "false");
   });
 
   byId("paymentsModal")?.addEventListener("click", event => {
