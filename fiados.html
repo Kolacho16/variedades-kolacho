@@ -313,24 +313,39 @@ db.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.ses
 (function(){
   if (window.__kolachoBackHandlerInstalled) return;
   window.__kolachoBackHandlerInstalled = true;
-  function addBackEntry(){ history.pushState({kolachoBackGuard:true,stamp:Date.now()}, "", location.href); }
   var cameFromStore = false;
   try { cameFromStore = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch(e) {}
-  addBackEntry();
-  if (!cameFromStore) addBackEntry();
-  window.addEventListener("popstate", function(){
-    var overlays = Array.from(document.querySelectorAll(".modal,[role=dialog],.overlay,.drawer"));
-    var active = overlays.reverse().find(function(el){
-      var s = getComputedStyle(el);
-      return !el.hidden && !el.classList.contains("hidden") && s.display !== "none" && s.visibility !== "hidden" && (el.getAttribute("aria-hidden") !== "true");
-    });
+  function addBackEntry(){ history.pushState({kolachoBackGuard:true}, "", location.href); }
+  if (!cameFromStore) { addBackEntry(); addBackEntry(); }
+  function visible(el){
+    if (!el || el.hidden || el.classList.contains("hidden") || el.getAttribute("aria-hidden") === "true") return false;
+    var s = getComputedStyle(el);
+    return s.display !== "none" && s.visibility !== "hidden";
+  }
+  function getOverlay(){
+    var list = Array.from(document.querySelectorAll(".modal,[role=dialog],.overlay,.drawer"));
+    return list.reverse().find(visible) || null;
+  }
+  var overlayWasOpen = false;
+  function checkOverlay(){
+    var open = !!getOverlay();
+    if (open && !overlayWasOpen) history.pushState({kolachoOverlay:true}, "", location.href);
+    overlayWasOpen = open;
+  }
+  var observer = new MutationObserver(checkOverlay);
+  observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class","style","hidden","aria-hidden"]});
+  window.addEventListener("popstate",function(event){
+    var active = getOverlay();
     if (active) {
       var close = active.querySelector(".close,[data-close],.modal-close,[aria-label*=Cerrar],button.close");
       if (close) close.click();
       else { active.classList.add("hidden"); active.hidden = true; active.setAttribute("aria-hidden","true"); }
+      overlayWasOpen = false;
+      return;
     }
-    addBackEntry();
+    if (!cameFromStore) addBackEntry();
   });
+  checkOverlay();
 })();
 </script>
 </body></html>
