@@ -41,7 +41,7 @@ begin
     v_name := nullif(trim(v_item->>'name'),'');
     v_qty := (v_item->>'qty')::numeric;
     v_price := (v_item->>'price')::numeric;
-    if v_ref is null or v_name is null or v_qty <= 0 or v_price <= 0 then
+    if v_ref is null or v_name is null or v_qty is null or v_price is null or v_qty <= 0 or v_price <= 0 then
       raise exception 'Hay un artículo con datos no válidos.';
     end if;
     if v_qty > 100000 then raise exception 'La cantidad supera el límite permitido.'; end if;
@@ -71,6 +71,9 @@ begin
 
     select * into v_product from public.fiados_products
     where owner_id = v_owner and product_ref = v_ref for update;
+    if not found then
+      raise exception 'No hay inventario registrado para %. Registra sus existencias antes de fiarlo.', v_name;
+    end if;
     if found then
       if v_product.stock < v_qty then
         raise exception 'Existencias insuficientes para %. Disponibles: %.', v_product.name, v_product.stock;
