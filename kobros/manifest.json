@@ -1,0 +1,10 @@
+{
+  "name": "KOBROS - Gestor de préstamos",
+  "short_name": "KOBROS",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f9",
+  "theme_color": "#101b35",
+  "icons": []
+}
