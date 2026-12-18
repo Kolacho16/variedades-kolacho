@@ -924,10 +924,7 @@ function renderFreeFire() {
     const message =
       `Hola, quiero una recarga Free Fire de ${product.name} por ${money(product.price)}. Mi nombre es:`;
 
-    window.open(
-      `https://wa.me/${WA}?text=${encodeURIComponent(message)}`,
-      "_blank"
-    );
+    window.location.assign(`https://wa.me/${WA}?text=${encodeURIComponent(message)}`);
   });
 }
 
@@ -1111,7 +1108,7 @@ function initializeStore() {
         : product.price != null && Number(product.price) > 0
           ? `Hola, quiero pedir ${product.name} por ${money(product.price)} en Variedades KOLACHO. Mi nombre es:`
           : `Hola, quisiera consultar el precio y disponibilidad de ${product.name} en Variedades KOLACHO. Mi nombre es:`;
-      window.open(`https://wa.me/${WA}?text=${encodeURIComponent(message)}`, "_blank");
+      window.location.assign(`https://wa.me/${WA}?text=${encodeURIComponent(message)}`);
       return;
     }
 
