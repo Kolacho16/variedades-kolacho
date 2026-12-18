@@ -126,6 +126,13 @@ let activeSection = "catalogo";
 const money = n =>
   "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
 
+// Abrir WhatsApp en la misma pestaña evita que Android/navegadores bloqueen
+// la ventana emergente y conserva el mensaje codificado del pedido.
+function openWhatsApp(message) {
+  const url = "https://wa.me/" + WA + "?text=" + encodeURIComponent(message);
+  window.location.href = url;
+}
+
 const byId = id => document.getElementById(id);
 
 function escapeHtml(value) {
@@ -809,7 +816,7 @@ function renderOperatorRecharge() {
       message = "Hola, quiero solicitar una RECARGA móvil en Variedades KOLACHO.\n" +
         "Operador: " + operator + "\nNúmero: " + phone + "\nValor: " + money(amount) + "\nMi nombre es:";
     }
-    window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(message), "_blank");
+    openWhatsApp(message);
   });
 
   updateOperatorMode();
@@ -924,7 +931,7 @@ function renderFreeFire() {
     const message =
       `Hola, quiero una recarga Free Fire de ${product.name} por ${money(product.price)}. Mi nombre es:`;
 
-    window.location.assign(`https://wa.me/${WA}?text=${encodeURIComponent(message)}`);
+    openWhatsApp(message);
   });
 }
 
@@ -1391,10 +1398,7 @@ function initializeStore() {
       `${lines.join("\n")}\n` +
       `${hasUnpriced ? 'Por favor confírmame los precios y el total.' : 'Total: ' + money(total)}\nMi nombre es:`;
 
-    window.open(
-      `https://wa.me/${WA}?text=${encodeURIComponent(message)}`,
-      "_blank"
-    );
+    openWhatsApp(message);
   });
 
   render();
