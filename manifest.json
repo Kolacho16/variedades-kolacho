@@ -1,13 +1,21 @@
 {
-"id": "/variedades-kolacho/",
-"name": "Variedades Kolacho",
-"short_name": "Kolacho",
-"description": "Tienda virtual Variedades Kolacho. Encuentra productos, consulta precios y realiza tus pedidos fácilmente.",
-"start_url": "/variedades-kolacho/",
-"scope": "/variedades-kolacho/",
-"display": "standalone",
-"orientation": "any",
-"background_color": "#ffffff",
-"theme_color": "#123b70",
-"dir": "ltr"
+  "id": "/variedades-kolacho/",
+  "name": "Variedades Kolacho",
+  "short_name": "Kolacho",
+  "description": "Tienda virtual Variedades Kolacho. Encuentra productos, consulta precios y realiza tus pedidos fácilmente.",
+  "start_url": "/variedades-kolacho/",
+  "scope": "/variedades-kolacho/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071b49",
+  "theme_color": "#071b49",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "assets/kolacho-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
