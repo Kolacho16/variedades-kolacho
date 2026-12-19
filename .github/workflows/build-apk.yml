@@ -6,6 +6,7 @@ name: Build Variedades KOLACHO APK
       - main
     paths-ignore:
       - 'downloads/**'
+      - 'updates.json'
   workflow_dispatch:
 
 permissions:
@@ -71,9 +72,13 @@ jobs:
         run: |
           mkdir -p downloads
           cp android-app/app/build/outputs/apk/debug/app-debug.apk downloads/variedades-kolacho.apk
+          VERSION_CODE=$(sed -n "s/.*versionCode \\([0-9]*\\).*/\\1/p" android-app/app/build.gradle | head -n1)
+          VERSION_NAME=$(sed -n "s/.*versionName '\\([^']*\\)'.*/\\1/p" android-app/app/build.gradle | head -n1)
+          jq --argjson code "$VERSION_CODE" --arg name "$VERSION_NAME" '.apps["variedades-kolacho"].versionCode=$code | .apps["variedades-kolacho"].versionName=$name | .apps["variedades-kolacho"].mandatory=true' updates.json > updates.json.tmp
+          mv updates.json.tmp updates.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add downloads/variedades-kolacho.apk
+          git add downloads/variedades-kolacho.apk updates.json
           if ! git diff --cached --quiet; then
             git commit -m "Publish Variedades KOLACHO APK"
             git push
