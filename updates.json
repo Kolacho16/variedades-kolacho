@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "apps": {
+    "variedades-kolacho": {
+      "versionCode": 4,
+      "versionName": "1.0.4",
+      "mandatory": true,
+      "apkUrl": "https://kolacho16.github.io/variedades-kolacho/downloads/variedades-kolacho.apk"
+    },
+    "kolacho-alarm": {
+      "versionCode": 2,
+      "versionName": "1.1",
+      "mandatory": true,
+      "apkUrl": "https://kolacho16.github.io/variedades-kolacho/downloads/kolacho-alarm.apk"
+    }
+  }
+}
