@@ -19,6 +19,11 @@ import android.webkit.WebViewClient;
 import android.widget.ProgressBar;
 import android.widget.FrameLayout;
 import android.graphics.Color;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://kolacho16.github.io/variedades-kolacho/";
@@ -95,6 +100,42 @@ public class MainActivity extends Activity {
         });
 
         webView.loadUrl(HOME);
+        checkForUpdate();
+    }
+
+
+    private void checkForUpdate() {
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL("https://kolacho16.github.io/variedades-kolacho/updates.json?ts=" + System.currentTimeMillis());
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setConnectTimeout(6000);
+                connection.setReadTimeout(6000);
+                connection.setUseCaches(false);
+                StringBuilder body = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), "UTF-8"))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) body.append(line);
+                }
+                JSONObject app = new JSONObject(body.toString()).getJSONObject("apps").getJSONObject("variedades-kolacho");
+                int latest = app.optInt("versionCode", 3);
+                int installed = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+                if (latest > installed && app.optBoolean("mandatory", true)) {
+                    String download = app.getString("apkUrl");
+                    String version = app.optString("versionName", "Nueva versión");
+                    runOnUiThread(() -> new AlertDialog.Builder(this)
+                        .setTitle("Actualización obligatoria")
+                        .setMessage("Hay una nueva versión de VARIEDADES KOLACHO (" + version + "). Actualiza para continuar.")
+                        .setCancelable(false)
+                        .setPositiveButton("DESCARGAR ACTUALIZACIÓN", (dialog, which) -> openExternal(download))
+                        .show());
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }).start();
     }
 
     private boolean routeUrl(Uri uri) {
