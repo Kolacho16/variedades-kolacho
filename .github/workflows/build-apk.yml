@@ -11,6 +11,10 @@ name: Build Variedades KOLACHO APK
 permissions:
   contents: write
 
+concurrency:
+  group: variedades-kolacho-apk
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -69,6 +73,7 @@ jobs:
       - name: Publish APK to the store website
         shell: bash
         run: |
+          git pull --rebase origin main
           mkdir -p downloads
           cp android-app/app/build/outputs/apk/debug/app-debug.apk downloads/variedades-kolacho.apk
           VERSION_CODE=$(sed -n "s/.*versionCode \\([0-9]*\\).*/\\1/p" android-app/app/build.gradle | head -n1)
