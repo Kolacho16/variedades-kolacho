@@ -4,9 +4,8 @@ name: Build Variedades KOLACHO APK
   push:
     branches:
       - main
-    paths-ignore:
-      - 'downloads/**'
-      - 'updates.json'
+    paths:
+      - 'android-app/**'
   workflow_dispatch:
 
 permissions:
