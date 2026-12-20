@@ -17,6 +17,15 @@ Los archivos se reproducen localmente en el navegador. Esta primera versión no 
 - El esquema SQL inicial está en `supabase/premium-manual.sql`.
 - Este esquema aún debe ejecutarse en el proyecto Supabase propio de MUSI K y conectarse a la interfaz antes de que Premium funcione para usuarios reales.
 
+## Funciones incorporadas en el reproductor inicial
+- Favoritos locales.
+- Reproducción aleatoria.
+- Repetir lista o canción.
+- Barra de progreso con búsqueda de posición.
+- Búsqueda por título y artista.
+
+Estas funciones operan con archivos de audio que el usuario importa desde su dispositivo; todavía no constituyen un catálogo de streaming.
+
 ## Próximas etapas
 - Conectar autenticación y base de datos Supabase.
 - Implementar solicitud de Premium y panel privado de administración.
