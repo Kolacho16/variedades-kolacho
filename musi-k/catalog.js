@@ -9,6 +9,7 @@
   if (!queryInput || !searchButton || !results || !status || !audio) return;
 
   let onlineTrack = null;
+  let onlineIndex = -1;
   const allowedLicense = value => {
     const license = String(value || '').toLowerCase();
     return /creativecommons\.org\/licenses\/by(-sa)?\//.test(license) ||
@@ -25,8 +26,9 @@
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
   const creatorText = value => Array.isArray(value) ? value.join(', ') : (value || 'Artista no indicado');
-  function playOnline(track) {
+  function playOnline(track, index) {
     onlineTrack = track;
+    onlineIndex = Number(index);
     window.musikOnlineTrack = track;
     window.musikLocalCurrent = -1;
     current = -1;
@@ -134,7 +136,7 @@
     const button = event.target.closest('[data-online-play]');
     if (!button) return;
     const track = (window.musikCatalogResults || [])[Number(button.dataset.onlinePlay)];
-    if (track) playOnline(track);
+    if (track) playOnline(track, Number(button.dataset.onlinePlay));
   });
   const toggle = $('toggle');
   if (toggle) toggle.onclick = () => {
