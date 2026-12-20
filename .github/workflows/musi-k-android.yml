@@ -1,0 +1,48 @@
+name: MUSI K Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'musi-k/**'
+      - '.github/workflows/musi-k-android.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        working-directory: musi-k
+        run: npm install
+      - name: Build web assets
+        working-directory: musi-k
+        run: npm run build
+      - name: Generate Android project
+        working-directory: musi-k
+        run: npx cap add android
+      - name: Sync Capacitor
+        working-directory: musi-k
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: musi-k/android
+        run: ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: musi-k-debug-apk
+          path: musi-k/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
