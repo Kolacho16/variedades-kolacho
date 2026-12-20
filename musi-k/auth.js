@@ -72,14 +72,20 @@
       }).catch(error=>{const role=$('accountRole');if(role)msg(role,'Sesión iniciada · No se pudo verificar el tipo de cuenta.');msg(premiumStatus,'Error al consultar Premium: '+error.message);});
     }
   }
-  if(forgot)forgot.onclick=async()=>{
+  if(forgot)forgot.addEventListener('click',async(event)=>{
+    event.preventDefault();
     const address=email?.value.trim();
-    if(!address){msg(status,'Escribe tu correo para enviarte el enlace de recuperación.');email?.focus();return;}
+    if(!address){msg(status,'Escribe primero gabrielrozotorrijos@gmail.com en el campo de correo.');email?.focus();return;}
+    if(!email.checkValidity()){msg(status,'El correo no tiene un formato válido. Revísalo e intenta otra vez.');email?.focus();return;}
     busy(forgot,true);
-    try{const {error}=await client.auth.resetPasswordForEmail(address,{redirectTo:location.origin+location.pathname});msg(status,error?'No se pudo enviar el enlace: '+error.message:'Te enviamos un enlace. Revisa tu correo y la carpeta de spam.');}
-    catch(error){msg(status,'Error de conexión: '+error.message);}
+    msg(status,'Enviando solicitud de recuperación a Supabase…');
+    try{
+      const result=await client.auth.resetPasswordForEmail(address,{redirectTo:location.origin+location.pathname});
+      if(result.error)msg(status,'No se pudo enviar el enlace: '+result.error.message);
+      else msg(status,'Solicitud aceptada. Revisa Recibidos y Spam. Si no llega, debemos revisar el SMTP de este proyecto MUSI K.');
+    }catch(error){msg(status,'No se pudo completar la solicitud: '+(error?.message||String(error)));}
     finally{busy(forgot,false);}
-  };
+  });
   if(savePassword)savePassword.onclick=async()=>{
     const value=newPassword?.value||'';
     if(value.length<8){msg(status,'La nueva contraseña debe tener al menos 8 caracteres.');return;}
