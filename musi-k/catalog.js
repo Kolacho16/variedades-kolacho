@@ -29,6 +29,7 @@
     onlineTrack = track;
     window.musikOnlineTrack = track;
     window.musikLocalCurrent = -1;
+    current = -1;
     audio.src = track.url;
     audio.play().then(() => {
       $('song').textContent = track.title;
@@ -136,29 +137,29 @@
     if (track) playOnline(track);
   });
   const toggle = $('toggle');
-  if (toggle) {
-    toggle.addEventListener('click', () => {
-      if (!onlineTrack || window.musikLocalCurrent !== -1) return;
-      if (audio.paused) {
-        audio.play().then(() => { toggle.textContent='Ⅱ'; }).catch(() => {});
-      } else {
-        audio.pause();
-        toggle.textContent='▶';
-      }
-    }, true);
-  }
+  if (toggle) toggle.onclick = () => {
+    if (onlineTrack && current < 0) {
+      if (audio.paused) audio.play().then(() => { toggle.textContent='Ⅱ'; }).catch(() => {});
+      else { audio.pause(); toggle.textContent='▶'; }
+      return;
+    }
+    if (current < 0) { if (songs.length) play(0); return; }
+    if (audio.paused) { audio.play(); toggle.textContent='Ⅱ'; }
+    else { audio.pause(); toggle.textContent='▶'; }
+  };
   const prev = $('prev');
+  if (prev) prev.onclick = () => {
+    if (onlineTrack && current < 0) {
+      audio.currentTime = 0;
+      if (audio.paused) audio.play().catch(() => {});
+    } else if (current >= 0) play(current - 1);
+  };
   const next = $('next');
-  if (prev) prev.addEventListener('click', () => {
-    if (onlineTrack && window.musikLocalCurrent === -1) {
+  if (next) next.onclick = () => {
+    if (onlineTrack && current < 0) {
       audio.currentTime = 0;
       if (audio.paused) audio.play().catch(() => {});
-    }
-  }, true);
-  if (next) next.addEventListener('click', () => {
-    if (onlineTrack && window.musikLocalCurrent === -1) {
-      audio.currentTime = 0;
-      if (audio.paused) audio.play().catch(() => {});
-    }
-  }, true);
+    } else if (typeof window.musikNextLocal === 'function') window.musikNextLocal();
+    else if (current >= 0 && current < songs.length - 1) play(current + 1);
+  };
 })();
