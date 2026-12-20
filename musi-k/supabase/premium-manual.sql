@@ -123,8 +123,18 @@ grant execute on function public.musik_admin_activate_premium(uuid,integer,uuid)
 grant execute on function public.musik_admin_reject_request(uuid) to authenticated;
 grant execute on function public.musik_has_premium() to authenticated;
 
--- Registrar como administrador al mismo correo principal usado en KOBROS.
--- La cuenta debe existir previamente en Authentication > Users de este proyecto Supabase.
-insert into public.musik_admins(user_id)
-select id from auth.users where lower(email)=lower('gabrielrozotorrijos@gmail.com')
-on conflict(user_id) do nothing;
+-- Transferir el rol de administrador a la nueva cuenta MUSI K.
+-- La cuenta akiriguya@gmail.com debe existir previamente en Authentication > Users.
+do $
+declare
+ v_new_admin uuid;
+begin
+ select id into v_new_admin from auth.users where lower(email)=lower('akiriguya@gmail.com') limit 1;
+ if v_new_admin is null then
+  raise exception 'Primero crea la cuenta akiriguya@gmail.com en Authentication > Users; luego vuelve a ejecutar este bloque.';
+ end if;
+ delete from public.musik_admins
+ where user_id in (select id from auth.users where lower(email)=lower('gabrielrozotorrijos@gmail.com'));
+ insert into public.musik_admins(user_id) values(v_new_admin)
+ on conflict(user_id) do nothing;
+end $;
