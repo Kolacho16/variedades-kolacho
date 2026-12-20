@@ -20,7 +20,7 @@ Los archivos se reproducen localmente en el navegador. Esta primera versión no 
 ## Funciones incorporadas en el reproductor inicial
 - Favoritos locales.
 - Biblioteca local persistente en el navegador mediante IndexedDB (los audios permanecen en el dispositivo).
-- Creación de playlists locales.
+- Creación de playlists locales, reproducción continua en orden, controles anterior/siguiente dentro de la lista y opción para eliminar playlists.
 - Manifiesto e icono para instalación como web app; caché básica de la interfaz.
 - Reproducción aleatoria.
 - Repetir lista o canción.
