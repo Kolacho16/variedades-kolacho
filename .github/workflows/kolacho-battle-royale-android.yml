@@ -1,0 +1,32 @@
+name: Build KOLACHO BATTLE ROYALE Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "juegos/kolacho-battle-royale/**"
+      - ".github/workflows/kolacho-battle-royale-android.yml"
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Android APK with Godot
+        run: |
+          mkdir -p juegos/kolacho-battle-royale/build
+          docker run --rm \
+            -v "$PWD/juegos/kolacho-battle-royale:/project" \
+            -w /project \
+            barichello/godot-ci:4.3.0 \
+            godot --headless --verbose --export-debug "Android" build/KolachoBattleRoyale.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KOLACHO-BATTLE-ROYALE-Android
+          path: juegos/kolacho-battle-royale/build/KolachoBattleRoyale.apk
+          if-no-files-found: error
+          retention-days: 14
