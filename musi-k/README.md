@@ -10,10 +10,19 @@ Primera etapa: reproductor web móvil para archivos de audio que el usuario sele
 
 Los archivos se reproducen localmente en el navegador. Esta primera versión no sube música a un servidor ni incluye un catálogo comercial.
 
+## MUSI K Premium
+- Precio previsto: **$10.000 COP por 30 días**.
+- Activación manual después de verificar el pago.
+- El usuario podrá enviar una solicitud y el administrador podrá aprobarla o rechazarla.
+- El esquema SQL inicial está en `supabase/premium-manual.sql`.
+- Este esquema aún debe ejecutarse en el proyecto Supabase propio de MUSI K y conectarse a la interfaz antes de que Premium funcione para usuarios reales.
+
 ## Próximas etapas
+- Conectar autenticación y base de datos Supabase.
+- Implementar solicitud de Premium y panel privado de administración.
+- Definir las funciones gratuitas y las exclusivas de Premium.
 - Persistencia de biblioteca y listas de reproducción.
 - Mejoras de accesibilidad y experiencia móvil.
-- Cuentas y sincronización, cuando exista backend.
 - Catálogo de artistas y música con licencias o permisos adecuados.
 - Empaquetado Android y pruebas.
 
