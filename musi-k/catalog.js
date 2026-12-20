@@ -165,17 +165,32 @@
   const prev = $('prev');
   if (prev) prev.onclick = () => {
     if (onlineTrack && current < 0) {
-      audio.currentTime = 0;
-      if (audio.paused) audio.play().catch(() => {});
+      const list = window.musikCatalogResults || [];
+      if (onlineIndex > 0) playOnline(list[onlineIndex - 1], onlineIndex - 1);
+      else { audio.currentTime = 0; if (audio.paused) audio.play().catch(() => {}); }
     } else if (current >= 0) play(current - 1);
   };
   const next = $('next');
   if (next) next.onclick = () => {
     if (onlineTrack && current < 0) {
-      audio.currentTime = 0;
-      if (audio.paused) audio.play().catch(() => {});
+      const list = window.musikCatalogResults || [];
+      if (onlineIndex < list.length - 1) playOnline(list[onlineIndex + 1], onlineIndex + 1);
+      else { audio.currentTime = 0; audio.play().catch(() => {}); }
     } else if (current >= 0 && current < songs.length - 1) {
       play(current + 1);
     }
   };
+  audio.addEventListener('ended', () => {
+    if (onlineTrack && current < 0) {
+      const list = window.musikCatalogResults || [];
+      if (onlineIndex < list.length - 1) playOnline(list[onlineIndex + 1], onlineIndex + 1);
+      else $('toggle').textContent = '▶';
+    }
+  });
+  audio.addEventListener('error', () => {
+    if (onlineTrack && current < 0) {
+      $('artist').textContent = 'No se pudo cargar esta grabación. Prueba otra canción.';
+      $('toggle').textContent = '▶';
+    }
+  });
 })();
