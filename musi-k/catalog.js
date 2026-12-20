@@ -161,7 +161,8 @@
     if (onlineTrack && current < 0) {
       audio.currentTime = 0;
       if (audio.paused) audio.play().catch(() => {});
-    } else next();
-    else if (current >= 0 && current < songs.length - 1) play(current + 1);
+    } else if (current >= 0 && current < songs.length - 1) {
+      play(current + 1);
+    }
   };
 })();
