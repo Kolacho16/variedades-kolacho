@@ -109,6 +109,12 @@ as $$
   where user_id=auth.uid() and status='active' and expires_at>now());
 $$;
 
+-- Cerrar ejecución por defecto a roles anónimos/públicos y habilitar solo usuarios autenticados.
+revoke all on function public.musik_is_admin() from public, anon;
+revoke all on function public.musik_request_premium() from public, anon;
+revoke all on function public.musik_admin_list_requests() from public, anon;
+revoke all on function public.musik_admin_activate_premium(uuid,integer,uuid) from public, anon;
+revoke all on function public.musik_admin_reject_request(uuid) from public, anon;
 revoke all on function public.musik_has_premium() from public, anon;
 grant execute on function public.musik_is_admin() to authenticated;
 grant execute on function public.musik_request_premium() to authenticated;
