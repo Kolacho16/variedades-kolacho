@@ -20,7 +20,7 @@ jobs:
           docker run --rm \
             -v "$PWD/juegos/kolacho-battle-royale:/project" \
             -w /project \
-            barichello/godot-ci:4.3.0 \
+            barichello/godot-ci:4.3 \
             godot --headless --verbose --export-debug "Android" build/KolachoBattleRoyale.apk
 
       - name: Upload APK
