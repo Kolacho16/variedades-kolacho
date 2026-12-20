@@ -1,0 +1,18 @@
+{
+  "name": "MUSI K",
+  "short_name": "MUSI K",
+  "description": "Tu música, a tu manera.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101015",
+  "theme_color": "#101015",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
