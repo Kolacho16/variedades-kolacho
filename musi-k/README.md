@@ -62,3 +62,12 @@ MUSI K es un proyecto independiente. No está afiliado a Spotify ni utiliza su m
 5. Ejecuta una sola vez `supabase/premium-manual.sql` en el SQL Editor del proyecto.
 6. El correo de administrador configurado en el SQL debe existir en Authentication > Users; si se cambia, actualiza el correo dentro del INSERT del final del SQL antes de ejecutarlo.
 7. La app permite enviar solicitudes y el panel de administrador permite aprobarlas por 30 días o rechazarlas. La verificación del pago sigue siendo manual.
+
+
+## Catálogo abierto en línea (primera integración)
+- La pestaña **Explorar** consulta el buscador público de Internet Archive para localizar audio con licencias CC BY, CC BY-SA, CC0 o marca de dominio público.
+- La aplicación comprueba los metadatos de licencia del elemento y busca archivos MP3 u OGG para reproducirlos desde el alojamiento original.
+- Cada resultado incluye un enlace a la ficha original para revisar la licencia y los créditos del artista.
+- El audio se transmite desde Internet Archive; MUSI K no descarga ni almacena copias de esas grabaciones.
+- La disponibilidad, los metadatos y la reproducción dependen del servicio externo. Las licencias son declaradas por quien sube el contenido y deben verificarse en la ficha original antes de cualquier reutilización.
+- Esta integración no incluye música comercial protegida ni promete un catálogo completo. El filtro inicial prioriza licencias que permiten compartir con atribución o dominio público.
