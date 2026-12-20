@@ -30,7 +30,7 @@ Los archivos se reproducen localmente en el navegador. Esta primera versión no 
 Estas funciones operan con archivos de audio que el usuario importa desde su dispositivo; todavía no constituyen un catálogo de streaming.
 
 ## Próximas etapas
-- Conectar autenticación y base de datos Supabase.
+- Completar la conexión de autenticación Supabase: la pantalla de cuenta y los módulos iniciales ya están en el proyecto; falta configurar la URL y la clave pública del proyecto MUSI K y probar registro/inicio de sesión.
 - Implementar solicitud de Premium y panel privado de administración.
 - Definir las funciones gratuitas y las exclusivas de Premium.
 - Persistencia de biblioteca y listas de reproducción.
@@ -39,3 +39,10 @@ Estas funciones operan con archivos de audio que el usuario importa desde su dis
 - Empaquetado Android y pruebas.
 
 MUSI K es un proyecto independiente. No está afiliado a Spotify ni utiliza su marca o catálogo.
+
+
+## Configuración de cuenta (pendiente de credenciales)
+- `supabase-config.js` contiene marcadores de posición para la URL del proyecto Supabase y la clave pública anon/publishable.
+- `auth.js` implementa el flujo inicial de registro, inicio y cierre de sesión con Supabase Auth.
+- No se debe colocar nunca una clave `service_role` en la aplicación ni publicarla en GitHub.
+- Hasta completar la configuración, la pantalla de cuenta informa que la conexión está pendiente y mantiene desactivados los botones de autenticación.
