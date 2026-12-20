@@ -1,14 +1,14 @@
 (function(){
   const $=id=>document.getElementById(id);
   const status=$('authStatus'), email=$('authEmail'), password=$('authPassword');
-  const login=$('authLogin'), signup=$('authSignup'), logout=$('authLogout');
+  const login=$('authLogin'), signup=$('authSignup'), logout=$('authLogout'), logoutTop=$('accountLogoutTop');
   const account=$('accountEmail'), premiumStatus=$('premiumStatus'), requestBtn=$('premiumRequest');
   const adminPanel=$('adminPanel'), adminRequests=$('adminRequests');
   const forgot=$('forgotPassword'), resetPanel=$('passwordResetPanel'), newPassword=$('newAuthPassword'), savePassword=$('saveNewPassword');
   if(!status)return;
   const url=window.MUSIK_SUPABASE_URL, key=window.MUSIK_SUPABASE_ANON_KEY;
   const configured=typeof url==='string'&&typeof key==='string'&&url.startsWith('https://')&&key.startsWith('sb_publishable_');
-  const buttons=[login,signup,logout,requestBtn,forgot,savePassword].filter(Boolean);
+  const buttons=[login,signup,logout,logoutTop,requestBtn,forgot,savePassword].filter(Boolean);
   function msg(el,value){if(el)el.textContent=value;}
   function busy(button,value){if(button)button.disabled=value;}
   if(!configured){msg(status,'La conexión de MUSI K está incompleta. Revisa supabase-config.js.');buttons.forEach(b=>busy(b,true));return;}
@@ -61,6 +61,7 @@
     if(login)login.hidden=!!currentUser;
     if(signup)signup.hidden=!!currentUser;
     if(logout)logout.hidden=!currentUser;
+    if(logoutTop)logoutTop.hidden=!currentUser;
     if(requestBtn)requestBtn.disabled=!currentUser;
     if(!currentUser){msg(status,'Ingresa con tu correo o crea una cuenta.');msg(premiumStatus,'Inicia sesión para consultar tu estado.');if(adminPanel)adminPanel.hidden=true;isAdmin=false;}
     else{
@@ -105,7 +106,9 @@
     }catch(error){msg(status,'Error de conexión al crear la cuenta: '+error.message);}
     finally{busy(signup,false);}
   };
-  if(logout)logout.onclick=async()=>{busy(logout,true);try{const {error}=await client.auth.signOut();msg(status,error?'No se pudo cerrar sesión: '+error.message:'Sesión cerrada.');}catch(error){msg(status,'Error al cerrar sesión: '+error.message);}finally{busy(logout,false);}};
+  async function signOutAccount(button){busy(button,true);try{const {error}=await client.auth.signOut();msg(status,error?'No se pudo cerrar sesión: '+error.message:'Sesión cerrada correctamente.');}catch(error){msg(status,'Error al cerrar sesión: '+error.message);}finally{busy(button,false);}}
+  if(logout)logout.onclick=()=>signOutAccount(logout);
+  if(logoutTop)logoutTop.onclick=()=>signOutAccount(logoutTop);
   if(requestBtn)requestBtn.onclick=async()=>{
     if(!currentUser){msg(premiumStatus,'Primero debes iniciar sesión.');return;}
     busy(requestBtn,true);
