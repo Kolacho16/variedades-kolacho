@@ -1,0 +1,8 @@
+{
+  "appId": "com.kolacho.musik",
+  "appName": "MUSI K",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
