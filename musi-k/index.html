@@ -31,9 +31,22 @@ input[type=file]{display:none}
 <section id="account" class="view"><div class="actions account-actions"><button class="action secondary" id="backFromAccount" type="button">⌂ Menú de música</button><button class="action secondary" id="accountLogoutTop" type="button" hidden>↪ Cerrar sesión</button></div><div class="section-title">Tu cuenta MUSI K</div><div class="tile" style="display:block"><strong id="accountEmail">No has iniciado sesión</strong><p class="sub" id="accountRole" aria-live="polite">Estado: sin sesión</p><p class="sub" id="authStatus">Preparando acceso a tu cuenta…</p><label for="authEmail">Correo electrónico</label><input id="authEmail" class="search" type="email" autocomplete="email" placeholder="tu correo"><label for="authPassword">Contraseña</label><input id="authPassword" class="search" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres" minlength="8"><div class="actions"><button class="action" id="authLogin">Iniciar sesión</button><button class="action secondary" id="authSignup">Crear cuenta</button></div><p><button class="play" id="forgotPassword" type="button">¿Olvidaste tu contraseña?</button></p><div id="passwordResetPanel" hidden><label for="newAuthPassword">Nueva contraseña</label><input id="newAuthPassword" class="search" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"><button class="action" id="saveNewPassword" type="button">Guardar nueva contraseña</button></div><p class="hint">Tu cuenta permite gestionar tu biblioteca y el estado de Premium.</p></div><div class="section-title">MUSI K Premium</div><div class="tile" style="display:block"><strong>$10.000 COP / 30 días</strong><p class="sub" id="premiumStatus">Inicia sesión para consultar tu estado.</p><button class="action" id="premiumRequest" disabled>Solicitar activación Premium</button><p class="hint">La activación es manual después de verificar el pago.</p></div><div id="adminPanel" hidden><div class="section-title">Administración Premium</div><div id="adminRequests" class="library"></div><button class="action secondary" id="refreshAdmin">Actualizar solicitudes</button></div></section>
 <section id="search" class="view"><div class="section-title">Buscar en tu música</div><input id="query" class="search" placeholder="Busca una canción o artista"><div id="results" class="library"></div></section>
 <section id="library" class="view"><div class="section-title">Tu biblioteca</div><div class="actions"><button class="action secondary" id="showAll">Todas</button><button class="action secondary" id="showFavLibrary">♥ Favoritos</button><button class="action" id="addLibrary">＋ Importar canciones</button></div><div class="section-title">Mis playlists</div><div class="actions"><button class="action secondary" id="newPlaylist">＋ Crear playlist</button></div><div id="playlists" class="tiles"></div><div id="tracks" class="library"><div class="empty">Todavía no has añadido canciones.</div></div></section>
+
+<section id="explore" class="view">
+  <div class="section-title">Explorar música libre</div>
+  <p class="hint">Busca grabaciones con licencia abierta apta para compartir y escuchar. Cada canción muestra su licencia y su fuente original.</p>
+  <div class="actions">
+    <input id="catalogQuery" class="search" type="search" placeholder="Busca cumbia, jazz, piano, artista…">
+    <button class="action" id="catalogSearch" type="button">Buscar</button>
+  </div>
+  <div id="catalogStatus" class="hint" aria-live="polite">Escribe un género, canción o artista para explorar el catálogo abierto.</div>
+  <div id="catalogResults" class="library"></div>
+  <p class="hint">El catálogo procede de Internet Archive. La licencia la declara quien subió cada grabación; verifica siempre la ficha original antes de reutilizarla fuera de MUSI K.</p>
+</section>
+
 <input id="files" type="file" accept="audio/*" multiple>
 </main>
-<nav><button class="active" data-view="home">⌂ Inicio</button><button data-view="search">⌕ Buscar</button><button data-view="library">▤ Biblioteca</button></nav>
+<nav><button class="active" data-view="home">⌂ Inicio</button><button data-view="search">⌕ Buscar</button><button data-view="library">▤ Biblioteca</button><button data-view="explore">♫ Explorar</button></nav>
 <div class="player"><div class="progress"><span id="bar"></span></div><input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición de reproducción"><div class="art">♫</div><div class="now"><strong id="song">Nada reproduciéndose</strong><small id="artist">Añade música para comenzar</small></div><div class="controls"><button id="shuffle" title="Aleatorio">🔀</button><button id="prev">‹</button><button class="mainplay" id="toggle">▶</button><button id="next">›</button><button id="repeat" title="Repetir">↻</button></div><audio id="audio"></audio></div>
 <script>
 const $=id=>document.getElementById(id),audio=$('audio');
@@ -68,6 +81,7 @@ $('seek').oninput=()=>{if(audio.duration)audio.currentTime=Number($('seek').valu
 playlists=JSON.parse(localStorage.getItem('musik_playlists')||'[]');renderPlaylists();loadTracks();if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
+<script src="./catalog.js?v=1"></script>
 <script src="./supabase-config.js"></script>
 <script src="./auth.js"></script>
 </body></html>
