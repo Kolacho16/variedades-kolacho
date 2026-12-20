@@ -5,9 +5,10 @@
   const login=$('authLogin'), signup=$('authSignup'), logout=$('authLogout');
   const account=$('accountEmail'), premiumStatus=$('premiumStatus'), requestBtn=$('premiumRequest');
   const adminPanel=$('adminPanel'), adminRequests=$('adminRequests');
+  const forgot=$('forgotPassword'), resetPanel=$('passwordResetPanel'), newPassword=$('newAuthPassword'), savePassword=$('saveNewPassword');
   if(!status)return;
   const configured=url && key && !url.includes('PEGA_AQUI') && !key.includes('PEGA_AQUI');
-  if(!configured || !window.supabase){status.textContent='Falta conectar el proyecto Supabase de MUSI K.';[login,signup,logout,requestBtn].filter(Boolean).forEach(b=>b.disabled=true);return;}
+  if(!configured || !window.supabase){status.textContent='Falta conectar el proyecto Supabase de MUSI K.';[login,signup,logout,requestBtn,forgot,savePassword].filter(Boolean).forEach(b=>b.disabled=true);return;}
   const client=window.supabase.createClient(url,key);
   window.musikSupabase=client;
   let currentUser=null, isAdmin=false;
@@ -51,11 +52,14 @@
       adminRequests.append(card);
     });
   }
+  if(forgot)forgot.onclick=async()=>{const address=email.value.trim();if(!address){msg(status,'Escribe tu correo para enviarte el enlace de recuperación.');email.focus();return;}forgot.disabled=true;const {error}=await client.auth.resetPasswordForEmail(address,{redirectTo:location.origin+location.pathname});msg(status,error?'No se pudo enviar el enlace: '+error.message:'Te enviamos un enlace para restablecer tu contraseña. Revisa tu correo y la carpeta de spam.');forgot.disabled=false;};
+  if(savePassword)savePassword.onclick=async()=>{const value=newPassword?.value||'';if(value.length<8){msg(status,'La nueva contraseña debe tener al menos 8 caracteres.');return;}savePassword.disabled=true;const {error}=await client.auth.updateUser({password:value});msg(status,error?'No se pudo actualizar la contraseña: '+error.message:'Contraseña actualizada correctamente. Ya puedes iniciar sesión.');if(!error){if(newPassword)newPassword.value='';if(resetPanel)resetPanel.hidden=true;}savePassword.disabled=false;};
   if(login)login.onclick=async()=>{if(!email.value.trim()||!password.value){msg(status,'Escribe tu correo y contraseña.');return;}login.disabled=true;const {error}=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});msg(status,error?'No se pudo iniciar sesión: '+error.message:'Inicio de sesión correcto.');login.disabled=false;};
   if(signup)signup.onclick=async()=>{if(!email.value.trim()||password.value.length<8){msg(status,'Escribe un correo válido y una contraseña de al menos 8 caracteres.');return;}signup.disabled=true;const {data,error}=await client.auth.signUp({email:email.value.trim(),password:password.value,options:{emailRedirectTo:location.origin+location.pathname}});msg(status,error?'No se pudo crear la cuenta: '+error.message:(data.session?'Cuenta creada correctamente.':'Cuenta creada. Revisa tu correo para confirmar la dirección.'));signup.disabled=false;};
   if(logout)logout.onclick=async()=>{const {error}=await client.auth.signOut();msg(status,error?'No se pudo cerrar sesión: '+error.message:'Sesión cerrada.');};
   if(requestBtn)requestBtn.onclick=async()=>{requestBtn.disabled=true;const {error}=await client.rpc('musik_request_premium');msg(premiumStatus,error?'No se pudo enviar la solicitud: '+error.message:'Solicitud enviada. El administrador revisará tu pago.');requestBtn.disabled=false;};
   const refreshAdmin=$('refreshAdmin');if(refreshAdmin)refreshAdmin.onclick=loadAdminRequests;
-  client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>showSession(session),0);});
+  client.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{showSession(session);if(event==='PASSWORD_RECOVERY'&&resetPanel){resetPanel.hidden=false;msg(status,'Escribe tu nueva contraseña para terminar la recuperación.');openAccountView();}},0);});
+  function openAccountView(){const view=document.getElementById('account');if(view){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x===view));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',false));}}
   client.auth.getSession().then(({data,error})=>{if(error)msg(status,'No se pudo consultar la sesión.');else showSession(data.session);});
 })();
