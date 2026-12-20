@@ -56,6 +56,6 @@
   if(logout)logout.onclick=async()=>{const {error}=await client.auth.signOut();msg(status,error?'No se pudo cerrar sesión: '+error.message:'Sesión cerrada.');};
   if(requestBtn)requestBtn.onclick=async()=>{requestBtn.disabled=true;const {error}=await client.rpc('musik_request_premium');msg(premiumStatus,error?'No se pudo enviar la solicitud: '+error.message:'Solicitud enviada. El administrador revisará tu pago.');requestBtn.disabled=false;};
   const refreshAdmin=$('refreshAdmin');if(refreshAdmin)refreshAdmin.onclick=loadAdminRequests;
-  client.auth.onAuthStateChange((_event,session)=>showSession(session));
+  client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>showSession(session),0);});
   client.auth.getSession().then(({data,error})=>{if(error)msg(status,'No se pudo consultar la sesión.');else showSession(data.session);});
 })();
