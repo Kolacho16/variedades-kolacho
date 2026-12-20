@@ -19,7 +19,7 @@ input[type=file]{display:none}
 </style>
 </head>
 <body>
-<header><h1>MUSI <span>K</span></h1><div class="avatar">♫</div></header>
+<header><h1>MUSI <span>K</span></h1><button class="avatar" id="openAccount" aria-label="Abrir cuenta">♫</button></header>
 <main>
 <section id="home" class="view active">
 <div class="greeting">Tu música, a tu manera. <div class="sub">Bienvenido a MUSI K</div></div>
@@ -28,6 +28,7 @@ input[type=file]{display:none}
 <div class="tiles"><div class="tile"><div class="art">♫</div><div><strong>Tu música</strong><small>Archivos de tu celular</small></div></div><div class="tile"><div class="art" style="background:linear-gradient(135deg,#a28cff,#43317a)">♥</div><div><strong>Favoritos</strong><small>Tus canciones guardadas</small></div></div></div>
 <div class="section-title">Empieza aquí</div><div class="empty">Añade archivos de audio que tengas en tu dispositivo. Se reproducen directamente en tu celular y no se suben a ningún servidor.</div>
 </section>
+<section id="account" class="view"><div class="section-title">Tu cuenta MUSI K</div><div class="tile" style="display:block"><strong id="accountEmail">No has iniciado sesión</strong><p class="sub" id="authStatus">Preparando acceso a tu cuenta…</p><label for="authEmail">Correo electrónico</label><input id="authEmail" class="search" type="email" autocomplete="email" placeholder="tu correo"><label for="authPassword">Contraseña</label><input id="authPassword" class="search" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><div class="actions"><button class="action" id="authLogin">Iniciar sesión</button><button class="action secondary" id="authSignup">Crear cuenta</button><button class="action secondary" id="authLogout" hidden>Cerrar sesión</button></div><p class="hint">Tu cuenta permitirá gestionar tu perfil y, más adelante, las solicitudes Premium.</p></div></section>
 <section id="search" class="view"><div class="section-title">Buscar en tu música</div><input id="query" class="search" placeholder="Busca una canción o artista"><div id="results" class="library"></div></section>
 <section id="library" class="view"><div class="section-title">Tu biblioteca</div><div class="actions"><button class="action secondary" id="showAll">Todas</button><button class="action secondary" id="showFavLibrary">♥ Favoritos</button><button class="action" id="addLibrary">＋ Importar canciones</button></div><div class="section-title">Mis playlists</div><div class="actions"><button class="action secondary" id="newPlaylist">＋ Crear playlist</button></div><div id="playlists" class="tiles"></div><div id="tracks" class="library"><div class="empty">Todavía no has añadido canciones.</div></div></section>
 <input id="files" type="file" accept="audio/*" multiple>
@@ -53,6 +54,7 @@ function toggleFav(i){const id=songs[i]?.id;if(!id)return;favorites.has(id)?favo
 function renderPlaylists(){$('playlists').innerHTML=playlists.map((p,i)=>'<div class="tile"><div class="art">♫</div><div style="min-width:0;flex:1"><strong>'+esc(p.name)+'</strong><small>'+p.ids.length+' canciones</small><div><button class="play" data-list="'+i+'">▶ Reproducir</button><button class="play" data-addlist="'+i+'">＋ Añadir actual</button><button class="play" data-dellist="'+i+'" aria-label="Eliminar playlist">🗑</button></div></div></div>').join('')||'<div class="hint">Crea una playlist para organizar tus canciones.</div>'}
 function next(){if(current<0)return;if(queueIds){if(playQueueNext())return;$('toggle').textContent='▶';return}if(repeat===2){audio.currentTime=0;audio.play();return}if(shuffle&&songs.length>1){let n=current;while(n===current)n=Math.floor(Math.random()*songs.length);play(n)}else if(current<songs.length-1)play(current+1);else if(repeat===1)play(0);else{$('toggle').textContent='▶'}}
 function openView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v))}
+$('openAccount').onclick=()=>openView('account');
 $('files').addEventListener('change',e=>addFiles(e.target.files));$('addHome').onclick=$('addLibrary').onclick=()=>$('files').click();$('goLibrary').onclick=()=>openView('library');document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>openView(b.dataset.view));$('query').oninput=search;
 $('showFavorites').onclick=$('showFavLibrary').onclick=()=>{showFav=true;render();openView('library')};$('showAll').onclick=()=>{showFav=false;render()};
 $('newPlaylist').onclick=()=>{const name=prompt('Nombre de la playlist:');if(name?.trim()){playlists.push({name:name.trim(),ids:[]});localStorage.setItem('musik_playlists',JSON.stringify(playlists));renderPlaylists()}};
@@ -65,4 +67,7 @@ audio.ontimeupdate=()=>{const p=audio.duration?audio.currentTime/audio.duration*
 $('seek').oninput=()=>{if(audio.duration)audio.currentTime=Number($('seek').value)/1000*audio.duration};
 playlists=JSON.parse(localStorage.getItem('musik_playlists')||'[]');renderPlaylists();loadTracks();if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script src="./auth.js"></script>
 </body></html>
