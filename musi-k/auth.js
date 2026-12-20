@@ -57,7 +57,7 @@
     currentUser=session?.user||null;
     msg(account,currentUser?currentUser.email:'No has iniciado sesión');
     const role=$('accountRole');
-    if(role)msg(role,currentUser?'Sesión iniciada · Verificando tipo de cuenta…':'Estado: sin sesión');
+    if(role)msg(role,currentUser?'Sesión iniciada · Verificando tipo de cuenta…':'No has iniciado sesión');
     if(login)login.hidden=!!currentUser;
     if(signup)signup.hidden=!!currentUser;
     if(logout)logout.hidden=!currentUser;
