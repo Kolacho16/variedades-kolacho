@@ -75,7 +75,7 @@
   if(forgot)forgot.addEventListener('click',async(event)=>{
     event.preventDefault();
     const address=email?.value.trim();
-    if(!address){msg(status,'Escribe primero gabrielrozotorrijos@gmail.com en el campo de correo.');email?.focus();return;}
+    if(!address){msg(status,'Escribe primero tu correo en el campo de correo.');email?.focus();return;}
     if(!email.checkValidity()){msg(status,'El correo no tiene un formato válido. Revísalo e intenta otra vez.');email?.focus();return;}
     busy(forgot,true);
     msg(status,'Enviando solicitud de recuperación a Supabase…');
