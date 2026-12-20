@@ -10,6 +10,7 @@
 
   let onlineTrack = null;
   let onlineIndex = -1;
+  window.musikClearOnline = () => { onlineTrack = null; onlineIndex = -1; };
   const allowedLicense = value => {
     const license = String(value || '').toLowerCase();
     return /creativecommons\.org\/licenses\/by(-sa)?\//.test(license) ||
@@ -129,6 +130,18 @@
     }
   }
   searchButton.addEventListener('click', searchCatalog);
+  const onlineSearchButton = $('onlineSearch');
+  const onlineQueryInput = $('onlineQuery');
+  if (onlineSearchButton && onlineQueryInput) {
+    onlineSearchButton.addEventListener('click', () => {
+      queryInput.value = onlineQueryInput.value;
+      if (typeof openView === 'function') openView('explore');
+      searchCatalog();
+    });
+    onlineQueryInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') onlineSearchButton.click();
+    });
+  }
   queryInput.addEventListener('keydown', event => {
     if (event.key === 'Enter') searchCatalog();
   });
