@@ -23,14 +23,14 @@
   let currentUser=null,isAdmin=false;
   async function refreshPremium(){
     if(!currentUser)return;
-    msg(premiumStatus,'Consultando tu estado Premium…');
-    const {data,error}=await client.rpc('musik_has_premium');
-    if(error){msg(premiumStatus,'La cuenta sí inició sesión, pero falta configurar Premium en Supabase. Ejecuta el archivo SQL premium-manual.sql.');return;}
-    msg(premiumStatus,data?'Premium activo.':'Cuenta gratuita. Después de verificar el pago puedes solicitar Premium.');
     const admin=await client.rpc('musik_is_admin');
     isAdmin=!admin.error&&admin.data===true;
     if(adminPanel)adminPanel.hidden=!isAdmin;
     if(isAdmin)await loadAdminRequests();
+    msg(premiumStatus,'Consultando tu estado Premium…');
+    const {data,error}=await client.rpc('musik_has_premium');
+    if(error){msg(premiumStatus,'Sesión iniciada. El estado Premium aún no está disponible; revisa la configuración Premium.');return;}
+    msg(premiumStatus,data?'Premium activo.':'Cuenta gratuita. Después de verificar el pago puedes solicitar Premium.');
   }
   async function loadAdminRequests(){
     if(!isAdmin||!adminRequests)return;
@@ -56,12 +56,20 @@
   function showSession(session){
     currentUser=session?.user||null;
     msg(account,currentUser?currentUser.email:'No has iniciado sesión');
+    const role=$('accountRole');
+    if(role)msg(role,currentUser?'Sesión iniciada · Verificando tipo de cuenta…':'Estado: sin sesión');
     if(login)login.hidden=!!currentUser;
     if(signup)signup.hidden=!!currentUser;
     if(logout)logout.hidden=!currentUser;
     if(requestBtn)requestBtn.disabled=!currentUser;
     if(!currentUser){msg(status,'Ingresa con tu correo o crea una cuenta.');msg(premiumStatus,'Inicia sesión para consultar tu estado.');if(adminPanel)adminPanel.hidden=true;isAdmin=false;}
-    else{msg(status,'Sesión iniciada correctamente.');refreshPremium().catch(error=>msg(premiumStatus,'Error al consultar Premium: '+error.message));}
+    else{
+      msg(status,'Sesión iniciada correctamente.');
+      refreshPremium().then(()=>{
+        const role=$('accountRole');
+        if(role)msg(role,isAdmin?'Administrador conectado · Acceso de administración habilitado':'Cliente conectado · Tu cuenta está activa');
+      }).catch(error=>{const role=$('accountRole');if(role)msg(role,'Sesión iniciada · No se pudo verificar el tipo de cuenta.');msg(premiumStatus,'Error al consultar Premium: '+error.message);});
+    }
   }
   if(forgot)forgot.onclick=async()=>{
     const address=email?.value.trim();
