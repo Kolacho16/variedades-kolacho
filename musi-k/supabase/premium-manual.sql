@@ -126,5 +126,5 @@ grant execute on function public.musik_has_premium() to authenticated;
 -- Registrar como administrador al mismo correo principal usado en KOBROS.
 -- La cuenta debe existir previamente en Authentication > Users de este proyecto Supabase.
 insert into public.musik_admins(user_id)
-select id from auth.users where lower(email)=lower('akiriguya@gmail.com')
+select id from auth.users where lower(email)=lower('REEMPLAZA_POR_EL_CORREO_ADMIN_DE_MUSI_K')
 on conflict(user_id) do nothing;
