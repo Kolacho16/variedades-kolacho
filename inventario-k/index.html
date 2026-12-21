@@ -47,8 +47,8 @@ function addProd(){const n=val('pn');if(!n)return;S.p.push({id:uid(),n,co:num('p
 function stk(id,d){const p=S.p.find(x=>x.id==id);p.st=Math.max(0,p.st+d);upd()}
 function delProd(id){S.p=S.p.filter(x=>x.id!=id);edi=null;upd()}
 function addCli(){const n=val('cn');if(!n)return;const c={id:uid(),n,p:val('cp'),i:[],a:[],s:Date.now()};S.c.push(c);open=c.id;upd()}
-function addItem(cid){const c=S.c.find(x=>x.id==cid),p=S.p.find(x=>x.id==$('sel').value),q=num('qty')||1,pr=num('apr')||p.pr;
- if(!p)return;if(debt(c)<=0.001)c.s=Date.now();const d=Math.min(p.st,q);p.st-=d;
+function addItem(cid){const c=S.c.find(x=>x.id==cid),p=S.p.find(x=>x.id==$('sel').value),q=num('qty')||1;
+ if(!c||!p){toast('Selecciona un producto');return}const pr=num('apr')||p.pr;if(debt(c)<=0.001)c.s=Date.now();const d=Math.min(p.st,q);p.st-=d;
  const e=c.i.find(x=>x.pid==p.id&&x.pr==pr);e?(e.q+=q,e.dq=(e.dq||0)+d):c.i.push({pid:p.id,n:p.n,pr,q,dq:d});upd()}
 function assignFromProducts(){const cid=$('acli').value,p=S.p.find(x=>x.id==$('asel').value),q=Math.max(1,parseInt($('aqty').value)||1),pr=parseFloat($('aprice').value)||p?.pr;if(!cid||!p){toast('Selecciona cliente y producto');return}const c=S.c.find(x=>x.id==cid);if(debt(c)<=0.001)c.s=Date.now();const d=Math.min(p.st,q);p.st-=d;const e=c.i.find(x=>x.pid==p.id&&x.pr==pr);e?(e.q+=q,e.dq=(e.dq||0)+d):c.i.push({pid:p.id,n:p.n,pr,q,dq:d});$('aqty').value=1;$('aprice').value='';upd();toast('Producto agregado a '+c.n)}
 function remItem(cid,k){const c=S.c.find(x=>x.id==cid),e=c.i[k],p=S.p.find(x=>x.id==e.pid);
