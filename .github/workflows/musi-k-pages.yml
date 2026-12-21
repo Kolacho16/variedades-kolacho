@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'musi-k/**'
+      - 'inventario-k/**'
       - '.github/workflows/musi-k-pages.yml'
 permissions:
   contents: read
