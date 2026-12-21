@@ -123,29 +123,29 @@ grant execute on function public.musik_admin_activate_premium(uuid,integer,uuid)
 grant execute on function public.musik_admin_reject_request(uuid) to authenticated;
 grant execute on function public.musik_has_premium() to authenticated;
 
--- Transferir el rol de administrador a la nueva cuenta MUSI K.
--- La cuenta akiriguya@gmail.com debe existir previamente en Authentication > Users.
+-- Mantener el rol de administrador en la cuenta original MUSI K.
+-- La cuenta gabrielrozotorrijos@gmail.com debe existir previamente en Authentication > Users.
 do $$
 declare
- v_new_admin uuid;
+ v_admin uuid;
 begin
- select id into v_new_admin
+ select id into v_admin
  from auth.users
- where lower(email)=lower('akiriguya@gmail.com')
+ where lower(email)=lower('gabrielrozotorrijos@gmail.com')
  limit 1;
 
- if v_new_admin is null then
-  raise exception 'No existe akiriguya@gmail.com en Authentication > Users.';
+ if v_admin is null then
+  raise exception 'No existe gabrielrozotorrijos@gmail.com en Authentication > Users.';
  end if;
 
  insert into public.musik_admins(user_id)
- values(v_new_admin)
+ values(v_admin)
  on conflict(user_id) do nothing;
 
  delete from public.musik_admins
  where user_id in (
   select id from auth.users
-  where lower(email)=lower('gabrielrozotorrijos@gmail.com')
+  where lower(email)=lower('akiriguya@gmail.com')
  );
 end;
 $$;
