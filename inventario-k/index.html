@@ -50,6 +50,7 @@ function addCli(){const n=val('cn');if(!n)return;const c={id:uid(),n,p:val('cp')
 function addItem(cid){const c=S.c.find(x=>x.id==cid),p=S.p.find(x=>x.id==$('sel').value),q=num('qty')||1,pr=num('apr')||p.pr;
  if(!p)return;if(debt(c)<=0.001)c.s=Date.now();const d=Math.min(p.st,q);p.st-=d;
  const e=c.i.find(x=>x.pid==p.id&&x.pr==pr);e?(e.q+=q,e.dq=(e.dq||0)+d):c.i.push({pid:p.id,n:p.n,pr,q,dq:d});upd()}
+function assignFromProducts(){const cid=$('acli').value;if(!cid){toast('Primero selecciona un cliente');return}const old=$('sel');const select=document.createElement('select');select.id='sel';select.innerHTML=$('asel').innerHTML;old?.replaceWith(select);$('sel').value=$('asel').value;$('qty').value=$('aqty').value;$('apr').value=$('aprice').value;addItem(cid);select.id='asel';select.remove();}
 function remItem(cid,k){const c=S.c.find(x=>x.id==cid),e=c.i[k],p=S.p.find(x=>x.id==e.pid);
  if(p&&(e.dq||0)>0){p.st++;e.dq--}e.q--;if(e.q<=0)c.i.splice(k,1);upd()}
 function pay(cid){const c=S.c.find(x=>x.id==cid);let v=num('ab');if(v<=0)return;v=Math.min(v,debt(c));if(v<=0)return;
@@ -62,7 +63,7 @@ function delCli(id){S.c=S.c.filter(x=>x.id!=id);open=null;upd()}
 function addMov(t){const d=val('md'),v=num('mv');if(!d||v<=0)return;S.m.push({t,d,v,f:Date.now()});upd()}
 function delMov(k){S.m.splice(k,1);upd()}
 function R(){
- $('nav').innerHTML=[['home','📊','Resumen'],['prod','📦','Productos'],['cli','🧾','Fiados'],['fin','💰','Finanzas']]
+ $('nav').innerHTML=[['home','📊','Resumen'],['prod','📦','Productos'],['cli','👥','Clientes'],['fin','💰','Finanzas']]
   .map(a=>`<button class="${tab==a[0]?'on':''}" onclick="go('${a[0]}')">${a[1]}<br><small>${a[2]}</small></button>`).join('');
  const A=$('app');
  if(tab=='home'){
@@ -78,6 +79,7 @@ function R(){
  if(tab=='prod'){
   A.innerHTML=`${S.seeded?'':`<div class="c"><b>📥 Tu lista de productos</b><div class="mu">Tengo ${SEED.length} productos de tu archivo listos para cargar.</div><button style="margin-top:6px" onclick="loadSeed()">Cargar mi lista</button></div>`}
   <div class="c"><b>Nuevo producto</b><input id="pn" placeholder="Nombre"><div class="row"><input id="pc" type="number" inputmode="decimal" placeholder="Costo"><input id="pp" type="number" inputmode="decimal" placeholder="Precio venta"><input id="ps" type="number" inputmode="numeric" placeholder="Cantidad"></div><button onclick="addProd()">Agregar</button></div>
+  <div class="c"><b>🧾 Asignar producto a un cliente</b><div class="mu">Selecciona el cliente y el producto para registrarlo en su cuenta.</div><select id="acli"><option value="">Seleccionar cliente</option>${S.c.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select><input id="abq" placeholder="🔍 Buscar producto" oninput="fillSel('asel','abq')"><select id="asel">${SO('')}</select><div class="row"><input id="aqty" type="number" inputmode="numeric" value="1" min="1"><input id="aprice" type="number" inputmode="decimal" placeholder="Precio (opcional)"></div><button onclick="assignFromProducts()">Agregar producto al cliente</button></div>
   <input placeholder="🔍 Buscar producto (${S.p.length})" value="${esc(pq)}" oninput="pq=this.value;$('pl').innerHTML=PL()"><div id="pl">${PL()}</div>`}
  if(tab=='cli'){
   const c=S.c.find(x=>x.id==open);
