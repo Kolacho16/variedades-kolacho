@@ -87,6 +87,16 @@ a:hover{text-decoration:underline}
       <button class="primary" type="submit">Guardar producto</button>
     </form>
 
+    <h2>Importar desde Loyverse</h2>
+    <p>Selecciona los CSV exportados de Loyverse. Los productos se incorporan al catálogo y los clientes se guardan en una tabla privada.</p>
+    <label for="productsCsv"><strong>Archivo de productos (.csv)</strong></label>
+    <input id="productsCsv" type="file" accept=".csv,text/csv">
+    <button id="importProducts" class="primary" type="button">Importar productos</button>
+    <label for="customersCsv"><strong>Archivo de clientes (.csv)</strong></label>
+    <input id="customersCsv" type="file" accept=".csv,text/csv">
+    <button id="importCustomers" class="primary" type="button">Importar clientes</button>
+    <p id="importStatus" role="status"></p>
+
     <h2>Productos publicados</h2>
     <div id="productList"></div>
   </section>
@@ -339,6 +349,101 @@ $("productList").addEventListener("click", async event => {
     message("Producto actualizado.");
     await loadProducts();
   }
+});
+
+function parseLoyverseCSV(text) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n") { row.push(cell.replace(/\r$/, "")); rows.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  row.push(cell.replace(/\r$/, ""));
+  if (row.some(v => v !== "")) rows.push(row);
+  const headers = (rows.shift() || []).map(h => h.replace(/^\uFEFF/, "").trim());
+  return rows.filter(r => r.some(v => v.trim() !== "")).map(r =>
+    Object.fromEntries(headers.map((h, i) => [h, (r[i] || "").trim()]))
+  );
+}
+function csvPrice(value) {
+  const clean = String(value || "").replace(/[^0-9,.-]/g, "").replace(/\.(?=.*\.)/g, "").replace(",", ".");
+  const n = Number(clean);
+  return Number.isFinite(n) && clean !== "" ? n : null;
+}
+function setImportStatus(value) { $("importStatus").textContent = value; }
+$("importProducts").addEventListener("click", async () => {
+  const file = $("productsCsv").files[0];
+  if (!file) { setImportStatus("Selecciona primero el CSV de productos."); return; }
+  const button = $("importProducts"); button.disabled = true;
+  try {
+    const rows = parseLoyverseCSV(await file.text());
+    const existingResult = await db.from("products").select("id,name");
+    if (existingResult.error) throw existingResult.error;
+    const existing = new Map((existingResult.data || []).map(p => [String(p.name).trim().toLowerCase(), p.id]));
+    let added = 0, updated = 0, skipped = 0;
+    const records = rows.map(r => {
+      const name = r["Nombre"] || r["Name"] || "";
+      const priceKey = Object.keys(r).find(k => /^Precio \[/.test(k)) || "Precio";
+      const price = csvPrice(r[priceKey]);
+      if (!name) return null;
+      return { name, price, category: r["Categoria"] || r["Categoría"] || "Otros", image: "" };
+    }).filter(Boolean);
+    for (const p of records) {
+      const key = p.name.trim().toLowerCase();
+      const id = existing.get(key);
+      if (id) {
+        const { error } = await db.from("products").update(p).eq("id", id);
+        if (error) throw error;
+        updated++;
+      } else {
+        const { data, error } = await db.from("products").insert(p).select("id").single();
+        if (error) throw error;
+        existing.set(key, data.id); added++;
+      }
+    }
+    skipped = rows.length - records.length;
+    setImportStatus("Productos procesados: " + records.length + ". Nuevos: " + added + ". Actualizados: " + updated + ". Filas sin nombre: " + skipped + ".");
+    await loadProducts();
+  } catch (e) { setImportStatus("Error importando productos: " + (e.message || e)); }
+  finally { button.disabled = false; }
+});
+$("importCustomers").addEventListener("click", async () => {
+  const file = $("customersCsv").files[0];
+  if (!file) { setImportStatus("Selecciona primero el CSV de clientes."); return; }
+  const button = $("importCustomers"); button.disabled = true;
+  try {
+    const rows = parseLoyverseCSV(await file.text());
+    const records = rows.map(r => ({
+      loyverse_id: r["ID del cliente"] || "",
+      name: r["Nombre del cliente"] || "",
+      email: r["Email"] || null,
+      phone: r["Número de teléfono"] || null,
+      address: r["Dirección"] || null,
+      city: r["Ciudad"] || null,
+      department: r["Departamento"] || null,
+      postal_code: r["Código postal"] || null,
+      country: r["País"] || null,
+      customer_code: r["Código de cliente"] || null,
+      points_balance: csvPrice(r["Balance de puntos"]) || 0,
+      note: r["Nota"] || null,
+      first_visit: r["Primera visita"] || null,
+      last_visit: r["Ultima visita"] || r["Última visita"] || null,
+      total_visits: csvPrice(r["Total de visitas"]) || 0,
+      total_spent: csvPrice(r["Gasto total"]) || 0
+    })).filter(r => r.loyverse_id && r.name);
+    if (!records.length) throw new Error("El CSV no contiene clientes válidos.");
+    const { error } = await db.from("customers").upsert(records, { onConflict: "loyverse_id" });
+    if (error) throw error;
+    setImportStatus("Clientes importados/actualizados: " + records.length + ".");
+  } catch (e) { setImportStatus("Error importando clientes. Verifica que exista la tabla privada customers en Supabase. Detalle: " + (e.message || e)); }
+  finally { button.disabled = false; }
 });
 
 checkSession();
