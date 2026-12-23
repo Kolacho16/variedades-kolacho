@@ -8,8 +8,8 @@
       "apkUrl": "https://kolacho16.github.io/variedades-kolacho/downloads/variedades-kolacho.apk"
     },
     "kolacho-alarm": {
-      "versionCode": 2,
-      "versionName": "1.1",
+      "versionCode": 3,
+      "versionName": "1.2",
       "mandatory": true,
       "apkUrl": "https://kolacho16.github.io/variedades-kolacho/downloads/kolacho-alarm.apk"
     }
