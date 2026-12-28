@@ -6,6 +6,8 @@ on:
     paths:
       - 'musi-k/**'
       - 'inventario-k/**'
+      - 'kgta.html'
+      - 'kgta/**'
       - '.github/workflows/musi-k-pages.yml'
 permissions:
   contents: read
